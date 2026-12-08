@@ -1,16 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
+import { slugifyTagName } from "@/lib/tag-slug";
 import type { ApiResponse } from "@/types";
-
-function toSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .trim()
-    .replace(/[\s_]+/g, "-")
-    .replace(/[^\w-]/g, "")
-    .replace(/--+/g, "-");
-}
 
 export async function POST(request: NextRequest) {
   try {
@@ -36,7 +28,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const slug = toSlug(name);
+    const slug = slugifyTagName(name, name_en);
     if (!slug) {
       return NextResponse.json<ApiResponse>(
         { success: false, error: "अमान्य ट्याग नाम" },
@@ -96,7 +88,7 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    const slug = toSlug(name);
+    const slug = slugifyTagName(name, name_en);
     if (!slug) {
       return NextResponse.json<ApiResponse>(
         { success: false, error: "अमान्य ट्याग नाम" },

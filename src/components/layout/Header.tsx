@@ -336,7 +336,7 @@ export function Header() {
           borderBottom: "1px solid var(--border)",
         }}
       >
-        <div className="mx-auto max-w-7xl px-3 sm:px-4 flex items-center justify-between gap-3 min-h-[68px] py-1.5">
+        <div className="mx-auto max-w-[1600px] px-3 sm:px-4 flex items-center justify-between gap-3 min-h-[68px] py-1.5">
 
           {/* Brand wordmark — always visible in the primary nav */}
           <Link
