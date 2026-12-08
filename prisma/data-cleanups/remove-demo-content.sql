@@ -17,7 +17,8 @@ WHERE id LIKE 'demo-story-view-%'
    OR article_id IN (SELECT id FROM gorkhali_demo.articles WHERE author_id IN (SELECT id FROM gorkhali_demo.users WHERE email LIKE '%@gorkhali-demo.invalid'));
 
 DELETE FROM gorkhali_demo.breaking_news
-WHERE article_id IN (SELECT id FROM gorkhali_demo.articles WHERE author_id IN (SELECT id FROM gorkhali_demo.users WHERE email LIKE '%@gorkhali-demo.invalid'));
+WHERE id IN ('bn-1', 'bn-2', 'bn-3', 'bn-4', 'bn-5', 'bn-6')
+   OR article_id IN (SELECT id FROM gorkhali_demo.articles WHERE author_id IN (SELECT id FROM gorkhali_demo.users WHERE email LIKE '%@gorkhali-demo.invalid'));
 
 DELETE FROM gorkhali_demo.article_tags
 WHERE article_id IN (SELECT id FROM gorkhali_demo.articles WHERE author_id IN (SELECT id FROM gorkhali_demo.users WHERE email LIKE '%@gorkhali-demo.invalid'));
