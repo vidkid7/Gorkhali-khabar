@@ -50,7 +50,7 @@ The app is served on port 3000. Supabase hosts PostgreSQL and Auth; Cloudinary s
 
 ## Supabase demo preview
 
-Set both connection URLs to the same Supabase project and add `schema=gorkhali_demo` to each URL. Prisma creates the demo schema when running `npm run db:migrate` with a database role that can create schemas. If the app role lacks that privilege, have the project owner create `gorkhali_demo` with the app role as its owner. Run `npm run db:seed` in development mode, then restart Next.js. The preview labels sample content and simulated market data. To create a staff account, bootstrap the matching email into the ADMIN role, then verify that email through Supabase Auth. Demo seed users have no passwords.
+Set both connection URLs to the same Supabase project and add `schema=gorkhali_demo` to each URL. Have the project owner create `gorkhali_demo` and grant the app role `USAGE` and `CREATE` on that schema; the app role does not need database-level `CREATE`. Run `npm run db:seed` in development mode, then restart Next.js. The preview labels sample content and simulated market data. To create a staff account, bootstrap the matching email into the ADMIN role, then verify that email through Supabase Auth. Demo seed users have no passwords.
 
 ## Database adoption and deployment
 

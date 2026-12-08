@@ -4,17 +4,20 @@ The application now expects PostgreSQL. Changing the connection URL alone does n
 
 ## 1. Create and secure the Supabase project
 
-Create a Supabase project and a dedicated database role for Prisma. Supabase's Prisma guide recommends a custom role with the privileges needed to manage the `public` schema. Keep its credentials server-side and out of Git.
+Create a Supabase project and a dedicated login role for Prisma. Keep its credentials server-side and out of Git. Do not grant it `CREATEDB`, `CREATEROLE`, or `BYPASSRLS`.
 
 For a fresh application schema, run this from the Supabase SQL Editor as the project database owner, replacing the password with a generated secret:
 
 ```sql
-create user "prisma" with password 'replace-with-a-generated-secret' bypassrls createdb;
-grant "prisma" to "postgres";
-grant usage, create on schema public to prisma;
+create role gorkhali_khabar_app login password 'replace-with-a-generated-secret';
+grant connect on database postgres to gorkhali_khabar_app;
+create schema gorkhali_demo authorization postgres;
+grant usage, create on schema gorkhali_demo to gorkhali_khabar_app;
 ```
 
-Use the Supabase Session pooler URL on port `5432` for the long-running Node.js app. Set `DATABASE_URL` to that URL. Set `DIRECT_URL` to the direct connection URL for Prisma Migrate; if the deployment network cannot reach the direct host, use the Session pooler URL for `DIRECT_URL` too. URL-encode special characters in passwords.
+If `gorkhali_demo` already exists, skip `CREATE SCHEMA` and grant `USAGE, CREATE` on the existing schema. In the Supabase Connect dialog, copy the pooler host and use `<role>.<project-ref>` as the shared-pooler username. Do not guess the pooler host or its index.
+
+For Prisma, use the shared transaction pooler on port `6543` for `DATABASE_URL` and the shared session pooler on port `5432` for `DIRECT_URL`. Add `pgbouncer=true` to `DATABASE_URL`, and add `schema=gorkhali_demo` to both URLs. URL-encode special characters in passwords. If the deployment network supports the direct IPv6 endpoint and you prefer it for migrations, use the copied direct connection string for `DIRECT_URL` instead.
 
 Run `npx prisma validate` and `npx prisma generate` after setting both variables. Set `schema=gorkhali_demo` on both URLs for the isolated demo schema. Supabase Auth uses `NEXT_PUBLIC_SUPABASE_URL` and a publishable key; staff roles continue to live in the private Prisma `users` table. Set Cloudinary cloud name, API key, and API secret for image and video uploads.
 

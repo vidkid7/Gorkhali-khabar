@@ -14,7 +14,8 @@ describe("demo database scope", () => {
   });
 
   it("rejects transaction pooling and hosts outside Supabase", () => {
-    expect(supabaseProjectRef(new URL("postgresql://prisma.example123@aws-0-us-east-1.pooler.supabase.com:6543/postgres"))).toBeNull();
+    expect(supabaseProjectRef(new URL("postgresql://prisma.example123@aws-0-us-east-1.pooler.supabase.com:6543/postgres"))).toBe("example123");
+    expect(supabaseProjectRef(new URL("postgresql://prisma.example123@aws-0-us-east-1.pooler.supabase.com:6432/postgres"))).toBeNull();
     expect(supabaseProjectRef(new URL("postgresql://prisma@db.example123.supabase.co.example.com:5432/postgres"))).toBeNull();
   });
 });

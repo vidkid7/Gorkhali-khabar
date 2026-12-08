@@ -11,6 +11,6 @@ export function isDemoDatabase(url: string | undefined) {
 export function supabaseProjectRef(url: URL) {
   const direct = /^db\.([a-z0-9]+)\.supabase\.co$/.exec(url.hostname)?.[1];
   if (direct) return direct;
-  if (!url.hostname.endsWith(".pooler.supabase.com") || (url.port && url.port !== "5432")) return null;
+  if (!url.hostname.endsWith(".pooler.supabase.com") || (url.port && !["5432", "6543"].includes(url.port))) return null;
   return /\.([a-z0-9]+)$/.exec(decodeURIComponent(url.username))?.[1] ?? null;
 }
