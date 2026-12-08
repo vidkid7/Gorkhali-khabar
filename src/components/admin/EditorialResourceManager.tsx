@@ -251,6 +251,25 @@ function LiveBlogPostEditor({ blog, onChanged }: { blog: Row; onChanged(): Promi
     }
   }
 
+  async function removePost(post: Row) {
+    const label = String(post.title || post.body).slice(0, 100);
+    if (!window.confirm(`Delete this live blog update?\n\n${label}`)) return;
+
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/v1/admin/editorial/live-blogs/${encodeURIComponent(blog.id)}/posts/${encodeURIComponent(post.id)}`, { method: "DELETE" });
+      const payload = await response.json();
+      if (!response.ok || payload.success !== true) throw new Error(responseError(payload));
+      setMessage("Update deleted.");
+      await onChanged();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to delete update");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <section className="card space-y-3 p-4 xl:col-span-2">
       <h3 className="font-semibold">Updates: {displayName(blog)}</h3>
@@ -260,7 +279,7 @@ function LiveBlogPostEditor({ blog, onChanged }: { blog: Row; onChanged(): Promi
         <button className="btn-primary self-start" disabled={busy}>Add update</button>
       </form>
       {message && <p className="text-sm text-muted" role="status">{message}</p>}
-      {posts.length > 0 && <ul className="space-y-2 text-sm">{posts.map((post) => <li key={post.id} className="flex items-start justify-between gap-4 border-t border-border pt-2"><span>{String(post.title || post.body).slice(0, 180)}</span><button className="text-error" onClick={async () => { const response = await fetch(`/api/v1/admin/editorial/live-blogs/${encodeURIComponent(blog.id)}/posts/${encodeURIComponent(post.id)}`, { method: "DELETE" }); if (response.ok) await onChanged(); }}>Delete</button></li>)}</ul>}
+      {posts.length > 0 && <ul className="space-y-2 text-sm">{posts.map((post) => <li key={post.id} className="flex items-start justify-between gap-4 border-t border-border pt-2"><span>{String(post.title || post.body).slice(0, 180)}</span><button type="button" className="text-error" disabled={busy} onClick={() => void removePost(post)}>Delete</button></li>)}</ul>}
     </section>
   );
 }
