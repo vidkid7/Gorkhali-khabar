@@ -27,7 +27,7 @@ export const PUBLIC_NAV_ITEMS: PublicNavItem[] = [
   { key: "patro", href: "/patro", group: "service" },
   { key: "shareMarket", href: "/share-market", group: "service" },
   { key: "horoscope", href: "/rashifal", group: "service" },
-  { key: "forex", href: "/patro/forex", group: "service" },
+  { key: "exchangeRate", href: "/patro/forex", group: "service" },
   { key: "photoGallery", href: "/galleries", group: "service" },
 ];
 
@@ -56,7 +56,7 @@ const FIXED_SERVICE_ITEMS: PublicNavItem[] = [
   { key: "patro", href: "/patro", group: "service" },
   { key: "horoscope", href: "/rashifal", group: "service" },
   { key: "shareMarket", href: "/share-market", group: "service" },
-  { key: "forex", href: "/patro/forex", group: "service" },
+  { key: "exchangeRate", href: "/patro/forex", group: "service" },
   { key: "photoGallery", href: "/galleries", group: "service" },
 ];
 

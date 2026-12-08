@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { getPublicNavItems } from "@/components/layout/navigation-data";
+import en from "@/i18n/locales/en.json";
+import ne from "@/i18n/locales/ne.json";
 
 describe("getPublicNavItems", () => {
   it("maps active menu items into header navigation groups", async () => {
@@ -17,9 +19,18 @@ describe("getPublicNavItems", () => {
       expect.objectContaining({ key: "patro", group: "service", href: "/patro" }),
       expect.objectContaining({ key: "horoscope", group: "service", href: "/rashifal" }),
       expect.objectContaining({ key: "shareMarket", group: "service", href: "/share-market" }),
-      expect.objectContaining({ key: "forex", group: "service", href: "/patro/forex" }),
+      expect.objectContaining({ key: "exchangeRate", group: "service", href: "/patro/forex" }),
       expect.objectContaining({ key: "photoGallery", group: "service", href: "/galleries" }),
     ]);
+  });
+
+  it("uses a translated label for the fixed foreign-exchange service item", async () => {
+    const items = await getPublicNavItems({ get: vi.fn().mockResolvedValue([]) });
+    const forex = items.find((item) => item.href === "/patro/forex");
+
+    expect(forex?.key).toBe("exchangeRate");
+    expect(ne.nav.exchangeRate).toBe("विनिमय दर");
+    expect(en.nav.exchangeRate).toBe("Exchange Rate");
   });
 
   it("prefers a managed item when its URL duplicates a fixed service", async () => {
