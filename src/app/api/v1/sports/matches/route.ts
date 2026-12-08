@@ -14,6 +14,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = request.nextUrl;
     const { page, pageSize, skip } = readPagination(searchParams, 20);
     const tournamentId = searchParams.get("tournament_id");
+    const status = searchParams.get("status");
 
     const where: Record<string, unknown> = {};
     if (tournamentId) where.tournament_id = tournamentId;
