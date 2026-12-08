@@ -1,0 +1,4 @@
+# Exclude local credentials and generated environment files from source uploads.
+.env
+.env.*
+!.env.example
