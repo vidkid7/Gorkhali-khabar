@@ -99,5 +99,6 @@ export async function getPublicNavItems(
       label_en: menu.label_en,
     }));
 
-  return mergePublicNavItems(managed, location);
+  const defaults = PUBLIC_NAV_ITEMS.filter((item) => item.group !== "service");
+  return mergePublicNavItems(managed.length > 0 ? managed : defaults, location);
 }

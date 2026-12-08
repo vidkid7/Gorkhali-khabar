@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isDemoDatabase } from "@/lib/demo-mode";
+import { isDemoMode } from "@/lib/demo-mode";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 60; // cache for 60 seconds
@@ -58,7 +58,7 @@ interface NepseStockRaw {
 }
 
 export async function GET() {
-  if (isDemoDatabase(process.env.DATABASE_URL)) {
+  if (isDemoMode(process.env.DEMO_MODE)) {
     return NextResponse.json({
       live: false,
       demo: true,

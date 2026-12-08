@@ -1,5 +1,9 @@
 export const DEMO_SCHEMA = "gorkhali_demo";
 
+export function isDemoMode(value: string | undefined, environment = process.env.NODE_ENV) {
+  return environment !== "production" && value?.trim().toLowerCase() === "true";
+}
+
 export function isDemoDatabase(url: string | undefined) {
   try {
     return new URL(url ?? "").searchParams.get("schema") === DEMO_SCHEMA;

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Noto_Serif_Devanagari, Noto_Sans_Devanagari, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/layout/Providers";
-import { isDemoDatabase } from "@/lib/demo-mode";
+import { isDemoMode } from "@/lib/demo-mode";
 import { LoadingScreen } from "@/components/ui/LoadingScreen";
 
 const notoSerifDevanagari = Noto_Serif_Devanagari({
@@ -112,7 +112,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <Providers>
           <LoadingScreen splash minDisplayMs={0} />
-          {isDemoDatabase(process.env.DATABASE_URL) && (
+          {isDemoMode(process.env.DEMO_MODE) && (
             <div className="bg-amber-100 px-4 py-2 text-center text-sm font-semibold text-amber-950" role="note">
               नमुना सामग्री · Demo content
             </div>
