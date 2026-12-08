@@ -49,24 +49,32 @@ export default function ProfilePage() {
   const [bookmarks, setBookmarks] = useState<BookmarkItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const [error, setError] = useState("");
 
   const fetchBookmarks = useCallback(async () => {
+    setLoading(true);
+    setError("");
     try {
       const res = await fetch("/api/v1/bookmarks?pageSize=50");
-      const data = await res.json();
-      if (data.success && data.data) {
-        setBookmarks(data.data.data);
+      if (res.status === 401) {
+        router.replace(`/auth/login?callbackUrl=${encodeURIComponent("/profile")}`);
+        return;
       }
+      const payload = await res.json();
+      if (!res.ok || !payload?.success || !Array.isArray(payload?.data?.data)) {
+        throw new Error("Unable to load bookmarks");
+      }
+      setBookmarks(payload.data.data);
     } catch {
-      // Fail silently
+      setError(language === "ne" ? "बुकमार्कहरू लोड गर्न सकिएन। फेरि प्रयास गर्नुहोस्।" : "Could not load bookmarks. Please try again.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [language, router]);
 
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.push("/auth/login");
+      router.replace(`/auth/login?callbackUrl=${encodeURIComponent("/profile")}`);
       return;
     }
     if (status === "authenticated") {
@@ -76,17 +84,19 @@ export default function ProfilePage() {
 
   const removeBookmark = async (articleId: string) => {
     setRemovingId(articleId);
+    setError("");
     try {
       const res = await fetch(`/api/v1/bookmarks/${articleId}`, {
         method: "DELETE",
       });
-      if (res.ok) {
-        setBookmarks((prev) =>
-          prev.filter((b) => b.article_id !== articleId)
-        );
+      if (res.status === 401) {
+        router.replace(`/auth/login?callbackUrl=${encodeURIComponent("/profile")}`);
+        return;
       }
+      if (!res.ok) throw new Error("Unable to remove bookmark");
+      setBookmarks((prev) => prev.filter((b) => b.article_id !== articleId));
     } catch {
-      // Fail silently
+      setError(language === "ne" ? "बुकमार्क हटाउन सकिएन। फेरि प्रयास गर्नुहोस्।" : "Could not remove bookmark. Please try again.");
     } finally {
       setRemovingId(null);
     }
@@ -190,13 +200,15 @@ export default function ProfilePage() {
                 ))}
               </div>
             ) : bookmarks.length === 0 ? (
-              <div className="utility-panel py-12 text-center">
-                <Bookmark className="h-10 w-10 mx-auto mb-3" />
-                <p className="text-muted">{t("common.noResults")}</p>
-                <Link href="/" className="btn-primary mt-4 inline-block">
-                  {t("common.home")}
-                </Link>
-              </div>
+              error ? null : (
+                <div className="utility-panel py-12 text-center">
+                  <Bookmark className="h-10 w-10 mx-auto mb-3" />
+                  <p className="text-muted">{t("common.noResults")}</p>
+                  <Link href="/" className="btn-primary mt-4 inline-block">
+                    {t("common.home")}
+                  </Link>
+                </div>
+              )
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {bookmarks.map((bookmark) => (
@@ -248,6 +260,7 @@ export default function ProfilePage() {
                 ))}
               </div>
             )}
+            {error && <p className="mt-4 text-sm text-error" role="alert">{error}</p>}
           </section>
         </div>
       </main>

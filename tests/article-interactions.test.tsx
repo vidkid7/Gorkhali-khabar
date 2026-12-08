@@ -1,0 +1,84 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  get: vi.fn(),
+  post: vi.fn(),
+  push: vi.fn(),
+  authStatus: "authenticated",
+  session: {
+    user: { id: "user-1", name: "Reader", email: "reader@example.com", image: null, role: "READER", email_verified: "2026-01-01", session_version: 0 },
+  } as { user: { id: string; name: string; email: string; image: null; role: string; email_verified: string | null; session_version: number } } | null,
+}));
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => <a href={href} {...props}>{children}</a>,
+}));
+vi.mock("@/contexts/LanguageContext", () => ({
+  useLanguage: () => ({ language: "en", t: (key: string) => key }),
+}));
+vi.mock("@/contexts/AuthContext", () => ({
+  useAppAuth: () => ({ status: mocks.authStatus, data: mocks.session }),
+}));
+vi.mock("@/lib/api/client", () => ({
+  apiClient: { get: mocks.get, post: mocks.post },
+  ApiError: class ApiError extends Error { status = 500; },
+}));
+
+import { ArticleActions } from "@/components/articles/ArticleActions";
+import { CommentsSection } from "@/components/articles/CommentsSection";
+
+describe("article interactions", () => {
+  beforeEach(() => {
+    mocks.get.mockReset();
+    mocks.post.mockReset();
+    mocks.push.mockReset();
+    mocks.authStatus = "authenticated";
+    mocks.session = { user: { id: "user-1", name: "Reader", email: "reader@example.com", image: null, role: "READER", email_verified: "2026-01-01", session_version: 0 } };
+    vi.unstubAllGlobals();
+  });
+
+  it("loads saved state and posts the bookmark API's snake-case field", async () => {
+    mocks.get.mockResolvedValue({ bookmarked: false, data: [], total: 0, totalPages: 1 });
+    mocks.post.mockResolvedValue({});
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ success: true }) });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ArticleActions articleId="article-1" title="Article" url="https://example.test/articles/article" />);
+
+    const bookmark = await screen.findByRole("button", { name: "common.bookmarks" });
+    fireEvent.click(bookmark);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const createRequest = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(createRequest[0]).toBe("/api/v1/bookmarks");
+    expect(JSON.parse(String(createRequest[1].body))).toEqual({ article_id: "article-1" });
+  });
+
+  it("loads comments and shows the moderation notice after submission", async () => {
+    mocks.get.mockResolvedValue({ data: [], total: 0, page: 1, pageSize: 20, totalPages: 1 });
+    mocks.post.mockResolvedValue({ id: "pending-comment" });
+    render(<CommentsSection articleId="article-1" />);
+
+    expect(await screen.findByText("No approved comments yet.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("article.writeComment"), { target: { value: "A useful comment" } });
+    fireEvent.click(screen.getByRole("button", { name: "article.submitComment" }));
+
+    await waitFor(() => expect(mocks.post).toHaveBeenCalledWith("/api/v1/comments", {
+      article_id: "article-1",
+      content: "A useful comment",
+    }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Your comment is submitted and will appear after review.");
+  });
+
+  it("requires login before submitting a comment", async () => {
+    mocks.authStatus = "unauthenticated";
+    mocks.session = null;
+    mocks.get.mockResolvedValue({ data: [], total: 0, page: 1, pageSize: 20, totalPages: 1 });
+    render(<CommentsSection articleId="article-1" />);
+    fireEvent.change(screen.getByLabelText("article.writeComment"), { target: { value: "A comment" } });
+    fireEvent.click(screen.getByRole("button", { name: "article.submitComment" }));
+    expect(await screen.findByRole("link", { name: "sign in" })).toHaveAttribute("href", "/auth/login?callbackUrl=%2F%23comments");
+    expect(mocks.push).toHaveBeenCalledWith("/auth/login?callbackUrl=%2F%23comments");
+    expect(mocks.post).not.toHaveBeenCalled();
+  });
+});

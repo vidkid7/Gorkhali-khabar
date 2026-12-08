@@ -33,6 +33,8 @@ export default function AdminMediaPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [message, setMessage] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [loadingFiles, setLoadingFiles] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [urlInput, setUrlInput] = useState("");
   const [addingUrl, setAddingUrl] = useState(false);
@@ -42,13 +44,23 @@ export default function AdminMediaPage() {
   const pageSize = 20;
 
   const loadFiles = useCallback(async () => {
+    setLoadingFiles(true);
     const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
     if (search) params.set("search", search);
-    const res = await fetch(`/api/v1/media?${params}`);
-    const json = await res.json();
-    if (json.success) {
-      setFiles(json.data.data || []);
-      setTotal(json.data.total || 0);
+    try {
+      const res = await fetch(`/api/v1/media?${params}`);
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success && json.data) {
+        setFiles(json.data.data || []);
+        setTotal(json.data.total || 0);
+        setLoadError("");
+      } else {
+        setLoadError(json.error || "Unable to load media files.");
+      }
+    } catch {
+      setLoadError("Network error while loading media files.");
+    } finally {
+      setLoadingFiles(false);
     }
   }, [page, search]);
 
@@ -69,7 +81,7 @@ export default function AdminMediaPage() {
     try {
       const res = await fetch("/api/v1/media", { method: "POST", body: formData });
       const json = await res.json();
-      if (json.success) {
+      if (res.ok && json.success) {
         setMessage("File uploaded!");
         loadFiles();
       } else {
@@ -98,7 +110,7 @@ export default function AdminMediaPage() {
         body: JSON.stringify({ url: trimmed }),
       });
       const json = await res.json();
-      if (json.success) {
+      if (res.ok && json.success) {
         setMessage("URL added to library!");
         setUrlInput("");
         loadFiles();
@@ -113,30 +125,38 @@ export default function AdminMediaPage() {
   }
 
   async function updateAltText(id: string) {
-    const res = await fetch(`/api/v1/media/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ alt_text: editAltText }),
-    });
-    const json = await res.json();
-    if (json.success) {
-      setMessage("Alt text updated!");
-      setEditingId(null);
-      loadFiles();
-    } else {
-      setMessage(json.error || "Error");
+    try {
+      const res = await fetch(`/api/v1/media/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ alt_text: editAltText }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) {
+        setMessage("Alt text updated!");
+        setEditingId(null);
+        void loadFiles();
+      } else {
+        setMessage(json.error || "Unable to update alt text.");
+      }
+    } catch {
+      setMessage("Network error while updating alt text.");
     }
   }
 
   async function deleteFile(id: string) {
     if (!confirm("Delete this file?")) return;
-    const res = await fetch(`/api/v1/media/${id}`, { method: "DELETE" });
-    const json = await res.json();
-    if (json.success) {
-      setMessage("File deleted!");
-      loadFiles();
-    } else {
-      setMessage(json.error || "Error");
+    try {
+      const res = await fetch(`/api/v1/media/${id}`, { method: "DELETE" });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) {
+        setMessage("File deleted!");
+        void loadFiles();
+      } else {
+        setMessage(json.error || "Unable to delete media file.");
+      }
+    } catch {
+      setMessage("Network error while deleting media file.");
     }
   }
 
@@ -178,8 +198,13 @@ export default function AdminMediaPage() {
       </div>
 
       {message && (
-        <div className="p-3 rounded-md text-sm" style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--foreground)" }}>
+        <div role="status" className="p-3 rounded-md text-sm" style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--foreground)" }}>
           {message}
+        </div>
+      )}
+      {loadError && (
+        <div role="alert" className="p-3 rounded-md text-sm" style={{ background: "#fecaca", color: "#991b1b" }}>
+          {loadError} <button type="button" onClick={() => void loadFiles()} className="underline font-medium">Retry</button>
         </div>
       )}
 
@@ -222,7 +247,9 @@ export default function AdminMediaPage() {
       </div>
 
       {/* Grid */}
-      {files.length > 0 ? (
+      {loadingFiles && files.length === 0 ? (
+        <div className="text-center py-12" style={{ color: "var(--muted)" }}>Loading media files...</div>
+      ) : files.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {files.map((file) => (
             <div key={file.id} className="rounded-lg overflow-hidden" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
@@ -234,7 +261,6 @@ export default function AdminMediaPage() {
                     fill
                     className="object-cover"
                     sizes="(max-width: 768px) 50vw, 20vw"
-                    unoptimized
                   />
                 ) : file.mime_type.startsWith("video/") ? (
                   <div className="w-full h-full flex items-center justify-center">
@@ -282,11 +308,11 @@ export default function AdminMediaPage() {
             </div>
           ))}
         </div>
-      ) : (
+      ) : !loadError ? (
         <div className="text-center py-12" style={{ color: "var(--muted)" }}>
           No media files found
         </div>
-      )}
+      ) : null}
 
       {/* Pagination */}
       {totalPages > 1 && (

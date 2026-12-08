@@ -15,9 +15,10 @@ export async function GET(request: NextRequest) {
     const { searchParams } = request.nextUrl;
     const { page, pageSize, skip } = readPagination(searchParams, 10);
     const category = searchParams.get("category");
+    const tag = searchParams.get("tag");
     const search = searchParams.get("search");
 
-    const where = buildPublicArticleWhere({ category, search });
+    const where = buildPublicArticleWhere({ category, tag, search });
 
     const [articles, total] = await Promise.all([
       prisma.article.findMany({

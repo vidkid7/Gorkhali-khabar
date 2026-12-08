@@ -3,6 +3,7 @@ import type { ArticleStatus } from "@/lib/domain-types";
 
 type PublicArticleFilterInput = {
   category?: string | null;
+  tag?: string | null;
   search?: string | null;
 };
 
@@ -38,12 +39,17 @@ export const decodeArticleSlugParam = decodePublicSlugParam;
 
 export function buildPublicArticleWhere({
   category,
+  tag,
   search,
 }: PublicArticleFilterInput): Prisma.ArticleWhereInput {
   const where: Prisma.ArticleWhereInput = { status: "PUBLISHED" };
 
   if (category) {
     where.category = { slug: category };
+  }
+
+  if (tag) {
+    where.tags = { some: { tag: { slug: tag } } };
   }
 
   if (search) {

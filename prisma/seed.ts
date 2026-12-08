@@ -240,6 +240,33 @@ async function main() {
   }
   console.log(`   ✅ ${articleSeed.length} articles seeded`);
 
+  // Give the demo articles real tag relationships so public tag archives are useful.
+  const articleTagSlugs: Record<string, string[]> = {
+    "pm-new-development-policy": ["breaking", "trending", "nepal", "politics"],
+    "kathmandu-air-pollution-high": ["trending", "nepal", "environment", "climate", "health"],
+    "nepal-cricket-historic-victory": ["breaking", "trending", "nepal", "sports"],
+    "saff-championship-nepal-finals": ["nepal", "sports", "trending"],
+    "gold-price-new-high": ["breaking", "nepal", "economy"],
+    "5g-service-nepal": ["trending", "nepal", "tech"],
+    "nepal-india-border-dispute": ["breaking", "nepal", "politics", "international"],
+    "nrb-interest-rate-cut": ["nepal", "economy", "trending"],
+    "see-exam-results-2082": ["trending", "nepal", "education"],
+    "dengue-fever-kathmandu-alert": ["breaking", "nepal", "health"],
+  };
+  const articleTagLinks = Object.entries(articleTagSlugs).flatMap(([slug, tagNames]) => {
+    const articleId = articleIds[slug];
+    return articleId
+      ? tagNames.filter((tagName) => tags[tagName]).map((tagName) => ({
+          article_id: articleId,
+          tag_id: tags[tagName].id,
+        }))
+      : [];
+  });
+  if (articleTagLinks.length) {
+    await prisma.articleTag.createMany({ data: articleTagLinks, skipDuplicates: true });
+  }
+  console.log(`   ✅ ${articleTagLinks.length} demo article tags seeded`);
+
   // ─── Comments ──────────────────────────────────────
   const commentTexts = [
     "राम्रो समाचार! धन्यवाद।",

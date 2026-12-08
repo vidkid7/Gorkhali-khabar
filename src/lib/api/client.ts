@@ -32,14 +32,24 @@ export interface ApiBaseUrlOptions {
   server: boolean;
   internalUrl?: string;
   publicUrl?: string;
+  vercel?: boolean;
+  vercelUrl?: string;
+  port?: string;
 }
 
 export function resolveApiBaseUrl({
   server,
   internalUrl,
   publicUrl,
+  vercel = false,
+  vercelUrl,
+  port,
 }: ApiBaseUrlOptions): string {
-  const selected = server ? internalUrl || publicUrl : publicUrl;
+  const localUrl = port ? `http://127.0.0.1:${port}` : undefined;
+  const deploymentUrl = vercelUrl ? `https://${vercelUrl}` : undefined;
+  const selected = server
+    ? (vercel ? undefined : internalUrl || localUrl) || publicUrl || deploymentUrl
+    : publicUrl || deploymentUrl;
   return selected?.replace(/\/+$/, "") ?? "";
 }
 
@@ -56,10 +66,11 @@ type RequestBody = BodyInit | JsonBody | null | undefined;
 function defaultBaseUrl(): string {
   return resolveApiBaseUrl({
     server: typeof window === "undefined",
-    internalUrl:
-      process.env.NEXT_INTERNAL_URL ||
-      `http://127.0.0.1:${process.env.PORT || "3000"}`,
+    internalUrl: process.env.NEXT_INTERNAL_URL,
     publicUrl: process.env.NEXT_PUBLIC_API_URL,
+    vercel: process.env.VERCEL === "1",
+    vercelUrl: process.env.VERCEL_URL,
+    port: process.env.PORT,
   });
 }
 

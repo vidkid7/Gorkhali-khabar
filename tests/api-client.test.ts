@@ -48,6 +48,23 @@ describe("API client", () => {
     ).toBe("https://public.example.test");
   });
 
+  it("avoids loopback URLs on Vercel and uses the configured API or deployment URL", () => {
+    expect(resolveApiBaseUrl({
+      server: true,
+      vercel: true,
+      internalUrl: "http://127.0.0.1:3000",
+      publicUrl: "https://api.example.test/",
+      vercelUrl: "gorkhali-khabar.vercel.app",
+    })).toBe("https://api.example.test");
+
+    expect(resolveApiBaseUrl({
+      server: true,
+      vercel: true,
+      internalUrl: "http://127.0.0.1:3000",
+      vercelUrl: "gorkhali-khabar.vercel.app",
+    })).toBe("https://gorkhali-khabar.vercel.app");
+  });
+
   it.each([
     [400, "Validation failed", { email: ["Email is required"] }],
     [401, "Authentication required", undefined],

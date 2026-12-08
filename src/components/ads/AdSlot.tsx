@@ -110,7 +110,6 @@ export function AdSlot({
           width={width}
           height={height}
           className="h-auto w-full object-contain"
-          unoptimized
           onError={() => setImgError(true)}
         />
       </a>

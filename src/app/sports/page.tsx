@@ -33,30 +33,71 @@ export default function SportsPage() {
   const [activeTournament, setActiveTournament] = useState<string | null>(null);
   const [matches, setMatches] = useState<MatchData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [tournamentsLoading, setTournamentsLoading] = useState(true);
+  const [tournamentError, setTournamentError] = useState<string | null>(null);
+  const [matchesError, setMatchesError] = useState<string | null>(null);
+  const [tournamentReload, setTournamentReload] = useState(0);
+  const [matchesReload, setMatchesReload] = useState(0);
 
   useEffect(() => {
-    fetch("/api/v1/sports/tournaments?active=true")
-      .then((r) => r.json())
-      .then((json) => {
-        if (json.success) setTournaments(json.data);
-      })
-      .catch(() => {});
-  }, []);
+    const controller = new AbortController();
+    setTournamentsLoading(true);
+    setTournamentError(null);
+
+    async function loadTournaments() {
+      try {
+        const response = await fetch("/api/v1/sports/tournaments?active=true", { signal: controller.signal });
+        if (!response.ok) throw new Error(`प्रतियोगिता लोड भएन (${response.status})। फेरि प्रयास गर्नुहोस्।`);
+        const json = await response.json();
+        if (controller.signal.aborted) return;
+        if (!json.success || !Array.isArray(json.data)) {
+          throw new Error(json.error || "प्रतियोगिता लोड भएन। फेरि प्रयास गर्नुहोस्।");
+        }
+        setTournaments(json.data);
+      } catch (cause) {
+        if (controller.signal.aborted) return;
+        setTournaments([]);
+        setTournamentError(cause instanceof Error ? cause.message : "प्रतियोगिता लोड गर्दा त्रुटि भयो।");
+      } finally {
+        if (!controller.signal.aborted) setTournamentsLoading(false);
+      }
+    }
+
+    void loadTournaments();
+    return () => controller.abort();
+  }, [tournamentReload]);
 
   useEffect(() => {
+    const controller = new AbortController();
     setLoading(true);
+    setMatchesError(null);
+    setMatches([]);
     const url = activeTournament
       ? `/api/v1/sports/matches?tournament_id=${activeTournament}&pageSize=50`
       : "/api/v1/sports/matches?pageSize=50";
 
-    fetch(url)
-      .then((r) => r.json())
-      .then((json) => {
-        if (json.success) setMatches(json.data.data || []);
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [activeTournament]);
+    async function loadMatches() {
+      try {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error(`खेलहरू लोड भएन (${response.status})। फेरि प्रयास गर्नुहोस्।`);
+        const json = await response.json();
+        if (controller.signal.aborted) return;
+        if (!json.success || !Array.isArray(json.data?.data)) {
+          throw new Error(json.error || "खेलहरू लोड भएनन्। फेरि प्रयास गर्नुहोस्।");
+        }
+        setMatches(json.data.data);
+      } catch (cause) {
+        if (controller.signal.aborted) return;
+        setMatches([]);
+        setMatchesError(cause instanceof Error ? cause.message : "खेलहरू लोड गर्दा त्रुटि भयो।");
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+
+    void loadMatches();
+    return () => controller.abort();
+  }, [activeTournament, matchesReload]);
 
   const liveMatches = matches.filter((m) => m.status === "LIVE");
   const upcomingMatches = matches.filter((m) => m.status === "UPCOMING");
@@ -68,15 +109,29 @@ export default function SportsPage() {
       <main className="public-page-shell mx-auto max-w-6xl px-4 py-8 space-y-8">
         <PublicPageHeader title="खेलकुद" eyebrow="Sports" description="लाइभ स्कोर, आगामी खेल र पछिल्ला नतिजा एकै ठाउँमा।" breadcrumbs={[{ label: "गृहपृष्ठ", href: "/" }, { label: "खेलकुद" }]} />
 
-        <TournamentTabs
-          tournaments={tournaments}
-          activeId={activeTournament}
-          onSelect={setActiveTournament}
-        />
+        {tournamentsLoading ? (
+          <p className="py-3 text-sm" style={{ color: "var(--muted)" }} aria-live="polite">प्रतियोगिता लोड हुँदैछ...</p>
+        ) : tournamentError ? (
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-800" role="alert">
+            <span>{tournamentError}</span>
+            <button type="button" className="underline" onClick={() => setTournamentReload((n) => n + 1)}>फेरि प्रयास गर्नुहोस्</button>
+          </div>
+        ) : (
+          <TournamentTabs
+            tournaments={tournaments}
+            activeId={activeTournament}
+            onSelect={setActiveTournament}
+          />
+        )}
 
         {loading ? (
           <div className="text-center py-12" style={{ color: "var(--muted)" }}>
             लोड हुँदैछ...
+          </div>
+        ) : matchesError ? (
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-800" role="alert">
+            <span>{matchesError}</span>
+            <button type="button" className="underline" onClick={() => setMatchesReload((n) => n + 1)}>फेरि प्रयास गर्नुहोस्</button>
           </div>
         ) : (
           <>

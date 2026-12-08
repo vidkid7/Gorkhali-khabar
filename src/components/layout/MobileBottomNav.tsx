@@ -79,7 +79,9 @@ export function MobileBottomNav() {
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && query.trim()) {
-                    router.push(`/search?q=${encodeURIComponent(query.trim())}`);
+                    const searchQuery = query.trim();
+                    setSearchOpen(false);
+                    router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
                   }
                   if (e.key === "Escape") setSearchOpen(false);
                 }}
@@ -101,7 +103,10 @@ export function MobileBottomNav() {
               {["राजनीति", "खेलकुद", "अर्थ", "प्रविधि"].map((tag) => (
                 <button
                   key={tag}
-                  onClick={() => { router.push(`/search?q=${encodeURIComponent(tag)}`); }}
+                  onClick={() => {
+                    setSearchOpen(false);
+                    router.push(`/search?q=${encodeURIComponent(tag)}`);
+                  }}
                   className="inline-block mr-2 mb-2 px-3 py-1 rounded-full text-sm"
                   style={{ background: "var(--surface-alt)", color: "var(--foreground)", border: "1px solid var(--border)" }}
                 >

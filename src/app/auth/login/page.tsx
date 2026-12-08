@@ -75,7 +75,7 @@ function LoginForm() {
           {config.site_logo && (
             <div className="flex justify-center mb-4">
               <div className="relative w-16 h-16 rounded-xl bg-white shadow-sm overflow-hidden ring-1 ring-border p-1">
-                <Image src={config.site_logo} alt={siteName} fill className="object-contain" unoptimized />
+                <Image src={config.site_logo} alt={siteName} fill className="object-contain" />
               </div>
             </div>
           )}

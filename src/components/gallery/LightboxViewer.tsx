@@ -19,6 +19,7 @@ interface LightboxViewerProps {
 export function LightboxViewer({ images, initialIndex = 0, onClose }: LightboxViewerProps) {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const goPrev = useCallback(() => {
@@ -29,16 +30,40 @@ export function LightboxViewer({ images, initialIndex = 0, onClose }: LightboxVi
     setCurrentIndex((i) => (i < images.length - 1 ? i + 1 : 0));
   }, [images.length]);
 
+  const callbacksRef = useRef({ onClose, goPrev, goNext });
+
+  useEffect(() => {
+    callbacksRef.current = { onClose, goPrev, goNext };
+  }, [onClose, goPrev, goNext]);
+
   useEffect(() => {
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     closeButtonRef.current?.focus();
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft") goPrev();
-      if (e.key === "ArrowRight") goNext();
+      if (e.key === "Escape") callbacksRef.current.onClose();
+      if (e.key === "ArrowLeft") callbacksRef.current.goPrev();
+      if (e.key === "ArrowRight") callbacksRef.current.goNext();
       if (e.key === "Tab") {
-        e.preventDefault();
-        closeButtonRef.current?.focus();
+        const dialog = dialogRef.current;
+        const focusable = dialog?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (!dialog || !focusable?.length) {
+          e.preventDefault();
+          dialog?.focus();
+          return;
+        }
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey && (active === first || !dialog.contains(active))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (active === last || !dialog.contains(active))) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     }
     window.addEventListener("keydown", handleKeyDown);
@@ -46,7 +71,7 @@ export function LightboxViewer({ images, initialIndex = 0, onClose }: LightboxVi
       window.removeEventListener("keydown", handleKeyDown);
       previousFocusRef.current?.focus();
     };
-  }, [onClose, goPrev, goNext]);
+  }, []);
 
   // Prevent body scroll
   useEffect(() => {
@@ -60,7 +85,14 @@ export function LightboxViewer({ images, initialIndex = 0, onClose }: LightboxVi
   if (!current) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90">
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Gallery image viewer"
+      tabIndex={-1}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
+    >
       {/* Close button */}
       <button
         ref={closeButtonRef}
@@ -94,7 +126,6 @@ export function LightboxViewer({ images, initialIndex = 0, onClose }: LightboxVi
           alt={current.caption || "Gallery image"}
           width={1600}
           height={1200}
-          unoptimized
           className="max-w-full max-h-[75vh] object-contain"
         />
         {current.caption && (

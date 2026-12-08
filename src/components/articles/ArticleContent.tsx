@@ -9,6 +9,8 @@ import { apiClient } from "@/lib/api/client";
 import { publicArticlePath } from "@/lib/public-articles";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { ArticleActions } from "@/components/articles/ArticleActions";
+import { CommentsSection } from "@/components/articles/CommentsSection";
+import { useSiteConfig } from "@/contexts/SiteConfigContext";
 import { AdSlot } from "@/components/ads/AdSlot";
 import {
   shouldShowInArticleAd,
@@ -53,6 +55,7 @@ export function ArticleContent({
   slug,
 }: ArticleContentProps) {
   const { language, t } = useLanguage();
+  const { config } = useSiteConfig();
 
   useEffect(() => {
     void apiClient.post(`/api/v1/articles/${encodeURIComponent(articleId)}/view`, undefined).catch(() => {});
@@ -200,13 +203,7 @@ export function ArticleContent({
         </div>
       )}
 
-      {/* Comments placeholder */}
-      <section>
-        <h2 className="text-xl font-bold mb-4" style={{ fontFamily: "var(--font-nepali-serif)" }}>{t("article.comments")}</h2>
-        <div className="card p-6 text-center text-muted text-sm">
-          {t("article.writeComment")}
-        </div>
-      </section>
+      {config.features_comments && <CommentsSection articleId={articleId} />}
     </article>
   );
 }

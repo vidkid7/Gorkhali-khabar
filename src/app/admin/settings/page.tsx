@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 
 export const dynamic = "force-dynamic";
@@ -28,20 +28,44 @@ interface SiteSettings {
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<SiteSettings>({});
   const [loading, setLoading] = useState(true);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    fetch("/api/v1/admin/settings")
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.success && data.data) {
-          setSettings(flattenSettings(data.data));
-        }
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+  const loadSettings = useCallback(async () => {
+    setLoading(true);
+    setLoadError("");
+    try {
+      const res = await fetch("/api/v1/admin/settings");
+      const data = await res.json().catch(() => ({}));
+      if (
+        !res.ok ||
+        !data.success ||
+        !data.data ||
+        typeof data.data !== "object" ||
+        Array.isArray(data.data) ||
+        Object.keys(data.data).length === 0
+      ) {
+        setSettings({});
+        setSettingsLoaded(false);
+        setLoadError(data.error || "No settings were returned. Reload settings before saving.");
+        return;
+      }
+      setSettings(flattenSettings(data.data));
+      setSettingsLoaded(true);
+    } catch {
+      setSettings({});
+      setSettingsLoaded(false);
+      setLoadError("Network error while loading settings.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadSettings();
+  }, [loadSettings]);
 
   function flattenSettings(raw: Record<string, unknown>): SiteSettings {
     const flat: SiteSettings = {};
@@ -63,6 +87,10 @@ export default function AdminSettingsPage() {
   }
 
   async function handleSave() {
+    if (!settingsLoaded) {
+      setMessage("Settings have not loaded. Reload them before saving.");
+      return;
+    }
     setSaving(true);
     setMessage("");
 
@@ -72,8 +100,8 @@ export default function AdminSettingsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(settings),
       });
-      const data = await res.json();
-      if (data.success) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
         setMessage("Settings saved successfully");
       } else {
         setMessage(data.error || "Failed to save");
@@ -100,13 +128,27 @@ export default function AdminSettingsPage() {
     );
   }
 
+  if (!settingsLoaded) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold">Settings</h1>
+        <div role="alert" className="p-3 rounded-md text-sm" style={{ background: "#fecaca", color: "#991b1b" }}>
+          {loadError || "Settings are unavailable."}
+        </div>
+        <button onClick={() => void loadSettings()} className="btn-secondary">
+          Retry loading settings
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold">Settings</h1>
         <button
           onClick={handleSave}
-          disabled={saving}
+          disabled={saving || !settingsLoaded}
           className="btn-primary w-full sm:w-auto"
           style={{ opacity: saving ? 0.6 : 1 }}
         >
@@ -116,6 +158,7 @@ export default function AdminSettingsPage() {
 
       {message && (
         <div
+          role={message.includes("success") ? "status" : "alert"}
           className="p-3 rounded-md text-sm"
           style={{
             background: message.includes("success") ? "#bbf7d0" : "#fecaca",
@@ -179,7 +222,6 @@ export default function AdminSettingsPage() {
                   alt="Current logo"
                   width={48}
                   height={48}
-                  unoptimized
                   className="w-12 h-12 rounded-lg object-contain border border-border"
                 />
               ) : (
@@ -208,13 +250,19 @@ export default function AdminSettingsPage() {
                       const formData = new FormData();
                       formData.append("file", file);
                       formData.append("alt_text", "site logo");
+                      setMessage("");
                       try {
                         const res = await fetch("/api/v1/media", { method: "POST", body: formData });
-                        const data = await res.json();
-                        if (data.success && data.data?.url) {
+                        const data = await res.json().catch(() => ({}));
+                        if (res.ok && data.success && data.data?.url) {
                           updateSetting("site_logo", data.data.url);
+                          setMessage("Logo uploaded successfully");
+                        } else {
+                          setMessage(data.error || "Logo upload failed.");
                         }
-                      } catch {}
+                      } catch {
+                        setMessage("Network error while uploading site logo.");
+                      }
                     }}
                   />
                 </label>

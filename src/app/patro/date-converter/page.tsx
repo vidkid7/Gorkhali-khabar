@@ -25,6 +25,7 @@ export default function DateConverterPage() {
   const [adDay, setAdDay] = useState(1);
   const [resultBS, setResultBS] = useState<string | null>(null);
   const [resultAD, setResultAD] = useState<string | null>(null);
+  const adDaysInMonth = new Date(adYear, adMonth, 0).getDate();
 
   function convertBStoAD() {
     try {
@@ -38,7 +39,14 @@ export default function DateConverterPage() {
 
   function convertADtoBS() {
     try {
-      const bs = adToBS(new Date(adYear, adMonth - 1, adDay));
+      const ad = new Date(adYear, adMonth - 1, adDay);
+      if (
+        !Number.isInteger(adYear) || !Number.isInteger(adMonth) || !Number.isInteger(adDay) ||
+        ad.getFullYear() !== adYear || ad.getMonth() !== adMonth - 1 || ad.getDate() !== adDay
+      ) {
+        throw new Error("Invalid date");
+      }
+      const bs = adToBS(ad);
       const monthName = language === "ne" ? BS_MONTHS_NE[bs.month - 1] : BS_MONTHS_EN[bs.month - 1];
       setResultBS(language === "ne"
         ? `${toNepaliNums(bs.day)} ${monthName}, ${toNepaliNums(bs.year)}`
@@ -123,7 +131,12 @@ export default function DateConverterPage() {
               <div className="grid grid-cols-3 gap-2 sm:gap-3">
                 <div>
                   <label className="text-xs font-semibold mb-1 block" style={{ color: "var(--muted)" }}>{mn("वर्ष", "Year")}</label>
-                  <select value={adYear} onChange={e => setAdYear(+e.target.value)}
+                  <select value={adYear} onChange={e => {
+                    const year = +e.target.value;
+                    setAdYear(year);
+                    setAdDay(day => Math.min(day, new Date(year, adMonth, 0).getDate()));
+                    setResultBS(null);
+                  }}
                     className="w-full text-sm px-2 py-2 rounded-lg border" style={selectStyle}>
                     {Array.from({ length: 20 }, (_, i) => 2015 + i).map(y => (
                       <option key={y} value={y}>{y}</option>
@@ -132,7 +145,12 @@ export default function DateConverterPage() {
                 </div>
                 <div>
                   <label className="text-xs font-semibold mb-1 block" style={{ color: "var(--muted)" }}>{mn("महिना", "Month")}</label>
-                  <select value={adMonth} onChange={e => setAdMonth(+e.target.value)}
+                  <select value={adMonth} onChange={e => {
+                    const month = +e.target.value;
+                    setAdMonth(month);
+                    setAdDay(day => Math.min(day, new Date(adYear, month, 0).getDate()));
+                    setResultBS(null);
+                  }}
                     className="w-full text-sm px-2 py-2 rounded-lg border" style={selectStyle}>
                     {["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].map((m, i) => (
                       <option key={i} value={i + 1}>{m}</option>
@@ -141,9 +159,9 @@ export default function DateConverterPage() {
                 </div>
                 <div>
                   <label className="text-xs font-semibold mb-1 block" style={{ color: "var(--muted)" }}>{mn("दिन", "Day")}</label>
-                  <select value={adDay} onChange={e => setAdDay(+e.target.value)}
+                  <select value={adDay} onChange={e => { setAdDay(+e.target.value); setResultBS(null); }}
                     className="w-full text-sm px-2 py-2 rounded-lg border" style={selectStyle}>
-                    {Array.from({ length: 31 }, (_, i) => i + 1).map(d => (
+                    {Array.from({ length: adDaysInMonth }, (_, i) => i + 1).map(d => (
                       <option key={d} value={d}>{d}</option>
                     ))}
                   </select>

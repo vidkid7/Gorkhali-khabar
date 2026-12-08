@@ -28,7 +28,6 @@ export function BrandWordmark({ compact = false, priority = false, className = "
         className="h-auto w-full object-contain"
         style={{ width: "100%", height: "auto" }}
         priority={priority}
-        unoptimized
       />
     </span>
   );

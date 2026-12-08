@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import {
   Megaphone,
@@ -73,32 +73,38 @@ export default function AdminAdsPage() {
   const [posWidth, setPosWidth] = useState("");
   const [posHeight, setPosHeight] = useState("");
 
-  useEffect(() => {
-    loadAds();
-    loadPositions();
-  }, []);
-
-  function showMessage(msg: string, type: "success" | "error" = "success") {
+  const showMessage = useCallback((msg: string, type: "success" | "error" = "success") => {
     setMessage(msg);
     setMessageType(type);
     setTimeout(() => setMessage(""), 4000);
-  }
+  }, []);
 
-  async function loadAds() {
+  const loadAds = useCallback(async () => {
     try {
       const res = await fetch("/api/v1/ads");
-      const json = await res.json();
-      if (json.success) setAds(json.data || []);
-    } catch { /* ignore */ }
-  }
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) setAds(json.data || []);
+      else showMessage(json.error || "Unable to load advertisements.", "error");
+    } catch {
+      showMessage("Network error while loading advertisements.", "error");
+    }
+  }, [showMessage]);
 
-  async function loadPositions() {
+  const loadPositions = useCallback(async () => {
     try {
       const res = await fetch("/api/v1/ads/positions");
-      const json = await res.json();
-      if (json.success) setPositions(json.data || []);
-    } catch { /* ignore */ }
-  }
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) setPositions(json.data || []);
+      else showMessage(json.error || "Unable to load ad positions.", "error");
+    } catch {
+      showMessage("Network error while loading ad positions.", "error");
+    }
+  }, [showMessage]);
+
+  useEffect(() => {
+    void loadAds();
+    void loadPositions();
+  }, [loadAds, loadPositions]);
 
   async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -108,8 +114,8 @@ export default function AdminAdsPage() {
       const formData = new FormData();
       formData.append("file", file);
       const res = await fetch("/api/v1/media", { method: "POST", body: formData });
-      const json = await res.json();
-      if (json.success && json.data?.url) {
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success && json.data?.url) {
         setImageUrl(json.data.url);
         showMessage("Image uploaded!");
       } else {
@@ -117,68 +123,86 @@ export default function AdminAdsPage() {
       }
     } catch {
       showMessage("Upload failed", "error");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
-    setUploading(false);
   }
 
   async function createAd(e: React.FormEvent) {
     e.preventDefault();
-    const res = await fetch("/api/v1/ads", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title, image_url: imageUrl || undefined, target_url: targetUrl,
-        position_id: positionId, start_date: startDate || undefined, end_date: endDate || undefined,
-      }),
-    });
-    const json = await res.json();
-    if (json.success) {
-      showMessage("Ad created successfully!");
-      setTitle(""); setImageUrl(""); setTargetUrl(""); setPositionId(""); setStartDate(""); setEndDate("");
-      loadAds();
-    } else {
-      showMessage(json.error || "Error creating ad", "error");
+    try {
+      const res = await fetch("/api/v1/ads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title, image_url: imageUrl || undefined, target_url: targetUrl,
+          position_id: positionId, start_date: startDate || undefined, end_date: endDate || undefined,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) {
+        showMessage("Ad created successfully!");
+        setTitle(""); setImageUrl(""); setTargetUrl(""); setPositionId(""); setStartDate(""); setEndDate("");
+        void loadAds();
+      } else {
+        showMessage(json.error || "Error creating ad", "error");
+      }
+    } catch {
+      showMessage("Network error while creating ad.", "error");
     }
   }
 
   async function createPosition(e: React.FormEvent) {
     e.preventDefault();
-    const res = await fetch("/api/v1/ads/positions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: posName, type: posType,
-        width: posWidth ? parseInt(posWidth) : undefined,
-        height: posHeight ? parseInt(posHeight) : undefined,
-      }),
-    });
-    const json = await res.json();
-    if (json.success) {
-      showMessage("Position created!");
-      setPosName(""); setPosType("HEADER"); setPosWidth(""); setPosHeight("");
-      loadPositions();
-    } else {
-      showMessage(json.error || "Error", "error");
+    try {
+      const res = await fetch("/api/v1/ads/positions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: posName, type: posType,
+          width: posWidth ? parseInt(posWidth) : undefined,
+          height: posHeight ? parseInt(posHeight) : undefined,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) {
+        showMessage("Position created!");
+        setPosName(""); setPosType("HEADER"); setPosWidth(""); setPosHeight("");
+        void loadPositions();
+      } else {
+        showMessage(json.error || "Error creating ad position.", "error");
+      }
+    } catch {
+      showMessage("Network error while creating ad position.", "error");
     }
   }
 
   async function toggleActive(id: string, currentActive: boolean) {
-    const res = await fetch(`/api/v1/ads/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ is_active: !currentActive }),
-    });
-    const json = await res.json();
-    if (json.success) loadAds();
-    else showMessage(json.error || "Error", "error");
+    try {
+      const res = await fetch(`/api/v1/ads/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_active: !currentActive }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) void loadAds();
+      else showMessage(json.error || "Unable to update ad status.", "error");
+    } catch {
+      showMessage("Network error while updating ad status.", "error");
+    }
   }
 
   async function deleteAd(id: string) {
     if (!confirm("Delete this ad?")) return;
-    const res = await fetch(`/api/v1/ads/${id}`, { method: "DELETE" });
-    const json = await res.json();
-    if (json.success) { showMessage("Ad deleted!"); loadAds(); }
-    else showMessage(json.error || "Error", "error");
+    try {
+      const res = await fetch(`/api/v1/ads/${id}`, { method: "DELETE" });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) { showMessage("Ad deleted!"); void loadAds(); }
+      else showMessage(json.error || "Unable to delete ad.", "error");
+    } catch {
+      showMessage("Network error while deleting ad.", "error");
+    }
   }
 
   const totalImpressions = ads.reduce((s, a) => s + a.impressions, 0);
@@ -207,7 +231,7 @@ export default function AdminAdsPage() {
       </div>
 
       {message && (
-        <div className="p-3 rounded-lg text-sm font-medium animate-fadeIn"
+        <div role={messageType === "error" ? "alert" : "status"} className="p-3 rounded-lg text-sm font-medium animate-fadeIn"
           style={{ background: messageType === "success" ? "rgba(22,163,74,0.1)" : "rgba(220,38,38,0.1)", border: `1px solid ${messageType === "success" ? "rgba(22,163,74,0.3)" : "rgba(220,38,38,0.3)"}`, color: messageType === "success" ? "#16a34a" : "#dc2626" }}>
           <span className="inline-flex items-center gap-2">{messageType === "success" ? <CheckCircle2 className="h-4 w-4" /> : <X className="h-4 w-4" />}{message}</span>
         </div>
@@ -262,7 +286,7 @@ export default function AdminAdsPage() {
                     {uploading ? "Uploading..." : <span className="inline-flex items-center gap-2"><Upload className="h-4 w-4" />Upload</span>}
                   </button>
                 </div>
-                {imageUrl && <Image src={imageUrl} alt="Preview" width={600} height={200} unoptimized className="mt-2 max-h-20 w-auto rounded-lg" />}
+                {imageUrl && <Image src={imageUrl} alt="Preview" width={600} height={200} className="mt-2 max-h-20 w-auto rounded-lg" />}
               </div>
               <div>
                 <label className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Start Date</label>
@@ -303,7 +327,7 @@ export default function AdminAdsPage() {
                         </span>
                       </td>
                       <td className="p-3">
-                        {ad.image_url ? <Image src={ad.image_url} alt="" width={128} height={32} unoptimized className="h-8 w-auto rounded object-cover" /> : <span className="text-xs" style={{ color: "var(--muted)" }}>No image</span>}
+                        {ad.image_url ? <Image src={ad.image_url} alt="" width={128} height={32} className="h-8 w-auto rounded object-cover" /> : <span className="text-xs" style={{ color: "var(--muted)" }}>No image</span>}
                       </td>
                       <td className="p-3 font-mono" style={{ color: "var(--muted)" }}>{ad.impressions.toLocaleString()}</td>
                       <td className="p-3 font-mono" style={{ color: "var(--muted)" }}>{ad.clicks.toLocaleString()}</td>

@@ -462,7 +462,6 @@ export function EditArticleForm({ article, categories, tags }: EditArticleFormPr
                     alt="Preview"
                     width={640}
                     height={120}
-                    unoptimized
                     className="mt-2 w-full rounded-md object-cover"
                     style={{ maxHeight: "120px" }}
                     onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}

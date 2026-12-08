@@ -31,6 +31,8 @@ export default function NewArticlePage() {
   const [tags, setTags] = useState<Tag[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [uploadMessage, setUploadMessage] = useState("");
 
   const [form, setForm] = useState({
     title: "",
@@ -50,19 +52,30 @@ export default function NewArticlePage() {
   const readingTime = Math.ceil(wordCount / 200);
 
   useEffect(() => {
-    fetch("/api/v1/categories")
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.success) setCategories(data.data);
-      })
-      .catch(() => {});
+    async function loadOptions() {
+      const errors: string[] = [];
+      try {
+        const res = await fetch("/api/v1/categories");
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) setCategories(data.data || []);
+        else errors.push(data.error || "Unable to load categories.");
+      } catch {
+        errors.push("Network error while loading categories.");
+      }
 
-    fetch("/api/v1/tags")
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.success) setTags(data.data);
-      })
-      .catch(() => {});
+      try {
+        const res = await fetch("/api/v1/tags");
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) setTags(data.data || []);
+        else errors.push(data.error || "Unable to load tags.");
+      } catch {
+        errors.push("Network error while loading tags.");
+      }
+
+      if (errors.length) setLoadError(errors.join(" "));
+    }
+
+    void loadOptions();
   }, []);
 
   useEffect(() => {
@@ -95,8 +108,8 @@ export default function NewArticlePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      const data = await res.json();
-      if (data.success) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
         router.push(adminPath("/articles"));
       } else {
         setError(data.error || "Failed to create article");
@@ -121,6 +134,11 @@ export default function NewArticlePage() {
       {error && (
         <div className="p-3 rounded-md text-sm" style={{ background: "var(--error-light, #fecaca)", color: "var(--error, #991b1b)" }}>
           {error}
+        </div>
+      )}
+      {loadError && (
+        <div role="alert" className="p-3 rounded-md text-sm" style={{ background: "var(--error-light, #fecaca)", color: "var(--error, #991b1b)" }}>
+          {loadError}
         </div>
       )}
 
@@ -277,15 +295,21 @@ export default function NewArticlePage() {
                         formData.append("alt_text", "featured image");
                         try {
                           const res = await fetch("/api/v1/media", { method: "POST", body: formData });
-                          const data = await res.json();
-                          if (data.success && data.data?.url) {
+                          const data = await res.json().catch(() => ({}));
+                          if (res.ok && data.success && data.data?.url) {
                             updateField("featured_image", data.data.url);
+                            setUploadMessage("Featured image uploaded successfully.");
+                          } else {
+                            setUploadMessage(data.error || "Featured image upload failed.");
                           }
-                        } catch {}
+                        } catch {
+                          setUploadMessage("Network error while uploading featured image.");
+                        }
                       }}
                     />
                   </label>
                 </div>
+                {uploadMessage && <p role="status" className="mt-2 text-xs" style={{ color: "var(--muted)" }}>{uploadMessage}</p>}
               </div>
               <div>
                 <label className="flex items-center gap-2 cursor-pointer">

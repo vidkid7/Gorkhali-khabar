@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -101,16 +102,29 @@ export function AuthProvider({
 }) {
   const [data, setData] = useState<AppSession | null>(null);
   const [status, setStatus] = useState<AuthStatus>("loading");
+  const authVersionRef = useRef(0);
+  const refreshRequestRef = useRef(0);
 
   const refresh = useCallback(async () => {
+    const authVersion = authVersionRef.current;
+    const requestId = ++refreshRequestRef.current;
+
+    const isCurrentRequest = () =>
+      authVersionRef.current === authVersion &&
+      refreshRequestRef.current === requestId;
+
     try {
       const session = await service.session();
-      setData(session);
-      setStatus(session ? "authenticated" : "unauthenticated");
+      if (isCurrentRequest()) {
+        setData(session);
+        setStatus(session ? "authenticated" : "unauthenticated");
+      }
       return session;
     } catch {
-      setData(null);
-      setStatus("unauthenticated");
+      if (isCurrentRequest()) {
+        setData(null);
+        setStatus("unauthenticated");
+      }
       return null;
     }
   }, [service]);
@@ -121,20 +135,36 @@ export function AuthProvider({
 
   const login = useCallback(
     async (email: string, password: string) => {
-      const session = await service.login(email, password);
-      setData(session);
-      setStatus("authenticated");
-      return session;
+      const authVersion = ++authVersionRef.current;
+      refreshRequestRef.current += 1;
+      try {
+        const session = await service.login(email, password);
+        if (authVersionRef.current === authVersion) {
+          refreshRequestRef.current += 1;
+          setData(session);
+          setStatus("authenticated");
+        }
+        return session;
+      } catch (error) {
+        if (authVersionRef.current === authVersion) {
+          await refresh();
+        }
+        throw error;
+      }
     },
-    [service],
+    [refresh, service],
   );
 
   const logout = useCallback(async () => {
+    const authVersion = ++authVersionRef.current;
+    refreshRequestRef.current += 1;
     try {
       await service.logout();
     } finally {
-      setData(null);
-      setStatus("unauthenticated");
+      if (authVersionRef.current === authVersion) {
+        setData(null);
+        setStatus("unauthenticated");
+      }
     }
   }, [service]);
 

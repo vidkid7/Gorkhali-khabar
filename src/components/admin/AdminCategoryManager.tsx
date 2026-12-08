@@ -81,8 +81,8 @@ export function AdminCategoryManager({ categories }: AdminCategoryManagerProps) 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(editingId ? { id: editingId, ...form } : form),
       });
-      const data = await res.json();
-      if (data.success) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
         setMessage(editingId ? "Category updated." : "Category created.");
         resetForm();
         router.refresh();
@@ -99,13 +99,17 @@ export function AdminCategoryManager({ categories }: AdminCategoryManagerProps) 
   async function removeCategory(category: Category) {
     if (!confirm(`Delete "${category.name}" category?`)) return;
     setMessage("");
-    const res = await fetch(`/api/v1/categories?id=${category.id}`, { method: "DELETE" });
-    const data = await res.json();
-    if (data.success) {
-      setMessage("Category deleted.");
-      router.refresh();
-    } else {
-      setMessage(data.error || "Category delete failed.");
+    try {
+      const res = await fetch(`/api/v1/categories?id=${category.id}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        setMessage("Category deleted.");
+        router.refresh();
+      } else {
+        setMessage(data.error || "Category delete failed.");
+      }
+    } catch {
+      setMessage("Network error while deleting category.");
     }
   }
 
@@ -114,7 +118,7 @@ export function AdminCategoryManager({ categories }: AdminCategoryManagerProps) 
       <div className="card p-5">
         <h2 className="text-lg font-semibold mb-4">{editingId ? "Edit Category" : "Create Category"}</h2>
         {message && (
-          <div className="p-3 rounded-md text-sm mb-4" style={{ background: "var(--surface-alt)", color: "var(--foreground)" }}>
+          <div role="status" className="p-3 rounded-md text-sm mb-4" style={{ background: "var(--surface-alt)", color: "var(--foreground)" }}>
             {message}
           </div>
         )}

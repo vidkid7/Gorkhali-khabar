@@ -29,4 +29,11 @@ describe("article request handling", () => {
       OR: expect.arrayContaining([{ title_en: { contains: "DEVELOPMENT", mode: "insensitive" } }]),
     });
   });
+
+  it("filters tag archives to published articles carrying the requested tag", () => {
+    expect(buildPublicArticleWhere({ tag: "local-news" })).toEqual({
+      status: "PUBLISHED",
+      tags: { some: { tag: { slug: "local-news" } } },
+    });
+  });
 });

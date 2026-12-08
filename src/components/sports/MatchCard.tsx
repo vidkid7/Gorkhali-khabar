@@ -60,7 +60,7 @@ export function MatchCard({
         <div className="flex-1 text-center">
           {homeTeam.logo && (
             <div className="w-10 h-10 mx-auto mb-1 rounded-full overflow-hidden" style={{ background: "var(--border)" }}>
-              <Image src={homeTeam.logo} alt={homeTeam.name} width={40} height={40} unoptimized className="w-full h-full object-cover" />
+              <Image src={homeTeam.logo} alt={homeTeam.name} width={40} height={40} className="w-full h-full object-cover" />
             </div>
           )}
           <p className="text-sm font-semibold truncate" style={{ color: "var(--foreground)" }}>
@@ -81,7 +81,7 @@ export function MatchCard({
         <div className="flex-1 text-center">
           {awayTeam.logo && (
             <div className="w-10 h-10 mx-auto mb-1 rounded-full overflow-hidden" style={{ background: "var(--border)" }}>
-              <Image src={awayTeam.logo} alt={awayTeam.name} width={40} height={40} unoptimized className="w-full h-full object-cover" />
+              <Image src={awayTeam.logo} alt={awayTeam.name} width={40} height={40} className="w-full h-full object-cover" />
             </div>
           )}
           <p className="text-sm font-semibold truncate" style={{ color: "var(--foreground)" }}>

@@ -14,6 +14,7 @@ interface Props {
 export function AdminBreakingNewsToggle({ id, isActive, title = "", articleId = null, expiresAt = null }: Props) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
   const [editing, setEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(title);
   const [editArticleId, setEditArticleId] = useState(articleId ?? "");
@@ -21,18 +22,21 @@ export function AdminBreakingNewsToggle({ id, isActive, title = "", articleId = 
 
   async function toggle() {
     setLoading(true);
+    setMessage("");
     try {
       const res = await fetch(`/api/v1/admin/breaking-news/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ is_active: !isActive }),
       });
-      const data = await res.json();
-      if (data.success) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
         router.refresh();
+      } else {
+        setMessage(data.error || "Unable to update breaking news status.");
       }
     } catch {
-      // Silently fail
+      setMessage("Network error while updating breaking news status.");
     } finally {
       setLoading(false);
     }
@@ -40,6 +44,7 @@ export function AdminBreakingNewsToggle({ id, isActive, title = "", articleId = 
 
   async function save() {
     setLoading(true);
+    setMessage("");
     try {
       const res = await fetch(`/api/v1/admin/breaking-news/${id}`, {
         method: "PATCH",
@@ -50,11 +55,15 @@ export function AdminBreakingNewsToggle({ id, isActive, title = "", articleId = 
           expires_at: editExpiresAt ? new Date(editExpiresAt).toISOString() : null,
         }),
       });
-      const data = await res.json();
-      if (data.success) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
         setEditing(false);
         router.refresh();
+      } else {
+        setMessage(data.error || "Unable to save breaking news.");
       }
+    } catch {
+      setMessage("Network error while saving breaking news.");
     } finally {
       setLoading(false);
     }
@@ -63,10 +72,14 @@ export function AdminBreakingNewsToggle({ id, isActive, title = "", articleId = 
   async function remove() {
     if (!confirm("Delete this breaking news item?")) return;
     setLoading(true);
+    setMessage("");
     try {
       const res = await fetch(`/api/v1/admin/breaking-news/${id}`, { method: "DELETE" });
-      const data = await res.json();
-      if (data.success) router.refresh();
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) router.refresh();
+      else setMessage(data.error || "Unable to delete breaking news.");
+    } catch {
+      setMessage("Network error while deleting breaking news.");
     } finally {
       setLoading(false);
     }
@@ -75,6 +88,7 @@ export function AdminBreakingNewsToggle({ id, isActive, title = "", articleId = 
   if (editing) {
     return (
       <div className="min-w-[260px] space-y-2">
+        {message && <p role="alert" className="text-xs text-red-700">{message}</p>}
         <input
           value={editTitle}
           onChange={(e) => setEditTitle(e.target.value)}
@@ -106,7 +120,9 @@ export function AdminBreakingNewsToggle({ id, isActive, title = "", articleId = 
   }
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="space-y-1">
+      {message && <p role="alert" className="text-xs text-red-700">{message}</p>}
+      <div className="flex flex-wrap gap-2">
       <button
         onClick={toggle}
         disabled={loading}
@@ -125,6 +141,7 @@ export function AdminBreakingNewsToggle({ id, isActive, title = "", articleId = 
       <button type="button" onClick={remove} disabled={loading} className="btn-danger btn-sm">
         Delete
       </button>
+      </div>
     </div>
   );
 }

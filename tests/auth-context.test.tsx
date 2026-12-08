@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
   AppAuthProvider,
+  type AppSession,
   type AuthService,
   useAppAuth,
 } from "@/contexts/AuthContext";
@@ -23,6 +24,14 @@ function wrapper(service: AuthService) {
       <AppAuthProvider service={service}>{children}</AppAuthProvider>
     );
   };
+}
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((resolvePromise) => {
+    resolve = resolvePromise;
+  });
+  return { promise, resolve };
 }
 
 describe("auth context", () => {
@@ -75,6 +84,105 @@ describe("auth context", () => {
 
     await act(() => result.current.logout());
     expect(result.current.status).toBe("unauthenticated");
+    expect(result.current.data).toBeNull();
+  });
+
+  it("does not let a pending mount refresh overwrite a later login", async () => {
+    const pendingSession = deferred<AppSession | null>();
+    const service: AuthService = {
+      session: vi.fn(() => pendingSession.promise),
+      login: vi.fn().mockResolvedValue({ user }),
+      logout: vi.fn().mockResolvedValue(undefined),
+      googleRedirect: vi.fn(),
+    };
+    const { result } = renderHook(() => useAppAuth(), {
+      wrapper: wrapper(service),
+    });
+
+    await act(async () => {
+      await result.current.login("editor@example.test", "Password1!");
+    });
+    pendingSession.resolve(null);
+
+    await waitFor(() => expect(result.current.status).toBe("authenticated"));
+    expect(result.current.data?.user).toEqual(user);
+  });
+
+  it("does not let a later refresh overwrite a completed login", async () => {
+    const pendingLogin = deferred<AppSession>();
+    const pendingRefresh = deferred<AppSession | null>();
+    const service: AuthService = {
+      session: vi.fn()
+        .mockResolvedValueOnce(null)
+        .mockImplementationOnce(() => pendingRefresh.promise),
+      login: vi.fn(() => pendingLogin.promise),
+      logout: vi.fn().mockResolvedValue(undefined),
+      googleRedirect: vi.fn(),
+    };
+    const { result } = renderHook(() => useAppAuth(), {
+      wrapper: wrapper(service),
+    });
+    await waitFor(() => expect(result.current.status).toBe("unauthenticated"));
+
+    let loginPromise!: Promise<AppSession>;
+    await act(async () => {
+      loginPromise = result.current.login("editor@example.test", "Password1!");
+    });
+    const refreshPromise = result.current.refresh();
+    await act(async () => {
+      pendingLogin.resolve({ user });
+      await loginPromise;
+    });
+    await act(async () => {
+      pendingRefresh.resolve(null);
+      await refreshPromise;
+    });
+
+    expect(result.current.status).toBe("authenticated");
+    expect(result.current.data?.user).toEqual(user);
+  });
+
+  it("restores unauthenticated state when login fails during the mount refresh", async () => {
+    const pendingSession = deferred<AppSession | null>();
+    const service: AuthService = {
+      session: vi.fn()
+        .mockImplementationOnce(() => pendingSession.promise)
+        .mockResolvedValueOnce(null),
+      login: vi.fn().mockRejectedValue(new Error("Invalid credentials")),
+      logout: vi.fn().mockResolvedValue(undefined),
+      googleRedirect: vi.fn(),
+    };
+    const { result } = renderHook(() => useAppAuth(), {
+      wrapper: wrapper(service),
+    });
+
+    await act(async () => {
+      await expect(result.current.login("reader@example.test", "wrong")).rejects.toThrow("Invalid credentials");
+    });
+    await waitFor(() => expect(result.current.status).toBe("unauthenticated"));
+    pendingSession.resolve({ user });
+    await waitFor(() => expect(result.current.data).toBeNull());
+  });
+
+  it("does not let a pending mount refresh resurrect a logged-out user", async () => {
+    const pendingSession = deferred<AppSession | null>();
+    const service: AuthService = {
+      session: vi.fn(() => pendingSession.promise),
+      login: vi.fn().mockResolvedValue({ user }),
+      logout: vi.fn().mockResolvedValue(undefined),
+      googleRedirect: vi.fn(),
+    };
+    const { result } = renderHook(() => useAppAuth(), {
+      wrapper: wrapper(service),
+    });
+
+    await act(async () => {
+      await result.current.login("editor@example.test", "Password1!");
+      await result.current.logout();
+    });
+    pendingSession.resolve({ user });
+
+    await waitFor(() => expect(result.current.status).toBe("unauthenticated"));
     expect(result.current.data).toBeNull();
   });
 

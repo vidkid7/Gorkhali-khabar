@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, useEffect, useCallback } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -73,7 +73,8 @@ function SearchContent() {
   const { t } = useLanguage();
 
   const query = searchParams.get("q") || "";
-  const page = Math.max(1, parseInt(searchParams.get("page") || "1"));
+  const parsedPage = Number.parseInt(searchParams.get("page") || "1", 10);
+  const page = Number.isFinite(parsedPage) ? Math.max(1, parsedPage) : 1;
 
   const [inputValue, setInputValue] = useState(query);
   const [results, setResults] = useState<SearchArticle[]>([]);
@@ -82,43 +83,58 @@ function SearchContent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchResults = useCallback(async (q: string, p: number) => {
-    if (!q || q.length < 2) {
+  useEffect(() => {
+    setInputValue(query);
+    const normalizedQuery = query.trim();
+    if (normalizedQuery.length < 2) {
       setResults([]);
       setTotal(0);
       setTotalPages(0);
+      setError(null);
+      setLoading(false);
       return;
     }
 
+    const controller = new AbortController();
     setLoading(true);
     setError(null);
+    setResults([]);
+    setTotal(0);
+    setTotalPages(0);
 
-    try {
-      const res = await fetch(
-        `/api/v1/search?q=${encodeURIComponent(q)}&page=${p}&pageSize=12`
-      );
-      const data: SearchResponse = await res.json();
+    async function loadResults() {
+      try {
+        const res = await fetch(
+          `/api/v1/search?q=${encodeURIComponent(normalizedQuery)}&page=${page}&pageSize=12`,
+          { signal: controller.signal },
+        );
+        if (!res.ok) {
+          throw new Error(`Search request failed (${res.status}). Please try again.`);
+        }
 
-      if (data.success && data.data) {
+        const data: SearchResponse = await res.json();
+        if (controller.signal.aborted) return;
+        if (!data.success || !data.data || !Array.isArray(data.data.data)) {
+          throw new Error(data.error || "Search results could not be loaded. Please try again.");
+        }
+
         setResults(data.data.data);
         setTotal(data.data.total);
         setTotalPages(data.data.totalPages);
-      } else {
-        setError(data.error || t("common.error"));
+      } catch (cause) {
+        if (controller.signal.aborted) return;
+        setError(cause instanceof Error ? cause.message : t("common.error"));
         setResults([]);
+        setTotal(0);
+        setTotalPages(0);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
       }
-    } catch {
-      setError(t("common.error"));
-      setResults([]);
-    } finally {
-      setLoading(false);
     }
-  }, [t]);
 
-  useEffect(() => {
-    setInputValue(query);
-    fetchResults(query, page);
-  }, [query, page, fetchResults]);
+    void loadResults();
+    return () => controller.abort();
+  }, [query, page, t]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -147,7 +163,7 @@ function SearchContent() {
           </form>
         } />
 
-        {query && !loading && (
+        {query.trim().length >= 2 && !loading && (
           <p className="mt-6 text-sm text-muted" aria-live="polite">
             {total > 0
               ? `"${query}" — ${total} results found`
@@ -174,8 +190,8 @@ function SearchContent() {
           </div>
         )}
 
-        {!loading && !error && !query && <div className="mt-8"><EditorialEmptyState title={t("common.searchNews")} description={t("common.searchKeywords")} /></div>}
-        {!loading && !error && query && results.length === 0 && <div className="mt-8"><EditorialEmptyState title={t("common.noResults")} description={t("common.searchKeywords")} action={{ label: t("common.backToHome"), href: "/" }} /></div>}
+        {!loading && !error && query.trim().length < 2 && <div className="mt-8"><EditorialEmptyState title={t("common.searchNews")} description={t("common.searchKeywords")} /></div>}
+        {!loading && !error && query.trim().length >= 2 && results.length === 0 && <div className="mt-8"><EditorialEmptyState title={t("common.noResults")} description={t("common.searchKeywords")} action={{ label: t("common.backToHome"), href: "/" }} /></div>}
 
         {/* Pagination */}
         {!loading && totalPages > 1 && (
