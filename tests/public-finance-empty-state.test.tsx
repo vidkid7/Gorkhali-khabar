@@ -9,7 +9,12 @@ vi.mock("@/components/layout/Header", () => ({ Header: () => <header /> }));
 vi.mock("@/components/layout/Footer", () => ({ Footer: () => <footer /> }));
 vi.mock("@/components/patro/PatroTabs", () => ({ PatroTabs: () => <nav /> }));
 vi.mock("@/components/ui/PublicPageHeader", () => ({
-  PublicPageHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
+  PublicPageHeader: ({ title, countLabel }: { title: string; countLabel?: string }) => (
+    <>
+      <h1>{title}</h1>
+      {countLabel && <p>{countLabel}</p>}
+    </>
+  ),
 }));
 vi.mock("@/contexts/LanguageContext", () => ({ useLanguage: () => ({ language: "en" }) }));
 
@@ -44,10 +49,12 @@ describe("public finance empty states", () => {
 
     expect(await screen.findByText("No exchange rates have been published yet.")).toBeInTheDocument();
     expect(screen.getByText("No gold and silver rates have been published yet.")).toBeInTheDocument();
+    expect(screen.queryByText(/Last updated/)).not.toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: "Try again" })[0]);
 
     expect(await screen.findByText("Gold Rate")).toBeInTheDocument();
     expect(screen.getByText("USD")).toBeInTheDocument();
+    expect(screen.getByText(/Last updated/)).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 

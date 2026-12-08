@@ -50,6 +50,16 @@ export default function FinancePage() {
     ]).then(([rateOutcome, goldSilverOutcome]) => {
       if (!active) return;
 
+      const hasRateData = rateOutcome.status === "fulfilled"
+        && rateOutcome.value.response.ok
+        && rateOutcome.value.result.success
+        && Array.isArray(rateOutcome.value.result.data)
+        && rateOutcome.value.result.data.length > 0;
+      const hasGoldSilverData = goldSilverOutcome.status === "fulfilled"
+        && goldSilverOutcome.value.response.ok
+        && goldSilverOutcome.value.result.success
+        && Boolean(goldSilverOutcome.value.result.data);
+
       if (rateOutcome.status === "rejected") {
         setRates([]);
         setRatesError(true);
@@ -74,7 +84,7 @@ export default function FinancePage() {
         setGoldSilver(goldSilverOutcome.value.result.data);
       }
 
-      setLastUpdate(new Date().toLocaleTimeString());
+      setLastUpdate(hasRateData || hasGoldSilverData ? new Date().toLocaleTimeString() : "");
     }).finally(() => {
       if (active) setLoading(false);
     });
