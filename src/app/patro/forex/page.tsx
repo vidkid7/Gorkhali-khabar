@@ -18,14 +18,40 @@ const FLAGS: Record<string, string> = {
 export default function ForexPage() {
   const { language } = useLanguage();
   const [rates, setRates] = useState<Rate[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const mn = (ne: string, en: string) => language === "ne" ? ne : en;
 
   useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setLoadError(false);
+
     fetch("/api/v1/finance/exchange-rates")
-      .then(r => r.json())
-      .then(d => { if (d.success) setRates(d.data); })
-      .catch(() => {});
-  }, []);
+      .then(async (response) => {
+        const result = await response.json();
+        if (!active) return;
+        if (response.status === 404) {
+          setRates([]);
+          return;
+        }
+        if (!response.ok || !result.success || !Array.isArray(result.data)) {
+          throw new Error("Could not load exchange rates");
+        }
+        setRates(result.data);
+      })
+      .catch(() => {
+        if (!active) return;
+        setRates([]);
+        setLoadError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [retryCount]);
 
   return (
     <>
@@ -47,7 +73,28 @@ export default function ForexPage() {
                 </tr>
               </thead>
               <tbody className="divide-y" style={{ borderColor: "var(--border)" }}>
-                {rates.map(r => (
+                {loading ? (
+                  <tr><td colSpan={4} className="px-4 py-10 text-center" style={{ color: "var(--muted)" }} role="status">
+                    {mn("लोड हुँदैछ...", "Loading exchange rates...")}
+                  </td></tr>
+                ) : rates.length === 0 ? (
+                  <tr><td colSpan={4} className="px-4 py-10 text-center" style={{ color: "var(--muted)" }}>
+                    <p role="status">
+                      {loadError
+                        ? mn("विनिमय दर लोड गर्न सकिएन।", "Could not load exchange rates.")
+                        : mn("विनिमय दरहरू प्रकाशित भएपछि यहाँ देखिनेछन्।", "No exchange rates have been published yet.")}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setRetryCount((count) => count + 1)}
+                      disabled={loading}
+                      className="mt-3 rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                      style={{ background: "var(--primary)" }}
+                    >
+                      {mn("फेरि प्रयास गर्नुहोस्", "Try again")}
+                    </button>
+                  </td></tr>
+                ) : rates.map(r => (
                   <tr key={r.code} className="transition-colors hover:bg-[var(--surface-alt)]">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">

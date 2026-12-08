@@ -33,18 +33,54 @@ export default function FinancePage() {
   const [rates, setRates] = useState<ExchangeRate[]>([]);
   const [goldSilver, setGoldSilver] = useState<GoldSilverData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [ratesError, setRatesError] = useState(false);
+  const [goldSilverError, setGoldSilverError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const [lastUpdate, setLastUpdate] = useState<string>("");
 
   useEffect(() => {
-    Promise.all([
-      fetch("/api/v1/finance/exchange-rates").then((r) => r.json()),
-      fetch("/api/v1/finance/gold-silver").then((r) => r.json()),
-    ]).then(([rateRes, gsRes]) => {
-      if (rateRes.success) setRates(rateRes.data);
-      if (gsRes.success) setGoldSilver(gsRes.data);
+    let active = true;
+    setLoading(true);
+    setRatesError(false);
+    setGoldSilverError(false);
+
+    Promise.allSettled([
+      fetch("/api/v1/finance/exchange-rates").then(async (response) => ({ response, result: await response.json() })),
+      fetch("/api/v1/finance/gold-silver").then(async (response) => ({ response, result: await response.json() })),
+    ]).then(([rateOutcome, goldSilverOutcome]) => {
+      if (!active) return;
+
+      if (rateOutcome.status === "rejected") {
+        setRates([]);
+        setRatesError(true);
+      } else if (rateOutcome.value.response.status === 404) {
+        setRates([]);
+      } else if (!rateOutcome.value.response.ok || !rateOutcome.value.result.success || !Array.isArray(rateOutcome.value.result.data)) {
+        setRates([]);
+        setRatesError(true);
+      } else {
+        setRates(rateOutcome.value.result.data);
+      }
+
+      if (goldSilverOutcome.status === "rejected") {
+        setGoldSilver(null);
+        setGoldSilverError(true);
+      } else if (goldSilverOutcome.value.response.status === 404) {
+        setGoldSilver(null);
+      } else if (!goldSilverOutcome.value.response.ok || !goldSilverOutcome.value.result.success || !goldSilverOutcome.value.result.data) {
+        setGoldSilver(null);
+        setGoldSilverError(true);
+      } else {
+        setGoldSilver(goldSilverOutcome.value.result.data);
+      }
+
       setLastUpdate(new Date().toLocaleTimeString());
-    }).catch(() => {}).finally(() => setLoading(false));
-  }, []);
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+
+    return () => { active = false; };
+  }, [retryCount]);
 
   const fmt = (n: number | null | undefined) => {
     if (typeof n !== "number" || Number.isNaN(n)) return "—";
@@ -138,6 +174,25 @@ export default function FinancePage() {
                           </td>
                         </tr>
                       ))}
+                      {!rates.length && (
+                        <tr>
+                          <td colSpan={5} className="px-4 py-8 text-center" style={{ color: "var(--muted)" }}>
+                            <p role="status">
+                              {ratesError
+                                ? language === "ne" ? "विनिमय दर लोड गर्न सकिएन।" : "Could not load exchange rates."
+                                : language === "ne" ? "विनिमय दरहरू प्रकाशित भएपछि यहाँ देखिनेछन्।" : "No exchange rates have been published yet."}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => setRetryCount((count) => count + 1)}
+                              className="mt-3 rounded-lg px-4 py-2 text-sm font-semibold text-white"
+                              style={{ background: "var(--primary)" }}
+                            >
+                              {language === "ne" ? "फेरि प्रयास गर्नुहोस्" : "Try again"}
+                            </button>
+                          </td>
+                        </tr>
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -149,7 +204,7 @@ export default function FinancePage() {
               </div>
 
               {/* Gold & Silver */}
-              {goldSilver && (
+              {goldSilver ? (
                 <div id="gold" className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Gold */}
                   <div className="utility-panel overflow-hidden">
@@ -207,6 +262,22 @@ export default function FinancePage() {
                       ))}
                     </div>
                   </div>
+                </div>
+              ) : (
+                <div className="utility-panel p-6 text-center" style={{ color: "var(--muted)" }}>
+                  <p role="status">
+                    {goldSilverError
+                      ? language === "ne" ? "सुन-चाँदीको दर लोड गर्न सकिएन।" : "Could not load gold and silver rates."
+                      : language === "ne" ? "सुन-चाँदीको दर प्रकाशित भएपछि यहाँ देखिनेछ।" : "No gold and silver rates have been published yet."}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setRetryCount((count) => count + 1)}
+                    className="mt-3 rounded-lg px-4 py-2 text-sm font-semibold text-white"
+                    style={{ background: "var(--primary)" }}
+                  >
+                    {language === "ne" ? "फेरि प्रयास गर्नुहोस्" : "Try again"}
+                  </button>
                 </div>
               )}
 

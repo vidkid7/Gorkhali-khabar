@@ -118,7 +118,6 @@ function SidebarContent() {
     const next = theme === "light" ? "dark" : "light";
     setTheme(next);
     localStorage.setItem("adminTheme", next);
-    document.documentElement.setAttribute("data-admin-theme", next);
     const wrapper = document.querySelector("[data-admin-theme]");
     if (wrapper) wrapper.setAttribute("data-admin-theme", next);
   }

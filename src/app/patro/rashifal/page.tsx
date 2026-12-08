@@ -18,15 +18,44 @@ type RashifalEntry = {
 export default function RashifalPage() {
   const { language } = useLanguage();
   const [entries, setEntries] = useState<RashifalEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [noData, setNoData] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const [selectedSign, setSelectedSign] = useState<string | null>(null);
   const mn = (ne: string, en: string) => language === "ne" ? ne : en;
 
   useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setNoData(false);
+    setLoadError(false);
+
     fetch("/api/v1/rashifal")
-      .then(r => r.json())
-      .then(d => { if (d.success) setEntries(d.data); })
-      .catch(() => {});
-  }, []);
+      .then(async (response) => {
+        const result = await response.json();
+        if (!active) return;
+        if (response.status === 404 || (response.ok && result.success && Array.isArray(result.data) && result.data.length === 0)) {
+          setEntries([]);
+          setNoData(true);
+          return;
+        }
+        if (!response.ok || !result.success || !Array.isArray(result.data)) {
+          throw new Error("Could not load horoscope data");
+        }
+        setEntries(result.data);
+      })
+      .catch(() => {
+        if (!active) return;
+        setEntries([]);
+        setLoadError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [retryCount]);
 
   const selected = selectedSign ? entries.find(e => e.sign === selectedSign) : null;
 
@@ -80,9 +109,29 @@ export default function RashifalPage() {
           </div>
         )}
 
-        {!entries.length && (
-          <div className="text-center py-12" style={{ color: "var(--muted)" }}>
+        {loading && (
+          <div className="text-center py-12" style={{ color: "var(--muted)" }} role="status">
             {mn("लोड हुँदैछ...", "Loading...")}
+          </div>
+        )}
+
+        {!loading && !entries.length && (
+          <div className="text-center py-12 space-y-3" style={{ color: "var(--muted)" }}>
+            <p role="status">
+              {loadError
+                ? mn("राशिफल लोड गर्न सकिएन।", "Could not load today's horoscope.")
+                : noData
+                  ? mn("आजको राशिफल उपलब्ध छैन।", "No horoscope has been published for today.")
+                  : mn("आजको राशिफल उपलब्ध छैन।", "No horoscope is available.")}
+            </p>
+            <button
+              type="button"
+              onClick={() => setRetryCount((count) => count + 1)}
+              className="rounded-lg px-4 py-2 text-sm font-semibold text-white"
+              style={{ background: "var(--primary)" }}
+            >
+              {mn("फेरि प्रयास गर्नुहोस्", "Try again")}
+            </button>
           </div>
         )}
       </div>

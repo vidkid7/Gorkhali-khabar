@@ -10,12 +10,5 @@ export function AdminThemeProvider({ children }: { children: React.ReactNode }) 
     if (stored) setTheme(stored);
   }, []);
 
-  useEffect(() => {
-    document.documentElement.setAttribute("data-admin-theme", theme);
-    return () => {
-      document.documentElement.removeAttribute("data-admin-theme");
-    };
-  }, [theme]);
-
   return <div data-admin-theme={theme}>{children}</div>;
 }

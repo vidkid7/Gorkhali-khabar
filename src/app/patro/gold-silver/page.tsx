@@ -18,14 +18,43 @@ type GoldSilverData = {
 export default function GoldSilverPage() {
   const { language } = useLanguage();
   const [data, setData] = useState<GoldSilverData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [unavailable, setUnavailable] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const mn = (ne: string, en: string) => language === "ne" ? ne : en;
 
   useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setUnavailable(false);
+    setLoadError(false);
+
     fetch("/api/v1/finance/gold-silver")
-      .then(r => r.json())
-      .then(d => { if (d.success) setData(d.data); })
-      .catch(() => {});
-  }, []);
+      .then(async (response) => {
+        const result = await response.json();
+        if (!active) return;
+        if (response.status === 404) {
+          setData(null);
+          setUnavailable(true);
+          return;
+        }
+        if (!response.ok || !result.success || !result.data) {
+          throw new Error("Could not load gold and silver rates");
+        }
+        setData(result.data);
+      })
+      .catch(() => {
+        if (!active) return;
+        setData(null);
+        setLoadError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [retryCount]);
 
   const fmt = (n: number | null) => n ? `रु. ${n.toLocaleString()}` : "—";
 
@@ -37,7 +66,11 @@ export default function GoldSilverPage() {
 
         <PatroTabs />
 
-        {data ? (
+        {loading ? (
+          <div className="text-center py-12" style={{ color: "var(--muted)" }} role="status">
+            {mn("लोड हुँदैछ...", "Loading...")}
+          </div>
+        ) : data ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Gold Card */}
             <div className="utility-panel overflow-hidden"
@@ -80,8 +113,22 @@ export default function GoldSilverPage() {
             </div>
           </div>
         ) : (
-          <div className="text-center py-12" style={{ color: "var(--muted)" }}>
-            {mn("लोड हुँदैछ...", "Loading...")}
+          <div className="text-center py-12 space-y-3" style={{ color: "var(--muted)" }}>
+            <p role="status">
+              {loadError
+                ? mn("सुन-चाँदीको दर प्राप्त गर्न सकिएन।", "Could not load gold and silver rates.")
+                : unavailable
+                  ? mn("आजको सुन-चाँदीको दर उपलब्ध छैन।", "No gold and silver rates have been published yet.")
+                  : mn("आजको सुन-चाँदीको दर उपलब्ध छैन।", "No gold and silver rates are available.")}
+            </p>
+            <button
+              type="button"
+              onClick={() => setRetryCount((count) => count + 1)}
+              className="rounded-lg px-4 py-2 text-sm font-semibold text-white"
+              style={{ background: "var(--primary)" }}
+            >
+              {mn("फेरि प्रयास गर्नुहोस्", "Try again")}
+            </button>
           </div>
         )}
 
