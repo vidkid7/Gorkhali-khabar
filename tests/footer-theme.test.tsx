@@ -1,0 +1,45 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { Footer } from "@/components/layout/Footer";
+
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    <a href={href as string} {...props}>{children}</a>
+  ),
+}));
+
+vi.mock("@/contexts/AuthContext", () => ({
+  useAppAuth: () => ({ data: null }),
+}));
+
+vi.mock("@/contexts/LanguageContext", () => ({
+  useLanguage: () => ({ language: "en", t: (key: string) => key }),
+}));
+
+vi.mock("@/contexts/SiteConfigContext", () => ({
+  useSiteConfig: () => ({
+    config: {
+      site_name: { en: "Gorkhali Khabar", ne: "गोर्खाली खबर" },
+      site_tagline: { en: "Truthful, balanced, and timely", ne: "सत्य, सन्तुलित र समयमै" },
+      contact_address: { en: "", ne: "" },
+      copyright_text: { en: "© {year} Gorkhali Khabar", ne: "© {year} गोर्खाली खबर" },
+    },
+  }),
+}));
+
+vi.mock("@/components/layout/navigation-data", () => ({
+  getPublicNavItems: vi.fn().mockResolvedValue([]),
+}));
+
+vi.mock("@/components/ads/AdSlot", () => ({ AdSlot: () => null }));
+vi.mock("@/components/layout/BrandWordmark", () => ({ BrandWordmark: () => null }));
+
+describe("Footer theme", () => {
+  it("uses theme tokens for its surface and news alert section", () => {
+    render(<Footer />);
+
+    expect(screen.getByRole("contentinfo")).toHaveClass("bg-footer-bg", "text-footer-text");
+    expect(screen.getByRole("region", { name: "News alerts" })).toHaveClass("bg-footer-bg");
+    expect(document.querySelector(".site-footer__main")).toHaveClass("bg-footer-bg");
+  });
+});
