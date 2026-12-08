@@ -32,6 +32,7 @@ export interface ApiBaseUrlOptions {
   server: boolean;
   internalUrl?: string;
   publicUrl?: string;
+  siteUrl?: string;
   vercel?: boolean;
   vercelUrl?: string;
   port?: string;
@@ -41,6 +42,7 @@ export function resolveApiBaseUrl({
   server,
   internalUrl,
   publicUrl,
+  siteUrl,
   vercel = false,
   vercelUrl,
   port,
@@ -48,7 +50,7 @@ export function resolveApiBaseUrl({
   const localUrl = port ? `http://127.0.0.1:${port}` : undefined;
   const deploymentUrl = vercelUrl ? `https://${vercelUrl}` : undefined;
   const selected = server
-    ? (vercel ? undefined : internalUrl || localUrl) || publicUrl || deploymentUrl
+    ? (vercel ? undefined : internalUrl || localUrl) || publicUrl || (vercel ? siteUrl : undefined) || deploymentUrl
     : publicUrl || deploymentUrl;
   return selected?.replace(/\/+$/, "") ?? "";
 }
@@ -64,10 +66,12 @@ type JsonBody = Record<string, unknown> | unknown[];
 type RequestBody = BodyInit | JsonBody | null | undefined;
 
 function defaultBaseUrl(): string {
+  const server = typeof window === "undefined";
   return resolveApiBaseUrl({
-    server: typeof window === "undefined",
+    server,
     internalUrl: process.env.NEXT_INTERNAL_URL,
     publicUrl: process.env.NEXT_PUBLIC_API_URL,
+    siteUrl: server ? process.env.NEXT_PUBLIC_SITE_URL : undefined,
     vercel: process.env.VERCEL === "1",
     vercelUrl: process.env.VERCEL_URL,
     port: process.env.PORT,

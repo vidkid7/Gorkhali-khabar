@@ -65,6 +65,15 @@ describe("API client", () => {
     })).toBe("https://gorkhali-khabar.vercel.app");
   });
 
+  it("uses the public site alias instead of a protected Vercel deployment URL", () => {
+    expect(resolveApiBaseUrl({
+      server: true,
+      vercel: true,
+      siteUrl: "https://gorkhali-khabar.vercel.app/",
+      vercelUrl: "gorkhali-khabar-protected-preview.vercel.app",
+    })).toBe("https://gorkhali-khabar.vercel.app");
+  });
+
   it.each([
     [400, "Validation failed", { email: ["Email is required"] }],
     [401, "Authentication required", undefined],
