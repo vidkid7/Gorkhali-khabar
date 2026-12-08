@@ -2,14 +2,13 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { apiClient } from "@/lib/api/client";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ArticleCard } from "@/components/articles/ArticleCard";
 import { PublicPageHeader } from "@/components/ui/PublicPageHeader";
 import { EditorialEmptyState } from "@/components/ui/EditorialEmptyState";
 import { canonicalUrl, defaultOpenGraphImage } from "@/lib/seo";
-import type { HomeArticle } from "@/lib/home-api";
+import { getPublicTag, getPublicTagArticles } from "@/lib/tag-archive";
 
 export const dynamic = "force-dynamic";
 
@@ -18,32 +17,11 @@ type Props = {
   searchParams: Promise<{ page?: string }>;
 };
 
-type Tag = { id: string; name: string; name_en?: string | null; slug: string };
 const PAGE_SIZE = 12;
-
-async function getTag(slug: string) {
-  const tags = await apiClient.get<Tag[]>("/api/v1/tags");
-  return tags.find((tag) => tag.slug === slug) ?? null;
-}
-
-async function getTagArticles(tagSlug: string, page: number) {
-  const result = await apiClient.get<{ data: HomeArticle[]; total: number; totalPages: number }>(
-    `/api/v1/articles?tag=${encodeURIComponent(tagSlug)}&page=${page}&pageSize=${PAGE_SIZE}`,
-  );
-  return {
-    articles: result.data.map((article) => ({
-      ...article,
-      category: { ...article.category, color: article.category?.color ?? "#07579B" },
-      author: article.author ?? {},
-    })),
-    total: result.total,
-    totalPages: result.totalPages,
-  };
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const tag = await getTag(slug);
+  const tag = await getPublicTag(slug);
   if (!tag) return { title: "Not Found" };
 
   const title = tag.name_en ? `#${tag.name} | ${tag.name_en}` : `#${tag.name}`;
@@ -64,9 +42,9 @@ export default async function TagArchivePage({ params, searchParams }: Props) {
   const parsedPage = Number.parseInt(pageParam ?? "1", 10);
   const page = Number.isFinite(parsedPage) ? Math.max(1, parsedPage) : 1;
 
-  const tag = await getTag(slug);
+  const tag = await getPublicTag(slug);
   if (!tag) notFound();
-  const { articles, total, totalPages } = await getTagArticles(tag.slug, page);
+  const { articles, total, totalPages } = await getPublicTagArticles(tag.slug, page, PAGE_SIZE);
 
   return (
     <>
