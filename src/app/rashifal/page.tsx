@@ -163,6 +163,32 @@ export default function RashifalPage() {
     { key: "monthly", ne: "मासिक",   en: "Monthly" },
   ] as const;
 
+  const periodHeading = language === "ne"
+    ? (tab === "daily" ? "दैनिक राशिफल" : tab === "weekly" ? "साप्ताहिक राशिफल" : "मासिक राशिफल")
+    : (tab === "daily" ? "Daily Horoscope" : tab === "weekly" ? "Weekly Horoscope" : "Monthly Horoscope");
+  const periodDescription = language === "ne"
+    ? (tab === "daily"
+      ? "आफ्नो राशि छान्नुहोस् र आजको राशिफल पढ्नुहोस्।"
+      : tab === "weekly"
+        ? "आफ्नो राशि छान्नुहोस् र यस साताको राशिफल पढ्नुहोस्।"
+        : "आफ्नो राशि छान्नुहोस् र यस महिनाको राशिफल पढ्नुहोस्।")
+    : (tab === "daily"
+      ? "Select your zodiac sign and read today's horoscope."
+      : tab === "weekly"
+        ? "Select your zodiac sign and read this week's horoscope."
+        : "Select your zodiac sign and read this month's horoscope.");
+  const allSignsHeading = language === "ne"
+    ? (tab === "daily"
+      ? "सबै राशिको संक्षिप्त दैनिक भाग्य"
+      : tab === "weekly"
+        ? "सबै राशिको संक्षिप्त साप्ताहिक फल"
+        : "सबै राशिको संक्षिप्त मासिक फल")
+    : (tab === "daily"
+      ? "All Signs — Brief Daily Fortune"
+      : tab === "weekly"
+        ? "All Signs — Brief Weekly Outlook"
+        : "All Signs — Brief Monthly Outlook");
+
   const getReading = (sign: typeof ZODIAC_SIGNS[0]) => {
     const apiItem = apiPredictions[sign.id];
     const dailyNe = apiItem?.prediction ?? sign.daily_ne;
@@ -186,7 +212,7 @@ export default function RashifalPage() {
       <Header />
       <div style={{ background: "var(--background)", minHeight: "100vh" }}>
         <div className="mx-auto max-w-7xl px-4 py-8">
-          <PublicPageHeader title={language === "ne" ? "दैनिक राशिफल" : "Daily Horoscope"} eyebrow="Horoscope" description={language === "ne" ? "आफ्नो राशि छान्नुहोस् र आजको राशिफल पढ्नुहोस्।" : "Select your zodiac sign and read today's horoscope."} countLabel={today || undefined} breadcrumbs={[{ label: language === "ne" ? "गृहपृष्ठ" : "Home", href: "/" }, { label: language === "ne" ? "राशिफल" : "Horoscope" }]} />
+          <PublicPageHeader title={periodHeading} eyebrow="Horoscope" description={periodDescription} countLabel={today || undefined} breadcrumbs={[{ label: language === "ne" ? "गृहपृष्ठ" : "Home", href: "/" }, { label: language === "ne" ? "राशिफल" : "Horoscope" }]} />
           {/* Tab Bar */}
           <div className="mt-6 flex w-fit gap-2 border-b border-border">
             {TABS.map((t) => (
@@ -282,7 +308,7 @@ export default function RashifalPage() {
           <div className="utility-panel overflow-hidden">
             <div className="border-b border-border px-6 py-4" style={{ background: "var(--primary)", color: "#fff" }}>
               <h2 className="text-lg font-bold" style={{ fontFamily: "var(--font-nepali-serif)" }}>
-                {language === "ne" ? "सबै राशिको संक्षिप्त दैनिक भाग्य" : "All Signs — Brief Daily Fortune"}
+                {allSignsHeading}
               </h2>
             </div>
             <div className="divide-y" style={{ borderColor: "var(--border)" }}>
