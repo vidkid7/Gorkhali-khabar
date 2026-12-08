@@ -103,6 +103,7 @@ export function Header() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [trendingTopics, setTrendingTopics] = useState<TrendingTopic[]>([]);
+  const [trendingLoading, setTrendingLoading] = useState(true);
   const [today, setToday] = useState<Date | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -171,7 +172,11 @@ export function Header() {
 
   // Fetch trending articles for the trending bar
   useEffect(() => {
-    fetch("/api/v1/articles?pageSize=8")
+    const controller = new AbortController();
+    setTrendingTopics([]);
+    setTrendingLoading(true);
+
+    fetch("/api/v1/articles?pageSize=8", { signal: controller.signal })
       .then((r) => r.json())
       .then((resp) => {
         const articles = Array.isArray(resp.data) ? resp.data : (resp.data?.data || []);
@@ -183,7 +188,14 @@ export function Header() {
           }))
         );
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!controller.signal.aborted) setTrendingTopics([]);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setTrendingLoading(false);
+      });
+
+    return () => controller.abort();
   }, [language]);
 
   // Close dropdowns on outside click
@@ -488,7 +500,16 @@ export function Header() {
 
           {/* Trending topics marquee auto-scroll */}
           <div className="flex-1 min-w-0 overflow-hidden">
-            {trendingTopics.length > 0 ? (
+            {trendingLoading ? (
+              <div className="flex items-center gap-3" aria-label={language === "en" ? "Loading trending stories" : "ट्रेन्डिङ समाचार लोड हुँदैछ"}>
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="flex items-center gap-1.5 shrink-0 animate-pulse" aria-hidden="true">
+                    <div className="w-6 h-6 rounded-full bg-muted" />
+                    <div className="h-3 w-16 bg-muted rounded" />
+                  </div>
+                ))}
+              </div>
+            ) : trendingTopics.length > 0 ? (
               <div
                 className="flex items-center gap-4 animate-marquee"
                 style={{ width: "max-content" }}
@@ -517,14 +538,9 @@ export function Header() {
                 ))}
               </div>
             ) : (
-              <div className="flex items-center gap-3">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="flex items-center gap-1.5 shrink-0 animate-pulse">
-                    <div className="w-6 h-6 rounded-full bg-muted" />
-                    <div className="h-3 w-16 bg-muted rounded" />
-                  </div>
-                ))}
-              </div>
+              <span className="px-2 text-[11px] text-muted whitespace-nowrap">
+                {language === "en" ? "No trending stories" : "ट्रेन्डिङ समाचार उपलब्ध छैन"}
+              </span>
             )}
           </div>
 
