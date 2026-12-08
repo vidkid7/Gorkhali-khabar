@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { FontSizeProvider, useFontSize } from "@/contexts/FontSizeContext";
 import { useAdminRole } from "@/components/admin/AdminRoleProvider";
 import { useSiteConfig } from "@/contexts/SiteConfigContext";
 import { adminPath, internalAdminPath } from "@/lib/admin-path";
-import { useLaravelAuth } from "@/contexts/LaravelAuthContext";
+import { useAppAuth } from "@/contexts/AuthContext";
 import { BrandWordmark } from "@/components/layout/BrandWordmark";
 import {
   BarChart3,
@@ -30,6 +30,9 @@ import {
   Users,
   Settings,
   ClipboardList,
+  CalendarDays,
+  Bookmark,
+  ShieldCheck,
   Moon,
   Sun,
 } from "lucide-react";
@@ -51,6 +54,14 @@ const navItems = [
   { path: "/gold-silver",  labelNe: "सुन-चाँदी",      labelEn: "Gold-Silver",    icon: <Coins className="h-5 w-5" />, roles: ["ADMIN", "EDITOR"] },
   { path: "/forex",        labelNe: "विनिमय दर",      labelEn: "Forex Rates",    icon: <ArrowLeftRight className="h-5 w-5" />, roles: ["ADMIN", "EDITOR"] },
   { path: "/rashifal",     labelNe: "राशिफल",         labelEn: "Rashifal",       icon: <Sparkles className="h-5 w-5" />, roles: ["ADMIN", "EDITOR"] },
+  { path: "/editorial/pages", labelNe: "सम्पादकीय पृष्ठ", labelEn: "Content Pages", icon: <ClipboardList className="h-5 w-5" />, roles: ["ADMIN"] },
+  { path: "/editorial/menus", labelNe: "मेनु", labelEn: "Navigation Menus", icon: <ClipboardList className="h-5 w-5" />, roles: ["ADMIN"] },
+  { path: "/editorial/homepage-sections", labelNe: "मुख्य पृष्ठ खण्ड", labelEn: "Homepage Sections", icon: <ClipboardList className="h-5 w-5" />, roles: ["ADMIN"] },
+  { path: "/editorial/live-blogs", labelNe: "लाइभ ब्लग", labelEn: "Live Blogs", icon: <Radio className="h-5 w-5" />, roles: ["ADMIN"] },
+  { path: "/editorial/web-stories", labelNe: "वेब स्टोरी", labelEn: "Web Stories", icon: <Clapperboard className="h-5 w-5" />, roles: ["ADMIN", "EDITOR"] },
+  { path: "/panchang", labelNe: "पञ्चाङ्ग", labelEn: "Panchang", icon: <CalendarDays className="h-5 w-5" />, roles: ["ADMIN", "EDITOR"] },
+  { path: "/teams", labelNe: "टोलीहरू", labelEn: "Teams", icon: <ShieldCheck className="h-5 w-5" />, roles: ["ADMIN"] },
+  { path: "/bookmarks", labelNe: "बुकमार्क", labelEn: "Bookmarks", icon: <Bookmark className="h-5 w-5" />, roles: ["ADMIN", "EDITOR"] },
   { path: "/quick-links",  labelNe: "द्रुत लिंक",     labelEn: "Quick Links",    icon: <Zap className="h-5 w-5" />, roles: ["ADMIN", "EDITOR"] },
   { path: "/newsletter",   labelNe: "सदस्यता",        labelEn: "Newsletter",     icon: <Mail className="h-5 w-5" />, roles: ["ADMIN"] },
   { path: "/users",        labelNe: "प्रयोगकर्ता",    labelEn: "Users",          icon: <Users className="h-5 w-5" />, roles: ["ADMIN"] },
@@ -88,7 +99,8 @@ function FontSizerInline() {
 
 function SidebarContent() {
   const pathname = usePathname();
-  const { logout } = useLaravelAuth();
+  const router = useRouter();
+  const { logout } = useAppAuth();
   const role = useAdminRole();
   const { config } = useSiteConfig();
   const [open, setOpen] = useState(false);
@@ -242,7 +254,7 @@ function SidebarContent() {
 
           {/* Logout */}
           <button
-            onClick={() => logout().finally(() => { window.location.href = "/"; })}
+            onClick={() => logout().finally(() => { router.replace("/"); router.refresh(); })}
             className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm transition-colors border border-transparent hover:bg-error-light text-error"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>

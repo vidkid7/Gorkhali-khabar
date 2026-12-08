@@ -4,7 +4,7 @@ import { FormEvent, ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Mail, MapPin, Phone, Rss, Send } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useLaravelAuth } from "@/contexts/LaravelAuthContext";
+import { useAppAuth } from "@/contexts/AuthContext";
 import { useSiteConfig } from "@/contexts/SiteConfigContext";
 import { adminPath } from "@/lib/admin-path";
 import { BrandWordmark } from "@/components/layout/BrandWordmark";
@@ -210,7 +210,7 @@ function SocialButton({
 
 export function Footer() {
   const { language, t } = useLanguage();
-  const { data: session } = useLaravelAuth();
+  const { data: session } = useAppAuth();
   const { config } = useSiteConfig();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");

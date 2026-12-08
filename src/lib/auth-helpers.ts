@@ -1,48 +1,37 @@
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import {
-  LaravelApiError,
-  createLaravelApiClient,
-  resolveLaravelApiBaseUrl,
-} from "@/lib/api/laravel";
-import type {
-  LaravelSession,
-  LaravelUserRole,
-} from "@/lib/auth-types";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import type { AppSession, UserRole } from "@/lib/auth-types";
 import type { ApiResponse } from "@/types";
 
-export async function getSession(): Promise<LaravelSession | null> {
-  const cookieStore = await cookies();
-  const sessionCookieName = process.env.SESSION_COOKIE || "gorkhali_session";
+export async function getSession(): Promise<AppSession | null> {
+  const session = await auth();
+  if (!session?.user?.id) return null;
 
-  if (!cookieStore.has(sessionCookieName)) {
+  const currentUser = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { role: true, is_active: true, session_version: true, emailVerified: true },
+  });
+  if (
+    !currentUser?.is_active ||
+    currentUser.role !== session.user.role ||
+    currentUser.session_version !== session.user.session_version
+  ) {
     return null;
   }
 
-  const sessionCookie = cookieStore.get(sessionCookieName);
-  const cookieHeader = sessionCookie
-    ? `${sessionCookie.name}=${sessionCookie.value}`
-    : "";
-  const baseUrl = resolveLaravelApiBaseUrl({
-    server: true,
-    internalUrl: process.env.API_INTERNAL_URL,
-    publicUrl: process.env.NEXT_PUBLIC_LARAVEL_API_URL,
-  });
-  const client = createLaravelApiClient({ baseUrl });
-
-  try {
-    return await client.get<LaravelSession>("/api/v1/auth/session", {
-      headers: { Cookie: cookieHeader },
-      cache: "no-store",
-      csrf: false,
-    });
-  } catch (error) {
-    if (error instanceof LaravelApiError && error.status === 401) {
-      return null;
-    }
-
-    throw error;
-  }
+  return {
+    user: {
+      id: session.user.id,
+      name: session.user.name ?? null,
+      email: session.user.email ?? "",
+      image: session.user.image ?? null,
+      role: session.user.role,
+      email_verified: currentUser.emailVerified?.toISOString() ?? null,
+      session_version: session.user.session_version,
+    },
+  };
 }
 
 export async function requireAuth() {
@@ -55,7 +44,7 @@ export async function requireAuth() {
   return { error: null, session };
 }
 
-export async function requireRole(roles: LaravelUserRole[]) {
+export async function requireRole(roles: UserRole[]) {
   const { error, session } = await requireAuth();
 
   if (error) {
@@ -66,6 +55,15 @@ export async function requireRole(roles: LaravelUserRole[]) {
   }
 
   return { error: null, session };
+}
+
+export async function requirePageRole(roles: UserRole[]): Promise<AppSession> {
+  const { error, session } = await requireRole(roles);
+
+  if (error === "unauthorized") redirect("/auth/login");
+  if (error === "forbidden") redirect("/");
+
+  return session!;
 }
 
 export function unauthorizedResponse() {

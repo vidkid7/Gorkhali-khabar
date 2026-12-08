@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import type { ApiResponse } from "@/types";
-import type { AdPositionType } from "@prisma/client";
+import type { AdPositionType } from "@/lib/domain-types";
 
 const VALID_TYPES: AdPositionType[] = ["HEADER", "SIDEBAR", "IN_ARTICLE", "FOOTER", "BETWEEN_SECTIONS", "POPUP"];
 

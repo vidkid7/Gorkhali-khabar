@@ -7,7 +7,7 @@ import type { ApiResponse } from "@/types";
 export const dynamic = "force-dynamic";
 
 const newsletterSchema = z.object({
-  email: z.string().trim().email().max(254),
+  email: z.string().trim().toLowerCase().email().max(254),
   language: z.enum(["ne", "en"]).optional().default("ne"),
 });
 

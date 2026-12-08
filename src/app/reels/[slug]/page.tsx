@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { laravelApi } from "@/lib/api/laravel";
+import { apiClient } from "@/lib/api/client";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { decodePublicSlugParam } from "@/lib/public-articles";
@@ -14,7 +14,7 @@ type Props = {
 
 async function getReel(slug: string) {
   try {
-    return await laravelApi.get<{
+    return await apiClient.get<{
       id: string;
       title: string;
       title_en?: string | null;

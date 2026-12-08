@@ -1,8 +1,8 @@
-import type { ArticleStatus, Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
+import type { ArticleStatus } from "@/lib/domain-types";
 
 type PublicArticleFilterInput = {
   category?: string | null;
-  status?: string | null;
   search?: string | null;
 };
 
@@ -51,6 +51,9 @@ export function buildPublicArticleWhere({
       { title: { contains: search, mode: "insensitive" } },
       { content: { contains: search, mode: "insensitive" } },
       { excerpt: { contains: search, mode: "insensitive" } },
+      { title_en: { contains: search, mode: "insensitive" } },
+      { content_en: { contains: search, mode: "insensitive" } },
+      { excerpt_en: { contains: search, mode: "insensitive" } },
     ];
   }
 
@@ -83,7 +86,7 @@ export function buildPublicBreakingNewsWhere(now = new Date()): Prisma.BreakingN
 }
 
 export function buildArticleVisibilityUpdateData<T extends ArticleVisibilityUpdateInput>(
-  existingStatus: ArticleStatus,
+  existingStatus: string,
   updateData: T
 ): T & { is_featured?: boolean; published_at?: Date | null } {
   const data = { ...updateData };

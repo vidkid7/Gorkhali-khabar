@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { readPagination } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
@@ -15,11 +16,9 @@ export async function GET(request: NextRequest) {
     if (error === "forbidden") return forbiddenResponse();
 
     const { searchParams } = request.nextUrl;
-    const page = Math.max(1, parseInt(searchParams.get("page") || "1"));
-    const pageSize = Math.min(50, Math.max(1, parseInt(searchParams.get("pageSize") || "20")));
+    const { page, pageSize, skip } = readPagination(searchParams, 20);
     const search = searchParams.get("search");
     const mimeType = searchParams.get("mime_type");
-    const skip = (page - 1) * pageSize;
 
     const where: Record<string, unknown> = {};
     if (search) {
@@ -29,7 +28,7 @@ export async function GET(request: NextRequest) {
       ];
     }
     if (mimeType) {
-      where.mime_type = { startsWith: mimeType };
+      where.mime_type = { startsWith: mimeType, mode: "insensitive" };
     }
 
     const [files, total] = await Promise.all([
@@ -204,7 +203,10 @@ export async function POST(request: NextRequest) {
         uploaded_by: session!.user.id,
         width: uploadResult.width || null,
         height: uploadResult.height || null,
-        variants: uploadResult.publicId ? { cloudinary_public_id: uploadResult.publicId } : undefined,
+        variants: uploadResult.publicId ? {
+          cloudinary_public_id: uploadResult.publicId,
+          cloudinary_resource_type: uploadResult.resourceType ?? (isVideoFile ? "video" : "image"),
+        } : undefined,
       },
     });
 

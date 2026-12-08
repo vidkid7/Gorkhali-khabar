@@ -1,88 +1,75 @@
 import { NextRequest, NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
-import { prisma } from "@/lib/prisma";
 import { registerSchema } from "@/lib/validations";
 import { checkRateLimit, getClientIp, normalizeEmail } from "@/lib/security";
-import type { ApiResponse } from "@/types";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+function authEmailRedirect(request: NextRequest) {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin;
+  const callback = new URL("/auth/callback", siteUrl);
+  callback.searchParams.set("next", "/auth/login?verified=true");
+  return callback.toString();
+}
 
 export async function POST(request: NextRequest) {
-  try {
-    const contentType = request.headers.get("content-type");
-    if (!contentType?.includes("application/json")) {
-      return NextResponse.json<ApiResponse>(
-        { success: false, error: "Invalid content type" },
-        { status: 415 }
-      );
-    }
+  if (!request.headers.get("content-type")?.includes("application/json")) {
+    return NextResponse.json({ success: false, error: "Invalid content type" }, { status: 415 });
+  }
 
-    const contentLength = request.headers.get("content-length");
-    if (contentLength && parseInt(contentLength) > 10 * 1024 * 1024) {
-      return NextResponse.json<ApiResponse>(
-        { success: false, error: "Payload too large" },
-        { status: 413 }
-      );
-    }
-
-    const rateLimit = checkRateLimit(
-      `register:${getClientIp(request)}`,
-      5,
-      15 * 60 * 1000
+  const rateLimit = checkRateLimit(`register:${getClientIp(request)}`, 5, 15 * 60 * 1000);
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { success: false, error: "धेरै अनुरोधहरू। कृपया पछि प्रयास गर्नुहोस्" },
+      { status: 429, headers: { "Retry-After": String(rateLimit.retryAfter) } },
     );
-    if (!rateLimit.allowed) {
-      return NextResponse.json<ApiResponse>(
-        { success: false, error: "धेरै अनुरोधहरू। कृपया पछि प्रयास गर्नुहोस्" },
-        { status: 429, headers: { "Retry-After": String(rateLimit.retryAfter) } }
-      );
-    }
+  }
 
+  try {
     const body = await request.json();
     const parsed = registerSchema.safeParse(body);
-
     if (!parsed.success) {
-      return NextResponse.json<ApiResponse>(
+      return NextResponse.json(
         { success: false, error: parsed.error.issues[0].message },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    const { name, password } = parsed.data;
-    const email = normalizeEmail(parsed.data.email);
-
-    const existingUser = await prisma.user.findUnique({
-      where: { email },
-    });
-
-    if (existingUser) {
-      return NextResponse.json<ApiResponse>(
-        { success: false, error: "यो इमेल ठेगाना पहिले नै दर्ता भइसकेको छ" },
-        { status: 409 }
+    const supabase = await createSupabaseServerClient();
+    if (!supabase) {
+      return NextResponse.json(
+        { success: false, error: "Supabase Auth is not configured on this server." },
+        { status: 503 },
       );
     }
 
-    const password_hash = await bcrypt.hash(password, 12);
-
-    const user = await prisma.user.create({
-      data: {
-        name,
-        email,
-        password_hash,
-        role: "READER",
+    const { error } = await supabase.auth.signUp({
+      email: normalizeEmail(parsed.data.email),
+      password: parsed.data.password,
+      options: {
+        data: { name: parsed.data.name },
+        emailRedirectTo: authEmailRedirect(request),
       },
     });
 
-    return NextResponse.json<ApiResponse>(
+    // Do not reveal whether an email already has a Supabase account.
+    if (error && error.status !== 422) {
+      return NextResponse.json(
+        { success: false, error: "दर्ता गर्न सकिएन। कृपया पछि प्रयास गर्नुहोस्" },
+        { status: error.status === 429 ? 429 : 400 },
+      );
+    }
+
+    return NextResponse.json(
       {
         success: true,
-        data: { id: user.id, name: user.name, email: user.email },
-        message: "दर्ता सफल भयो। कृपया आफ्नो इमेल प्रमाणित गर्नुहोस्।",
+        message: "यदि यो इमेल दर्ता गर्न मिल्छ भने, पुष्टि इमेल पठाइनेछ।",
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
-    console.error("Registration error:", error);
-    return NextResponse.json<ApiResponse>(
+    console.error("Supabase registration error:", error);
+    return NextResponse.json(
       { success: false, error: "दर्ता गर्दा त्रुटि भयो" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

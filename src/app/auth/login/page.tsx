@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, Suspense } from "react";
+import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { useLaravelAuth } from "@/contexts/LaravelAuthContext";
-import { LaravelApiError } from "@/lib/api/laravel";
+import { useAppAuth } from "@/contexts/AuthContext";
+import { ApiError } from "@/lib/api/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useSiteConfig } from "@/contexts/SiteConfigContext";
 import Image from "next/image";
@@ -29,22 +29,13 @@ function LoginForm() {
     callbackUrl === `/${adminSecret}` ||
     callbackUrl.startsWith(`/${adminSecret}/`);
   const googleAuthEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
-  const { login, logout, refresh, googleRedirect } = useLaravelAuth();
+  const { login, logout, googleRedirect } = useAppAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (searchParams.get("google") !== "true") return;
-
-    void refresh().then((session) => {
-      if (!session?.user) return;
-      const stored = window.sessionStorage.getItem("gorkhali_auth_callback");
-      window.sessionStorage.removeItem("gorkhali_auth_callback");
-      window.location.replace(safeCallbackUrl(stored));
-    });
-  }, [refresh, searchParams]);
+  const visibleError = error || (searchParams.has("error") ? t("common.error") : "");
+  const confirmed = searchParams.get("verified") === "true";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -66,7 +57,7 @@ function LoginForm() {
       }
     } catch (loginError) {
       setError(
-        loginError instanceof LaravelApiError
+        loginError instanceof ApiError
           ? loginError.message
           : t("common.error"),
       );
@@ -98,10 +89,16 @@ function LoginForm() {
           </p>
         </div>
 
-        {error && (
+        {visibleError && (
           <div className="mb-4 p-3 rounded-md bg-error-light text-error text-sm border border-error/20">
-            {error}
+            {visibleError}
           </div>
+        )}
+
+        {confirmed && (
+          <p className="mb-4 rounded-md border border-success/30 bg-success-light p-3 text-sm text-success" role="status">
+            {language === "ne" ? "इमेल प्रमाणित भयो। अब लगइन गर्नुहोस्।" : "Email confirmed. You can now sign in."}
+          </p>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">

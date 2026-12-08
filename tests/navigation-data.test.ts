@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { getPublicNavItems } from "@/components/layout/navigation-data";
 
 describe("getPublicNavItems", () => {
-  it("maps active Laravel menus into header navigation groups", async () => {
+  it("maps active menu items into header navigation groups", async () => {
     const get = vi.fn().mockResolvedValue([
       { id: "home", location: "header", label: "गृहपृष्ठ", label_en: "Home", href: "/", sort_order: 0 },
       { id: "world", location: "mobile", label: "विश्व", label_en: "World", href: "/categories/world", sort_order: 1 },

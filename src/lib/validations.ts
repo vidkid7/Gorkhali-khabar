@@ -18,7 +18,7 @@ export const loginSchema = z.object({
   password: z.string().min(1, "पासवर्ड आवश्यक छ").max(128),
 });
 
-export const articleSchema = z.object({
+const articleFields = z.object({
   title: z.string().min(1, "शीर्षक आवश्यक छ"),
   title_en: z.string().optional(),
   slug: z.string().min(1, "स्लग आवश्यक छ"),
@@ -29,10 +29,17 @@ export const articleSchema = z.object({
   category_id: z.string().min(1, "वर्ग आवश्यक छ"),
   featured_image: z.string().optional(),
   ai_summary: z.string().optional(),
-  status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]).default("DRAFT"),
-  is_featured: z.boolean().default(false),
+  status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
+  is_featured: z.boolean(),
   tag_ids: z.array(z.string()).optional(),
 });
+
+export const articleSchema = articleFields.extend({
+  status: articleFields.shape.status.default("DRAFT"),
+  is_featured: articleFields.shape.is_featured.default(false),
+});
+
+export const articleUpdateSchema = articleFields.partial();
 
 export const categorySchema = z.object({
   name: z.string().min(1, "नाम आवश्यक छ"),
@@ -60,6 +67,10 @@ export const passwordResetSchema = z.object({
     .regex(/[0-9]/, "कम्तीमा एउटा अंक चाहिन्छ")
     .regex(/[^A-Za-z0-9]/, "कम्तीमा एउटा विशेष चिन्ह चाहिन्छ"),
   token: z.string().regex(/^[a-f0-9]{64}$/i, "अमान्य टोकन"),
+});
+
+export const passwordUpdateSchema = z.object({
+  password: passwordResetSchema.shape.password,
 });
 
 export const rashifalSchema = z.object({

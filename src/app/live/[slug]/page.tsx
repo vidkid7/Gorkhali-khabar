@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { laravelApi } from "@/lib/api/laravel";
+import { apiClient } from "@/lib/api/client";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +13,7 @@ export default async function LiveBlogPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   let blog: LiveBlog;
   try {
-    blog = await laravelApi.get<LiveBlog>(`/api/v1/live-blogs/${encodeURIComponent(slug)}`);
+    blog = await apiClient.get<LiveBlog>(`/api/v1/live-blogs/${encodeURIComponent(slug)}`);
   } catch {
     notFound();
   }

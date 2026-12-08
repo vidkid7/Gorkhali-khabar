@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
 import type { ApiResponse } from "@/types";
-import type { MatchStatus } from "@prisma/client";
+import type { MatchStatus } from "@/lib/domain-types";
 
 const VALID_STATUSES: MatchStatus[] = ["UPCOMING", "LIVE", "COMPLETED", "CANCELLED"];
 

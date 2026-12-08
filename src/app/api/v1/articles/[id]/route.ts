@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { articleSchema } from "@/lib/validations";
+import { articleUpdateSchema } from "@/lib/validations";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
 import { sanitizeArticleHtml } from "@/lib/html";
@@ -77,7 +77,7 @@ export async function PUT(
     }
 
     const body = await request.json();
-    const parsed = articleSchema.partial().safeParse(body);
+    const parsed = articleUpdateSchema.safeParse(body);
 
     if (!parsed.success) {
       return NextResponse.json<ApiResponse>(

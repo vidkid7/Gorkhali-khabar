@@ -1,9 +1,11 @@
 import { prisma } from "@/lib/prisma";
+import { requirePageRole } from "@/lib/auth-helpers";
 import { AdminGoldSilverActions, AdminGoldSilverRow } from "./AdminGoldSilverActions";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminGoldSilverPage() {
+  await requirePageRole(["ADMIN", "EDITOR"]);
   const pricesRaw = await prisma.goldSilverPrice.findMany({
     orderBy: { date: "desc" },
     take: 30,

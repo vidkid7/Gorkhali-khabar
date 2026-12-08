@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+import { readPagination } from "@/lib/pagination";
+import { articleSchema, articleUpdateSchema } from "@/lib/validations";
+import { buildPublicArticleWhere } from "@/lib/public-articles";
+
+describe("article request handling", () => {
+  it("uses default pagination for invalid inputs", () => {
+    expect(readPagination(new URLSearchParams("page=NaN&pageSize=2.5"), 20))
+      .toEqual({ page: 1, pageSize: 20, skip: 0 });
+  });
+
+  it("bounds page size and offset to values Prisma can accept", () => {
+    const result = readPagination(new URLSearchParams("page=900000000&pageSize=999"), 10);
+    expect(result.pageSize).toBe(50);
+    expect(result.skip).toBeLessThanOrEqual(2_147_483_647);
+    expect(readPagination(new URLSearchParams("page=3&pageSize=5"), 10).skip).toBe(10);
+  });
+
+  it("preserves article visibility during partial edits and defaults new articles to draft", () => {
+    expect(articleUpdateSchema.parse({ title: "Updated" })).toEqual({ title: "Updated" });
+    expect(articleUpdateSchema.parse({ is_featured: false })).toEqual({ is_featured: false });
+    expect(articleSchema.parse({ title: "New", slug: "new", category_id: "news", content: "Text" }))
+      .toMatchObject({ status: "DRAFT", is_featured: false });
+  });
+
+  it("includes English translations when searching published articles", () => {
+    expect(buildPublicArticleWhere({ search: "DEVELOPMENT" })).toMatchObject({
+      status: "PUBLISHED",
+      OR: expect.arrayContaining([{ title_en: { contains: "DEVELOPMENT", mode: "insensitive" } }]),
+    });
+  });
+});

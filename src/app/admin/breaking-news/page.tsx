@@ -1,10 +1,12 @@
 import { prisma } from "@/lib/prisma";
+import { requirePageRole } from "@/lib/auth-helpers";
 import { AdminBreakingNewsForm } from "@/components/admin/AdminBreakingNewsForm";
 import { AdminBreakingNewsToggle } from "@/components/admin/AdminBreakingNewsToggle";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminBreakingNewsPage() {
+  await requirePageRole(["ADMIN", "EDITOR"]);
   const breakingNews = await prisma.breakingNews.findMany({
     orderBy: { created_at: "desc" },
     include: {

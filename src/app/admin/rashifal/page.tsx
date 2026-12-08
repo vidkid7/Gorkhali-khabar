@@ -1,9 +1,11 @@
 import { prisma } from "@/lib/prisma";
+import { requirePageRole } from "@/lib/auth-helpers";
 import { AdminRashifalActions, AdminRashifalRow } from "./AdminRashifalActions";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminRashifalPage() {
+  await requirePageRole(["ADMIN", "EDITOR"]);
   const entriesRaw = await prisma.rashifal.findMany({
     orderBy: [{ ad_date: "desc" }, { sign: "asc" }],
     take: 24,

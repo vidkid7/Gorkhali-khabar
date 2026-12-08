@@ -56,7 +56,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<SupportedLanguage>("ne");
 
   useEffect(() => {
-    const saved = localStorage.getItem("language") as SupportedLanguage;
+    let saved: string | null = null;
+    try {
+      saved = window.localStorage.getItem("language");
+    } catch {
+      // Storage can be disabled in private or restricted browsing contexts.
+    }
     if (saved && (saved === "ne" || saved === "en")) {
       setLanguageState(saved);
       document.documentElement.lang = saved;
@@ -67,8 +72,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const setLanguage = useCallback((lang: SupportedLanguage) => {
     setLanguageState(lang);
-    localStorage.setItem("language", lang);
-    document.documentElement.lang = lang;
+    try {
+      window.localStorage.setItem("language", lang);
+    } catch {
+      // Keep the in-memory language selection when storage is unavailable.
+    }
+    if (typeof document !== "undefined") document.documentElement.lang = lang;
   }, []);
 
   const t = useCallback(

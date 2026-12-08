@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { laravelApi } from "@/lib/api/laravel";
+import { apiClient } from "@/lib/api/client";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +12,7 @@ interface LiveBlog {
 }
 
 export default async function LivePage() {
-  const blogs = await laravelApi.get<LiveBlog[]>("/api/v1/live-blogs");
+  const blogs = await apiClient.get<LiveBlog[]>("/api/v1/live-blogs");
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:py-16">

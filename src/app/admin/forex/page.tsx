@@ -1,9 +1,11 @@
 import { prisma } from "@/lib/prisma";
+import { requirePageRole } from "@/lib/auth-helpers";
 import { AdminForexActions, AdminForexRow } from "./AdminForexActions";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminForexPage() {
+  await requirePageRole(["ADMIN", "EDITOR"]);
   const ratesRaw = await prisma.forexRate.findMany({
     orderBy: [{ date: "desc" }, { currency: "asc" }],
     take: 50,

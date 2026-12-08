@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useSiteConfig } from "@/contexts/SiteConfigContext";
 import Image from "next/image";
-import { LaravelApiError, laravelApi } from "@/lib/api/laravel";
+import { ApiError, apiClient } from "@/lib/api/client";
 
 export default function RegisterPage() {
   const { t, language } = useLanguage();
@@ -31,11 +31,11 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      await laravelApi.post("/api/v1/auth/register", { name, email, password });
+      await apiClient.post("/api/v1/auth/register", { name, email, password });
       setSuccess(true);
     } catch (registerError) {
       setError(
-        registerError instanceof LaravelApiError
+        registerError instanceof ApiError
           ? registerError.message
           : t("common.error"),
       );

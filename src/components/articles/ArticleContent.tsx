@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toNepaliDigits } from "@/contexts/LanguageContext";
 import { useEffect } from "react";
-import { laravelApi } from "@/lib/api/laravel";
+import { apiClient } from "@/lib/api/client";
 import { publicArticlePath } from "@/lib/public-articles";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { ArticleActions } from "@/components/articles/ArticleActions";
@@ -55,7 +55,7 @@ export function ArticleContent({
   const { language, t } = useLanguage();
 
   useEffect(() => {
-    void laravelApi.post(`/api/v1/articles/${encodeURIComponent(articleId)}/view`, undefined, { csrf: false }).catch(() => {});
+    void apiClient.post(`/api/v1/articles/${encodeURIComponent(articleId)}/view`, undefined).catch(() => {});
   }, [articleId]);
 
   const displayTitle = language === "en" && title_en ? title_en : title;

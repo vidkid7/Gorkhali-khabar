@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import Image from "next/image";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface GalleryImage {
@@ -88,9 +89,12 @@ export function LightboxViewer({ images, initialIndex = 0, onClose }: LightboxVi
 
       {/* Image */}
       <div className="max-w-[90vw] max-h-[85vh] flex flex-col items-center">
-        <img
+        <Image
           src={current.url}
           alt={current.caption || "Gallery image"}
+          width={1600}
+          height={1200}
+          unoptimized
           className="max-w-full max-h-[75vh] object-contain"
         />
         {current.caption && (

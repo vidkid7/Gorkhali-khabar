@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { requirePageRole } from "@/lib/auth-helpers";
 import { adminPath } from "@/lib/admin-path";
-import type { ArticleStatus } from "@prisma/client";
+import type { ArticleStatus } from "@/lib/domain-types";
 import { Plus, ArrowLeft, ArrowRight } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +12,7 @@ interface PageProps {
 }
 
 export default async function AdminArticlesPage({ searchParams }: PageProps) {
+  const session = await requirePageRole(["ADMIN", "EDITOR", "AUTHOR"]);
   const params = await searchParams;
   const search = typeof params.search === "string" ? params.search : "";
   const status = typeof params.status === "string" ? params.status : "";
@@ -18,6 +20,7 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
   const pageSize = 20;
 
   const where: Record<string, unknown> = {};
+  if (session.user.role === "AUTHOR") where.author_id = session.user.id;
   if (status && ["DRAFT", "PUBLISHED", "ARCHIVED"].includes(status)) {
     where.status = status as ArticleStatus;
   }

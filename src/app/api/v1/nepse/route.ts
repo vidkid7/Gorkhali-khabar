@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isDemoDatabase } from "@/lib/demo-mode";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 60; // cache for 60 seconds
@@ -57,6 +58,23 @@ interface NepseStockRaw {
 }
 
 export async function GET() {
+  if (isDemoDatabase(process.env.DATABASE_URL)) {
+    return NextResponse.json({
+      live: false,
+      demo: true,
+      indices: [
+        { name: "NEPSE", nameNe: "नेप्से", value: 2312.5, change: 10.3, pct: 0.45 },
+        { name: "Sensitive", nameNe: "सेन्सेटिभ", value: 418.6, change: -1.7, pct: -0.4 },
+      ],
+      stocks: [
+        { symbol: "DEMO1", name: "Sample Hydropower", price: 284, change: 8, pct: 2.9, volume: 18500, high: 287, low: 274 },
+        { symbol: "DEMO2", name: "Sample Finance", price: 413, change: -6, pct: -1.43, volume: 9200, high: 423, low: 410 },
+        { symbol: "DEMO3", name: "Sample Manufacturing", price: 765, change: 15, pct: 2, volume: 3600, high: 773, low: 747 },
+      ],
+      lastUpdated: new Date().toISOString(),
+    }, { headers: { "Cache-Control": "no-store" } });
+  }
+
   // Attempt to fetch real NEPSE data
   const [indexData, topTrades] = await Promise.all([
     fetchNepse<NepseIndexRaw>("/nepse-data/index"),

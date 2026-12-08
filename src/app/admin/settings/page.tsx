@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 
 export const dynamic = "force-dynamic";
 
@@ -173,9 +174,12 @@ export default function AdminSettingsPage() {
             <label className="block text-sm font-medium mb-1">Logo</label>
             <div className="flex items-center gap-3">
               {(settings.site_logo as string) ? (
-                <img
+                <Image
                   src={settings.site_logo as string}
                   alt="Current logo"
+                  width={48}
+                  height={48}
+                  unoptimized
                   className="w-12 h-12 rounded-lg object-contain border border-border"
                 />
               ) : (

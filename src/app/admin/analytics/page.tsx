@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { requirePageRole } from "@/lib/auth-helpers";
 import { adminPath } from "@/lib/admin-path";
 import {
   FileText,
@@ -19,7 +20,6 @@ async function getAnalyticsData() {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const yesterday = new Date(today.getTime() - 86400000);
   const last7days = new Date(today.getTime() - 7 * 86400000);
-  const last30days = new Date(today.getTime() - 30 * 86400000);
   const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
   const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
@@ -178,6 +178,7 @@ function TrendBadge({ current, previous }: { current: number; previous: number }
 }
 
 export default async function AdminAnalyticsPage() {
+  await requirePageRole(["ADMIN", "EDITOR"]);
   const data = await getAnalyticsData();
 
   const maxViews = Math.max(...Object.values(data.viewsByDay), 1);

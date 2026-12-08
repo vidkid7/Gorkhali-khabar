@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { getHomePayload, getHomepageSections } from "@/lib/home-api";
 
 describe("getHomePayload", () => {
-  it("loads homepage data from Laravel instead of Prisma", async () => {
+  it("loads homepage data from the application API", async () => {
     const get = vi.fn().mockResolvedValue({
       featured: [],
       categoryGroups: {},
@@ -22,7 +22,7 @@ describe("getHomePayload", () => {
     expect(payload.featured).toEqual([]);
   });
 
-  it("loads the admin-managed homepage section order from Laravel", async () => {
+  it("loads the managed homepage section order from the application API", async () => {
     const get = vi.fn().mockResolvedValue([
       {
         id: "section-1",

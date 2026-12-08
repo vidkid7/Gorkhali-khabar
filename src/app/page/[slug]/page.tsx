@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { laravelApi } from "@/lib/api/laravel";
+import { apiClient } from "@/lib/api/client";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +14,7 @@ export default async function ContentPageRoute({ params }: { params: Promise<{ s
   const { slug } = await params;
   let page: ContentPage;
   try {
-    page = await laravelApi.get<ContentPage>(`/api/v1/pages/${encodeURIComponent(slug)}`);
+    page = await apiClient.get<ContentPage>(`/api/v1/pages/${encodeURIComponent(slug)}`);
   } catch {
     notFound();
   }

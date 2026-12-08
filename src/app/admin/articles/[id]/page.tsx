@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { requirePageRole } from "@/lib/auth-helpers";
 import { EditArticleForm } from "./EditArticleForm";
 
 export const dynamic = "force-dynamic";
@@ -9,11 +10,15 @@ interface PageProps {
 }
 
 export default async function EditArticlePage({ params }: PageProps) {
+  const session = await requirePageRole(["ADMIN", "EDITOR", "AUTHOR"]);
   const { id } = await params;
 
   const [article, categories, tags] = await Promise.all([
-    prisma.article.findUnique({
-      where: { id },
+    prisma.article.findFirst({
+      where: {
+        id,
+        ...(session.user.role === "AUTHOR" ? { author_id: session.user.id } : {}),
+      },
       include: {
         category: { select: { id: true, name: true } },
         author: { select: { id: true, name: true } },

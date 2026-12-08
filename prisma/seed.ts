@@ -1,5 +1,8 @@
-import { PrismaClient, UserRole, ArticleStatus, CommentStatus, MatchStatus } from "@prisma/client";
-import bcrypt from "bcryptjs";
+import { PrismaClient } from "@prisma/client";
+import { adToBS } from "../src/lib/nepali-date";
+import { seedSiteDefaults } from "./site-defaults";
+import { seedDemoContent } from "./demo-content";
+import { isDemoDatabase, supabaseProjectRef } from "../src/lib/demo-mode";
 
 const prisma = new PrismaClient();
 
@@ -7,69 +10,49 @@ function hoursAgo(h: number) { return new Date(Date.now() - h * 3600000); }
 function daysAgo(d: number) { return new Date(Date.now() - d * 86400000); }
 function rand(min: number, max: number) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 function pick<T>(arr: T[]): T { return arr[Math.floor(Math.random() * arr.length)]; }
-function seedPassword(envName: string, devFallback: string) {
-  const value = process.env[envName];
-  if (value) return value;
-  if (process.env.NODE_ENV === "production") {
-    throw new Error(`${envName} must be set before seeding production data.`);
-  }
-  return devFallback;
-}
-
 async function main() {
-  console.log("🌱 Seeding database...");
+  const databaseUrl = new URL(process.env.DATABASE_URL ?? "");
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(databaseUrl.hostname);
+  const directUrl = process.env.DIRECT_URL ? new URL(process.env.DIRECT_URL) : null;
+  const projectRef = supabaseProjectRef(databaseUrl);
+  const dedicatedSupabaseSchema = projectRef && directUrl
+    && projectRef === supabaseProjectRef(directUrl)
+    && isDemoDatabase(databaseUrl.href) && isDemoDatabase(directUrl.href);
 
-  // ─── Users ─────────────────────────────────────────
-  const pw = (p: string) => bcrypt.hash(p, 10);
-  const adminSeedPassword = seedPassword("SEED_ADMIN_PASSWORD", "Admin@12345");
-  const editorSeedPassword = seedPassword("SEED_EDITOR_PASSWORD", "Editor@12345");
-  const authorSeedPassword = seedPassword("SEED_AUTHOR_PASSWORD", "Author@12345");
-  const adminPw = await pw(adminSeedPassword);
-  const editorPw = await pw(editorSeedPassword);
-  const authorPw = await pw(authorSeedPassword);
+  if (process.env.NODE_ENV === "production" || (!local && !dedicatedSupabaseSchema)) {
+    throw new Error("Demo data requires local PostgreSQL or matching Supabase URLs for the gorkhali_demo schema.");
+  }
+  console.log("Seeding demo data...");
+  await seedSiteDefaults(prisma);
 
-  const admin = await prisma.user.upsert({ where: { email: "admin@gorkhali.com" }, update: { password_hash: adminPw, role: UserRole.ADMIN, is_active: true, emailVerified: new Date() }, create: { name: "राजेश शर्मा", email: "admin@gorkhali.com", password_hash: adminPw, role: UserRole.ADMIN, is_active: true, emailVerified: new Date() } });
-  const editor = await prisma.user.upsert({ where: { email: "editor@gorkhali.com" }, update: { password_hash: editorPw, role: UserRole.EDITOR, is_active: true, emailVerified: new Date() }, create: { name: "सुनिता पौडेल", email: "editor@gorkhali.com", password_hash: editorPw, role: UserRole.EDITOR, is_active: true, emailVerified: new Date() } });
-  const a1 = await prisma.user.upsert({ where: { email: "author@gorkhali.com" }, update: { password_hash: authorPw, role: UserRole.AUTHOR, is_active: true, emailVerified: new Date() }, create: { name: "कमल अधिकारी", email: "author@gorkhali.com", password_hash: authorPw, role: UserRole.AUTHOR, is_active: true, emailVerified: new Date() } });
-  const a2 = await prisma.user.upsert({ where: { email: "author2@gorkhali.com" }, update: { password_hash: authorPw, role: UserRole.AUTHOR, is_active: true, emailVerified: new Date() }, create: { name: "प्रतिभा गुरुङ", email: "author2@gorkhali.com", password_hash: authorPw, role: UserRole.AUTHOR, is_active: true, emailVerified: new Date() } });
-  const a3 = await prisma.user.upsert({ where: { email: "author3@gorkhali.com" }, update: { password_hash: authorPw, role: UserRole.AUTHOR, is_active: true, emailVerified: new Date() }, create: { name: "विनोद थापा", email: "author3@gorkhali.com", emailVerified: new Date(), password_hash: authorPw, role: UserRole.AUTHOR, is_active: true } });
-  const a4 = await prisma.user.upsert({ where: { email: "author4@gorkhali.com" }, update: { password_hash: authorPw, role: UserRole.AUTHOR, is_active: true, emailVerified: new Date() }, create: { name: "आस्था श्रेष्ठ", email: "author4@gorkhali.com", password_hash: authorPw, role: UserRole.AUTHOR, is_active: true, emailVerified: new Date() } });
-  const a5 = await prisma.user.upsert({ where: { email: "author5@gorkhali.com" }, update: { password_hash: authorPw, role: UserRole.AUTHOR, is_active: true, emailVerified: new Date() }, create: { name: "रबिन्द्र बुढाथोकी", email: "author5@gorkhali.com", password_hash: authorPw, role: UserRole.AUTHOR, is_active: true, emailVerified: new Date() } });
-  const authors = [admin, editor, a1, a2, a3, a4, a5];
+  async function account(name: string, address: string, role: string) {
+    const email = `${address}@${local ? "gorkhali.com" : "gorkhali-demo.invalid"}`;
+    return prisma.user.upsert({
+      where: { email },
+      update: {},
+      create: { name, email, password_hash: null, role, is_active: true, emailVerified: new Date() },
+    });
+  }
 
-  // Reader accounts for comments
-  const r1 = await prisma.user.upsert({ where: { email: "reader1@gorkhali.com" }, update: { password_hash: authorPw, role: UserRole.READER, is_active: true, emailVerified: new Date() }, create: { name: "सुरेश केसी", email: "reader1@gorkhali.com", password_hash: authorPw, role: UserRole.READER, is_active: true, emailVerified: new Date() } });
-  const r2 = await prisma.user.upsert({ where: { email: "reader2@gorkhali.com" }, update: { password_hash: authorPw, role: UserRole.READER, is_active: true, emailVerified: new Date() }, create: { name: "मीना राई", email: "reader2@gorkhali.com", password_hash: authorPw, role: UserRole.READER, is_active: true, emailVerified: new Date() } });
-  const r3 = await prisma.user.upsert({ where: { email: "reader3@gorkhali.com" }, update: { password_hash: authorPw, role: UserRole.READER, is_active: true, emailVerified: new Date() }, create: { name: "दिपेन्द्र खड्का", email: "reader3@gorkhali.com", password_hash: authorPw, role: UserRole.READER, is_active: true, emailVerified: new Date() } });
-  const r4 = await prisma.user.upsert({ where: { email: "reader4@gorkhali.com" }, update: { password_hash: authorPw, role: UserRole.READER, is_active: true, emailVerified: new Date() }, create: { name: "अनिता लामा", email: "reader4@gorkhali.com", password_hash: authorPw, role: UserRole.READER, is_active: true, emailVerified: new Date() } });
-  const readers = [r1, r2, r3, r4];
+  const admin = await account("राजेश शर्मा", "admin", "ADMIN");
+  const editor = await account("सुनिता पौडेल", "editor", "EDITOR");
+  const author = await account("कमल अधिकारी", "author", "AUTHOR");
+  const authors = [admin, editor, author,
+    await account("प्रतिभा गुरुङ", "author2", "AUTHOR"),
+    await account("विनोद थापा", "author3", "AUTHOR"),
+    await account("आस्था श्रेष्ठ", "author4", "AUTHOR"),
+    await account("रबिन्द्र बुढाथोकी", "author5", "AUTHOR"),
+  ];
+  const readers = [
+    await account("सुरेश केसी", "reader1", "READER"),
+    await account("मीना राई", "reader2", "READER"),
+    await account("दिपेन्द्र खड्का", "reader3", "READER"),
+    await account("अनिता लामा", "reader4", "READER"),
+  ];
   console.log("   ✅ Users seeded");
 
-  // ─── Categories ────────────────────────────────────
-  const catData = [
-    { name: "समाचार",          name_en: "News",          slug: "samachar",       color: "#c62828", sort_order: 1  },
-    { name: "राजनीति",         name_en: "Politics",      slug: "rajniti",        color: "#1565c0", sort_order: 2  },
-    { name: "अर्थतन्त्र",      name_en: "Economy",       slug: "arthatantra",    color: "#2e7d32", sort_order: 3  },
-    { name: "खेलकुद",          name_en: "Sports",        slug: "khelkud",        color: "#e65100", sort_order: 4  },
-    { name: "प्रविधि",         name_en: "Technology",    slug: "prabidhi",       color: "#6a1b9a", sort_order: 5  },
-    { name: "विचार",           name_en: "Opinion",       slug: "bichar",         color: "#00838f", sort_order: 6  },
-    { name: "अन्तर्वार्ता",    name_en: "Interview",     slug: "antarvaarta",    color: "#4e342e", sort_order: 7  },
-    { name: "फिचर",            name_en: "Feature",       slug: "feature",        color: "#ad1457", sort_order: 8  },
-    { name: "कभर स्टोरी",      name_en: "Cover Story",   slug: "cover-story",    color: "#bf360c", sort_order: 9  },
-    { name: "सप्ताहान्त",      name_en: "Weekend",       slug: "saptaahanta",    color: "#558b2f", sort_order: 10 },
-    { name: "अन्तर्राष्ट्रिय", name_en: "International", slug: "antarrashtriya", color: "#283593", sort_order: 11 },
-    { name: "साहित्य",         name_en: "Literature",    slug: "sahitya",        color: "#6d4c41", sort_order: 12 },
-    { name: "विचित्र संसार",   name_en: "Weird World",   slug: "bichitra",       color: "#f57f17", sort_order: 13 },
-    { name: "भिडियो",          name_en: "Video",         slug: "video",          color: "#d50000", sort_order: 14 },
-    { name: "फोटो ग्यालेरी",   name_en: "Photo Gallery", slug: "photo-gallery",  color: "#0097a7", sort_order: 15 },
-    { name: "स्वास्थ्य",       name_en: "Health",        slug: "swasthya",       color: "#00695c", sort_order: 16 },
-    { name: "शिक्षा",          name_en: "Education",     slug: "shiksha",        color: "#1976d2", sort_order: 17 },
-  ];
-  const cats: Record<string, { id: string }> = {};
-  for (const c of catData) {
-    cats[c.slug] = await prisma.category.upsert({ where: { slug: c.slug }, update: {}, create: c });
-  }
-  console.log("   ✅ Categories seeded");
+  const categories = await prisma.category.findMany({ select: { id: true, slug: true, name: true, name_en: true } });
+  const cats = Object.fromEntries(categories.map(category => [category.slug, category]));
 
   // ─── Tags ──────────────────────────────────────────
   const tagSlugs = ["breaking","trending","exclusive","analysis","nepal","politics","economy","sports","tech","health","education","international","culture","environment","climate"];
@@ -224,6 +207,9 @@ async function main() {
     { title: "पोखराको फेवातालमा सूर्यास्त", title_en: "Sunset at Pokhara's Fewa Lake", slug: "pokhara-fewa-lake-sunset-gallery", excerpt: "पोखराको फेवातालबाट सूर्यास्तका मनमोहक तस्बिरहरू।", excerpt_en: "Stunning sunset photos from Pokhara's Fewa Lake.", content: "<p>पोखराको फेवातालमा सूर्यास्तका क्षणहरूमा खिचिएका मनमोहक तस्बिरहरूको संग्रह।</p>", cat: "photo-gallery", featured: false, hours: 36, views: 2800 },
   ];
 
+  // Add comments to top articles
+  const topSlugs = ["pm-new-development-policy","nepal-cricket-historic-victory","kathmandu-air-pollution-high","saff-championship-nepal-finals","gold-price-new-high","5g-service-nepal","nepal-india-border-dispute","nrb-interest-rate-cut","see-exam-results-2082","dengue-fever-kathmandu-alert"];
+  const commentsPerArticle = 8;
   const articleIds: Record<string, string> = {};
   for (let i = 0; i < articleSeed.length; i++) {
     const a = articleSeed[i];
@@ -233,7 +219,7 @@ async function main() {
     const wc = a.content.split(/\s+/).length;
     const created = await prisma.article.upsert({
       where: { slug: a.slug },
-      update: { featured_image: img, view_count: a.views, is_featured: a.featured },
+      update: {},
       create: {
         title: a.title, title_en: a.title_en, slug: a.slug,
         excerpt: a.excerpt, excerpt_en: a.excerpt_en,
@@ -241,13 +227,13 @@ async function main() {
         featured_image: img,
         category_id: cats[a.cat]?.id ?? cats["samachar"].id,
         author_id: auth.id,
-        status: ArticleStatus.PUBLISHED,
+        status: "PUBLISHED",
         is_featured: a.featured,
         reading_time: Math.max(1, Math.ceil(wc / 200)),
         word_count: wc,
         published_at: hoursAgo(a.hours),
         view_count: a.views,
-        comment_count: rand(0, 40),
+        comment_count: topSlugs.includes(a.slug) ? commentsPerArticle : 0,
       },
     });
     articleIds[a.slug] = created.id;
@@ -278,23 +264,25 @@ async function main() {
     "Thank you for this detailed report.",
   ];
 
-  // Add comments to top articles
-  const topSlugs = ["pm-new-development-policy","nepal-cricket-historic-victory","kathmandu-air-pollution-high","saff-championship-nepal-finals","gold-price-new-high","5g-service-nepal","nepal-india-border-dispute","nrb-interest-rate-cut","see-exam-results-2082","dengue-fever-kathmandu-alert"];
   for (const slug of topSlugs) {
     const artId = articleIds[slug];
     if (!artId) continue;
-    for (let c = 0; c < rand(5, 15); c++) {
-      await prisma.comment.create({
-        data: {
+    for (let c = 0; c < commentsPerArticle; c++) {
+      const id = `demo-comment-${slug}-${c}`;
+      await prisma.comment.upsert({
+        where: { id },
+        update: {},
+        create: {
+          id,
           content: pick(commentTexts),
-          status: CommentStatus.APPROVED,
+          status: "APPROVED",
           article_id: artId,
           user_id: pick(readers).id,
           like_count: rand(0, 20),
           dislike_count: rand(0, 3),
           created_at: hoursAgo(rand(1, 48)),
         },
-      }).catch(() => {});
+      });
     }
   }
   console.log("   ✅ Comments seeded");
@@ -319,21 +307,25 @@ async function main() {
 
   // ─── Reels ─────────────────────────────────────────
   const reelData = [
-    { title: "सगरमाथाको अद्भुत दृश्य", title_en: "Amazing View of Everest", slug: "everest-amazing-view", description: "ड्रोनबाट खिचिएको सगरमाथाको अविश्वसनीय दृश्य।", video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
-    { title: "काठमाडौंको रात्रिकालीन सुन्दरता", title_en: "Kathmandu Night Beauty", slug: "kathmandu-night-beauty", description: "काठमाडौं शहरको रातको टाइमल्याप्स।", video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
-    { title: "नेपाली खानाको स्वाद", title_en: "Taste of Nepali Food", slug: "nepali-food-taste", description: "नेपालका प्रसिद्ध परम्परागत खानाहरू।", video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
-    { title: "पोखराको फेवातालमा सूर्योदय", title_en: "Sunrise at Phewa Lake", slug: "pokhara-sunrise", description: "फेवातालमा सूर्योदयको मनमोहक दृश्य।", video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
-    { title: "चितवन जंगल सफारी", title_en: "Chitwan Jungle Safari", slug: "chitwan-safari", description: "चितवन राष्ट्रिय निकुञ्जमा जंगल सफारीको अनुभव।", video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
-    { title: "नेपाली क्रिकेटको जित", title_en: "Nepal Cricket Victory", slug: "nepal-cricket-victory-reel", description: "नेपाली क्रिकेट टोलीको ऐतिहासिक जितको झलकहरू।", video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
-    { title: "बुद्ध जन्मभूमि लुम्बिनी", title_en: "Lumbini — Birthplace of Buddha", slug: "lumbini-birthplace-buddha", description: "भगवान बुद्धको जन्मस्थल लुम्बिनीको विशेष भ्रमण।", video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
-    { title: "मुस्ताङको रहस्यमय संसार", title_en: "Mysterious World of Mustang", slug: "mustang-mysterious-world", description: "मुस्ताङका प्राचीन गुफाहरू र विशिष्ट संस्कृति।", video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
-    { title: "तिहार: दीपावलीको उत्सव", title_en: "Tihar: Festival of Lights", slug: "tihar-festival-lights", description: "नेपालको सुन्दर दीपावली उत्सवको झलकहरू।", video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
-    { title: "हिमाली गाउँको जीवन", title_en: "Life in a Himalayan Village", slug: "himalayan-village-life", description: "नेपालको दुर्गम हिमाली गाउँमा एक दिन।", video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
+    { title: "सगरमाथाको अद्भुत दृश्य", title_en: "Amazing View of Everest", slug: "everest-amazing-view", description: "ड्रोनबाट खिचिएको सगरमाथाको अविश्वसनीय दृश्य।", video_url: "/videos/demo-reel.mp4" },
+    { title: "काठमाडौंको रात्रिकालीन सुन्दरता", title_en: "Kathmandu Night Beauty", slug: "kathmandu-night-beauty", description: "काठमाडौं शहरको रातको टाइमल्याप्स।", video_url: "/videos/demo-reel.mp4" },
+    { title: "नेपाली खानाको स्वाद", title_en: "Taste of Nepali Food", slug: "nepali-food-taste", description: "नेपालका प्रसिद्ध परम्परागत खानाहरू।", video_url: "/videos/demo-reel.mp4" },
+    { title: "पोखराको फेवातालमा सूर्योदय", title_en: "Sunrise at Phewa Lake", slug: "pokhara-sunrise", description: "फेवातालमा सूर्योदयको मनमोहक दृश्य।", video_url: "/videos/demo-reel.mp4" },
+    { title: "चितवन जंगल सफारी", title_en: "Chitwan Jungle Safari", slug: "chitwan-safari", description: "चितवन राष्ट्रिय निकुञ्जमा जंगल सफारीको अनुभव।", video_url: "/videos/demo-reel.mp4" },
+    { title: "नेपाली क्रिकेटको जित", title_en: "Nepal Cricket Victory", slug: "nepal-cricket-victory-reel", description: "नेपाली क्रिकेट टोलीको ऐतिहासिक जितको झलकहरू।", video_url: "/videos/demo-reel.mp4" },
+    { title: "बुद्ध जन्मभूमि लुम्बिनी", title_en: "Lumbini — Birthplace of Buddha", slug: "lumbini-birthplace-buddha", description: "भगवान बुद्धको जन्मस्थल लुम्बिनीको विशेष भ्रमण।", video_url: "/videos/demo-reel.mp4" },
+    { title: "मुस्ताङको रहस्यमय संसार", title_en: "Mysterious World of Mustang", slug: "mustang-mysterious-world", description: "मुस्ताङका प्राचीन गुफाहरू र विशिष्ट संस्कृति।", video_url: "/videos/demo-reel.mp4" },
+    { title: "तिहार: दीपावलीको उत्सव", title_en: "Tihar: Festival of Lights", slug: "tihar-festival-lights", description: "नेपालको सुन्दर दीपावली उत्सवको झलकहरू।", video_url: "/videos/demo-reel.mp4" },
+    { title: "हिमाली गाउँको जीवन", title_en: "Life in a Himalayan Village", slug: "himalayan-village-life", description: "नेपालको दुर्गम हिमाली गाउँमा एक दिन।", video_url: "/videos/demo-reel.mp4" },
   ];
   for (let ri = 0; ri < reelData.length; ri++) {
     const r = reelData[ri];
     await prisma.reel.upsert({ where: { slug: r.slug }, update: {}, create: { ...r, thumbnail: `https://picsum.photos/seed/reel-${r.slug.slice(0, 12)}/400/700`, is_active: true, view_count: rand(1000, 50000) } });
   }
+  await prisma.reel.updateMany({
+    where: { slug: { in: reelData.map(reel => reel.slug) }, video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
+    data: { video_url: "/videos/demo-reel.mp4" },
+  });
   console.log("   ✅ Reels seeded");
 
   // ─── Galleries ─────────────────────────────────────
@@ -383,13 +375,13 @@ async function main() {
   }
 
   const matchDefs = [
-    { id: "m1", tid: t1.id, home: "team-nepal",    away: "team-bangladesh",  hs: 2, as: 1, st: MatchStatus.COMPLETED, dh: 4,   venue: "दशरथ रंगशाला, काठमाडौं" },
-    { id: "m2", tid: t2.id, home: "team-nepal",    away: "team-india",       hs: 0, as: 0, st: MatchStatus.LIVE,      dh: 0,   venue: "त्रिभुवन विश्वविद्यालय मैदान" },
-    { id: "m3", tid: t1.id, home: "team-india",    away: "team-pakistan",    hs: 3, as: 2, st: MatchStatus.COMPLETED, dh: 24,  venue: "दशरथ रंगशाला, काठमाडौं" },
-    { id: "m4", tid: t2.id, home: "team-nepal",    away: "team-afghanistan", hs: null, as: null, st: MatchStatus.UPCOMING, dh: -24, venue: "त्रिभुवन विश्वविद्यालय मैदान" },
-    { id: "m5", tid: t1.id, home: "team-bhutan",   away: "team-maldives",    hs: 1, as: 1, st: MatchStatus.COMPLETED, dh: 48,  venue: "दशरथ रंगशाला, काठमाडौं" },
-    { id: "m6", tid: t3.id, home: "team-nepal",    away: "team-srilanka",    hs: 3, as: 0, st: MatchStatus.COMPLETED, dh: 8,   venue: "त्रिभुवन विश्वविद्यालय मैदान" },
-    { id: "m7", tid: t3.id, home: "team-india",    away: "team-bangladesh",  hs: null, as: null, st: MatchStatus.UPCOMING, dh: -48, venue: "बीरगञ्ज स्टेडियम" },
+    { id: "m1", tid: t1.id, home: "team-nepal",    away: "team-bangladesh",  hs: 2, as: 1, st: "COMPLETED", dh: 4,   venue: "दशरथ रंगशाला, काठमाडौं" },
+    { id: "m2", tid: t2.id, home: "team-nepal",    away: "team-india",       hs: 0, as: 0, st: "LIVE",      dh: 0,   venue: "त्रिभुवन विश्वविद्यालय मैदान" },
+    { id: "m3", tid: t1.id, home: "team-india",    away: "team-pakistan",    hs: 3, as: 2, st: "COMPLETED", dh: 24,  venue: "दशरथ रंगशाला, काठमाडौं" },
+    { id: "m4", tid: t2.id, home: "team-nepal",    away: "team-afghanistan", hs: null, as: null, st: "UPCOMING", dh: -24, venue: "त्रिभुवन विश्वविद्यालय मैदान" },
+    { id: "m5", tid: t1.id, home: "team-bhutan",   away: "team-maldives",    hs: 1, as: 1, st: "COMPLETED", dh: 48,  venue: "दशरथ रंगशाला, काठमाडौं" },
+    { id: "m6", tid: t3.id, home: "team-nepal",    away: "team-srilanka",    hs: 3, as: 0, st: "COMPLETED", dh: 8,   venue: "त्रिभुवन विश्वविद्यालय मैदान" },
+    { id: "m7", tid: t3.id, home: "team-india",    away: "team-bangladesh",  hs: null, as: null, st: "UPCOMING", dh: -48, venue: "बीरगञ्ज स्टेडियम" },
   ];
   for (const m of matchDefs) {
     await prisma.match.upsert({
@@ -405,94 +397,8 @@ async function main() {
   for (const pos of adPositions) {
     const sz = adSizes[pos] || { w: 728, h: 90 };
     const p = await prisma.adPosition.upsert({ where: { name: pos }, update: {}, create: { name: pos, type: pos.toUpperCase().replace("-","_") as "HEADER"|"SIDEBAR"|"IN_ARTICLE"|"FOOTER"|"BETWEEN_SECTIONS", width: sz.w, height: sz.h, is_active: true } });
-    await prisma.advertisement.upsert({ where: { id: `ad-${pos}` }, update: { image_url: `https://picsum.photos/seed/ad-${pos}/${sz.w}/${sz.h}` }, create: { id: `ad-${pos}`, title: `${pos} Ad`, image_url: `https://picsum.photos/seed/ad-${pos}/${sz.w}/${sz.h}`, target_url: "https://example.com", position_id: p.id, is_active: true, start_date: new Date(), end_date: new Date(Date.now() + 90 * 86400000), impressions: rand(5000,50000), clicks: rand(100,2000) } });
+    await prisma.advertisement.upsert({ where: { id: `ad-${pos}` }, update: {}, create: { id: `ad-${pos}`, title: `${pos} Ad`, image_url: `https://picsum.photos/seed/ad-${pos}/${sz.w}/${sz.h}`, target_url: "https://example.com", position_id: p.id, is_active: true, start_date: new Date(), end_date: new Date(Date.now() + 90 * 86400000), impressions: rand(5000,50000), clicks: rand(100,2000) } });
   }
-
-  // ─── Site Settings ─────────────────────────────────
-  const settings: Record<string,unknown> = {
-    site_name: { ne: "गोर्खाली खबर", en: "Gorkhali Khabar" },
-    site_tagline: { ne: "सत्य, सन्तुलित र समयमै", en: "Truthful, balanced, and timely" },
-    site_logo: "/icons/logo.png",
-    site_favicon: "/icons/logo.png",
-    primary_color: "#07579B",
-    contact_phone: "",
-    contact_email: "",
-    contact_address: { ne: "", en: "" },
-    registration_number: "",
-    social_facebook:  "",
-    social_twitter:   "",
-    social_youtube:   "",
-    social_instagram: "",
-    social_tiktok:    "",
-    homepage_section_order: ["breaking","hero","samachar","reels","feature","cover-story","saptaahanta","prabidhi","antarvaarta","khelkud","sahitya","antarrashtriya","video","bichitra","photo-gallery"],
-    features_comments: true,
-    features_bookmarks: true,
-    features_reels: true,
-    features_galleries: true,
-    copyright_text: { ne: "© {year} गोर्खाली खबर।", en: "© {year} Gorkhali Khabar." },
-  };
-  for (const [k, v] of Object.entries(settings)) {
-    await prisma.siteSettings.upsert({ where: { key: k }, update: { value: v as object }, create: { key: k, value: v as object } });
-  }
-  console.log("   ✅ Site settings seeded");
-
-  // ─── Quick Links ("Today's Tools") ────────────────────
-  const quickLinks = [
-    {
-      slug: "patro", href: "/patro",
-      title_ne: "पात्रो", title_en: "Patro",
-      description_ne: "नेपाली पात्रो र मिति", description_en: "Nepali calendar & dates",
-      icon_key: "CalendarDays", accent_color: "#c62828", sort_order: 10,
-    },
-    {
-      slug: "rashifal", href: "/rashifal",
-      title_ne: "राशिफल", title_en: "Horoscope",
-      description_ne: "आजको राशिफल", description_en: "Today's horoscope",
-      icon_key: "Sparkles", accent_color: "#6a1b9a", sort_order: 20,
-    },
-    {
-      slug: "share-market", href: "/share-market",
-      title_ne: "शेयर बजार", title_en: "Share Market",
-      description_ne: "नेप्से परिसूचक र शेयर भाव", description_en: "NEPSE index & quotes",
-      icon_key: "ChartNoAxesCombined", accent_color: "#07579b", sort_order: 30,
-    },
-    {
-      slug: "finance", href: "/finance",
-      title_ne: "वित्त", title_en: "Finance",
-      description_ne: "विदेशी मुद्रा र दर", description_en: "Exchange rates & finance",
-      icon_key: "Landmark", accent_color: "#2e7d32", sort_order: 40,
-    },
-    {
-      slug: "gold-silver", href: "/patro/gold-silver",
-      title_ne: "सुन-चाँदी", title_en: "Gold & Silver",
-      description_ne: "आजको भाउ", description_en: "Today's price",
-      icon_key: "Coins", accent_color: "#b45309", sort_order: 50,
-    },
-    {
-      slug: "weather", href: "/#weather",
-      title_ne: "मौसम", title_en: "Weather",
-      description_ne: "ताजा मौसम अपडेट", description_en: "Latest weather",
-      icon_key: "CloudSun", accent_color: "#00838f", sort_order: 60,
-    },
-  ];
-  for (const link of quickLinks) {
-    await prisma.quickLink.upsert({
-      where: { slug: link.slug },
-      update: {
-        href: link.href,
-        title_ne: link.title_ne,
-        title_en: link.title_en,
-        description_ne: link.description_ne,
-        description_en: link.description_en,
-        icon_key: link.icon_key,
-        accent_color: link.accent_color,
-        sort_order: link.sort_order,
-        is_active: true,
-      },
-      create: { ...link, is_active: true },
-    });
-  }
-  console.log("   ✅ Quick links seeded");
 
   // ─── Holidays (BS 2082) ─────────────────────────────
   const holidayData = [
@@ -543,10 +449,21 @@ async function main() {
   }
   console.log("   ✅ Holidays seeded");
 
+  // Store the Kathmandu calendar date consistently as midnight UTC.
+  const todayText = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kathmandu",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const today = new Date(`${todayText}T00:00:00.000Z`);
+  const [year, month, day] = todayText.split("-").map(Number);
+  const todayNepali = adToBS(new Date(year, month - 1, day));
+  const rashifalDate = { bs_year: todayNepali.year, bs_month: todayNepali.month, bs_day: todayNepali.day };
+
   // ─── Gold/Silver Prices (last 7 days) ──────────────
   for (let d = 0; d < 7; d++) {
-    const date = new Date(Date.now() - d * 86400000);
-    date.setHours(0, 0, 0, 0);
+    const date = new Date(today.getTime() - d * 86400000);
     const fineGold = 145000 + rand(-3000, 3000);
     await prisma.goldSilverPrice.upsert({
       where: { date },
@@ -556,14 +473,13 @@ async function main() {
         fine_gold: fineGold,
         tejabi_gold: fineGold - rand(500, 1500),
         silver: 1780 + rand(-100, 100),
-        source: "Nepal Gold & Silver Dealers Association",
+        source: "Demo data",
       },
     });
   }
   console.log("   ✅ Gold/Silver prices seeded");
 
   // ─── Forex Rates (today) ──────────────────────────
-  const today = new Date(); today.setHours(0, 0, 0, 0);
   const forexData = [
     { currency: "USD", currency_name: "US Dollar", buy: 133.82, sell: 134.42, unit: 1 },
     { currency: "EUR", currency_name: "Euro", buy: 147.61, sell: 148.27, unit: 1 },
@@ -586,7 +502,7 @@ async function main() {
     await prisma.forexRate.upsert({
       where: { date_currency: { date: today, currency: f.currency } },
       update: {},
-      create: { date: today, ...f, source: "Nepal Rastra Bank" },
+      create: { date: today, ...f, source: "Demo data" },
     });
   }
   console.log("   ✅ Forex rates seeded");
@@ -608,10 +524,10 @@ async function main() {
   ];
   for (const r of rashiSigns) {
     await prisma.rashifal.upsert({
-      where: { bs_year_bs_month_bs_day_sign: { bs_year: 2082, bs_month: 3, bs_day: 1, sign: r.sign } },
+      where: { bs_year_bs_month_bs_day_sign: { ...rashifalDate, sign: r.sign } },
       update: {},
       create: {
-        bs_year: 2082, bs_month: 3, bs_day: 1,
+        ...rashifalDate,
         ad_date: today,
         sign: r.sign, sign_ne: r.sign_ne,
         prediction: r.pred, prediction_en: r.pred_en,
@@ -621,14 +537,13 @@ async function main() {
   }
   console.log("   ✅ Rashifal seeded");
 
+  await seedDemoContent(prisma, categories, {
+    editor: editor.id, author: author.id, reader: readers[0].id,
+  }, { ...rashifalDate, ad_date: today });
+  console.log("   ✅ Editorial, regional, calendar, and engagement demo data seeded");
   console.log("\n✅ All done!");
-  if (process.env.NODE_ENV !== "production") {
-    console.log(`   Admin:  admin@gorkhali.com  / ${adminSeedPassword}`);
-    console.log(`   Editor: editor@gorkhali.com / ${editorSeedPassword}`);
-    console.log(`   Author: author@gorkhali.com / ${authorSeedPassword}`);
-  }
 }
 
 main()
-  .catch((e) => { console.error(e); process.exit(1); })
+  .catch((e) => { console.error(e); process.exitCode = 1; })
   .finally(async () => { await prisma.$disconnect(); });

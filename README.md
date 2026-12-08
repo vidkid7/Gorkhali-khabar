@@ -1,124 +1,93 @@
-# गोर्खाली खबर (Gorkhali Khabar)
+# Gorkhali Khabar
 
-A full-featured Nepali news portal with:
+Gorkhali Khabar is a Nepali and English news portal built as one Next.js application. It serves the public site, staff dashboard, and versioned JSON API from the same Node.js server.
 
-- **Public site** — Next.js 16 + Prisma (the user-facing site at <http://localhost:8080>)
-- **Admin panel and API** — Laravel 13 + PHP 8.3 + MySQL (mounted at `/gorkhali-admin`, configurable)
+## Stack
 
-## Features
+| Area | Technology |
+|---|---|
+| App and API | Next.js 16, React 19, TypeScript |
+| Authentication | Supabase Auth with server-verified sessions and database-backed roles |
+| Database | Supabase PostgreSQL, Prisma |
+| Cache | Redis 7 (optional at runtime) |
+| Email | SMTP |
+| Media | Cloudinary image and video uploads |
+| Deployment | Vercel frontend, Render API, Supabase PostgreSQL/Auth, Cloudinary media |
 
-### Public site (Next.js)
-- 🌐 Bilingual (Nepali + English)
-- 📰 News, categories, articles, video, photo gallery
-- 📅 Nepali calendar (Patro) with holidays, rashifal, gold/silver, forex
-- 🔐 NextAuth-based admin (legacy Next.js admin pages)
+## Repository map
 
-### Admin panel (Laravel Blade)
-- 🔐 Session-based auth at `/gorkhali-admin` (configurable, masked URL)
-- 👥 Roles: ADMIN / EDITOR / AUTHOR / READER
-- 📰 Articles, categories, tags, comments, breaking news, web stories, panchang
-- 🖼 Media library, galleries, gallery images, reels
-- 🏆 Sports (tournaments, teams, matches)
-- 💰 Finance (forex, gold-silver)
-- 📅 Reference (rashifal, holidays, quick links)
-- 📊 Analytics, bookmarks, audit log
-- ⚙️ Settings, newsletter, ads, users
-- 🌗 Light / dark theme with brand-matched Devanagari typography
+- `src/app/` — public pages, staff dashboard, and API route handlers.
+- `src/components/` — public, admin, and shared UI.
+- `src/lib/` — Prisma, Supabase Auth helpers, API helpers, validation, email, and storage.
+- `prisma/schema.prisma` — PostgreSQL data model.
+- `prisma/migrations/` — versioned schema migrations.
+- `scripts/` — deployment and maintenance commands.
 
-## Project structure
+## Local setup
 
-```
-.
-├── backend/          # Laravel 13 backend (PHP 8.3, API, controllers, models, Blade views)
-├── src/              # Next.js 16 public site (App Router, Prisma client)
-├── prisma/           # Prisma schema + seed
-├── public/           # Static assets (logos, icons, manifests)
-├── tests/            # Vitest tests for the frontend
-├── docker/
-│   ├── nginx/        # nginx config (routes /api, /gorkhali-admin, /storage to Laravel; everything else to Next.js)
-│   └── php/          # PHP-FPM 8.3 Dockerfile
-├── scripts/          # Utility scripts
-├── compose.yaml      # Docker stack: frontend, backend, worker, scheduler, web (nginx), MySQL, Redis, Mailpit
-├── Dockerfile.frontend
-├── .env / .env.example
-├── .gitignore
-└── README.md
-```
+Requirements: Node.js 22, npm, a Supabase project for Auth, Cloudinary credentials for media uploads, and either local PostgreSQL or Supabase PostgreSQL. Docker is optional for local Redis and Mailpit.
 
-## Quick start (Docker)
+1. Copy `.env.example` to `.env`. Set both database URLs, `NEXT_PUBLIC_SUPABASE_URL`, and a Supabase publishable key. Add `schema=gorkhali_demo` to both database URLs for the demo schema. URL-encode special characters in database passwords.
+2. Set `STORAGE_PROVIDER=cloudinary` and add the Cloudinary cloud name, API key, and API secret in the private `.env`. Never expose the API secret to the browser.
+3. Install dependencies and start the optional local services:
+
+   ```bash
+   npm ci
+   docker compose up -d redis mailpit
+   npx prisma migrate deploy
+   ```
+
+4. Run `npm run db:bootstrap` to add missing categories, settings, and quick links. Set `BOOTSTRAP_ADMIN_EMAIL` before bootstrap if you need an initial admin profile. The person using that email must then sign up or sign in through Supabase Auth so the verified identity links to the ADMIN role. For a fresh demo database, run `npm run db:seed` to add sample content.
+5. Start the application with `npm run dev` and open `http://localhost:3000`. The Mailpit inbox is available at `http://localhost:8025`.
+
+For the containerized app with Supabase, Cloudinary, Redis, and Mailpit, set the database URLs, Supabase Auth public settings, and Cloudinary credentials in `.env`, then run:
 
 ```bash
-# Copy and edit env
-cp .env.example .env
-
-# Build and start the stack
-docker compose up -d --build
-
-# Wait for the MySQL healthcheck (~10s)
-# Run Laravel migrations + seed (first time only)
-docker compose exec backend php artisan migrate --force
-docker compose exec backend php artisan db:seed --force
+docker compose up --build
 ```
 
-The frontend container is not given database credentials or a database URL. Browser and
-server-side frontend data access must go through the Laravel API at `API_INTERNAL_URL`.
+The app is served on port 3000. Supabase hosts PostgreSQL and Auth; Cloudinary stores uploaded images and videos. Redis and Mailpit use persistent named volumes. The Mailpit web interface binds to localhost only.
 
-Visit:
-- Public site: <http://localhost:8080/>
-- API health: <http://localhost:8080/api/health>
-- **Admin panel: <http://localhost:8080/gorkhali-admin/login>**
-  - Default seed user: `admin@gorkhali.com` / `Admin@12345`
-- NextAuth admin (legacy): <http://localhost:8080/admin> (route depends on frontend config)
-- Mailpit: <http://localhost:8025>
+## Supabase demo preview
 
-## Customizing the admin URL
+Set both connection URLs to the same Supabase project and add `schema=gorkhali_demo` to each URL. Prisma creates the demo schema when running `npm run db:migrate` with a database role that can create schemas. If the app role lacks that privilege, have the project owner create `gorkhali_demo` with the app role as its owner. Run `npm run db:seed` in development mode, then restart Next.js. The preview labels sample content and simulated market data. To create a staff account, bootstrap the matching email into the ADMIN role, then verify that email through Supabase Auth. Demo seed users have no passwords.
 
-The Laravel admin is mounted at `ADMIN_PATH` (default `gorkhali-admin`). The legacy `/admin` prefix returns a 404 from nginx so the URL can't be guessed:
+## Database adoption and deployment
+
+The app connects to Supabase PostgreSQL through Prisma. It does not run schema changes automatically at startup. Supabase Auth verifies cookie sessions with `getClaims()`. Application roles come from the server-side `users` table; user-editable Auth metadata never grants privileges. Cloudinary stores uploaded images and videos under the `gorkhali-khabar` folder.
+
+For an empty Supabase database, run `npm run db:migrate` and then `npm run db:bootstrap`. To create the first administrator, set `BOOTSTRAP_ADMIN_EMAIL` in the private `.env` before running bootstrap, then register or sign in through Supabase Auth with that verified email. Bootstrap preserves existing accounts and settings and does not publish sample content.
+
+To preserve the existing MySQL data, follow [the MySQL-to-Supabase migration guide](docs/migration/supabase-adoption.md) and rehearse the conversion against a restored copy before cutover. Do not run the initial migration over tables already created by an import.
+
+Before adopting an existing Supabase database, review its SQL diff against `prisma/schema.prisma`:
 
 ```bash
-# .env
-ADMIN_PATH=studio-control
+npx prisma migrate diff --from-url "$DIRECT_URL" --to-schema-datamodel prisma/schema.prisma --script
 ```
 
-Then restart `web` and `backend`:
+Do not run `prisma migrate reset` or `prisma db push --accept-data-loss` against a database containing content. Configure the Supabase Auth Site URL and allow `${NEXT_PUBLIC_SITE_URL}/auth/callback` as a redirect URL. Enable the Google provider in Supabase Auth before setting `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true`.
 
-```bash
-docker compose up -d --force-recreate web backend
-```
+The database migrations enable row level security on the app's tables and remove direct access for Supabase's browser roles. Prisma uses the private server connection. The cPanel deployment scripts build and start the same Next.js app. Configure both database URLs, Supabase Auth URL and publishable key, site URL, SMTP, Cloudinary cloud name/key/secret, and optional provider settings in the private app environment before deploying.
 
-## Configuration
+## Vercel frontend and Render API
 
-All runtime config is in `.env` (see `.env.example`):
+The Vercel deployment serves the Next.js site and proxies `/api/*` to the Render web service using `RENDER_API_ORIGIN`. Render runs the same Next.js build in API-only mode (`API_ONLY=true`) and checks readiness at `/api/v1/status`. Keep `NEXT_PUBLIC_API_URL` unset on Vercel so browser requests stay same-origin and carry the Supabase session cookie through the Vercel rewrite.
 
-| Variable | Default | Notes |
-|---|---|---|
-| `APP_NAME` | Gorkhali Khabar | Display name |
-| `APP_URL` | `http://localhost:8080` | Used for URL generation behind nginx |
-| `ADMIN_PATH` | `gorkhali-admin` | Laravel admin URL prefix |
-| `MYSQL_*` | local development values | MySQL container database, user, password, and root password |
-| `DB_*` | derived from `MYSQL_*` by Compose | Laravel MySQL connection |
-| `REDIS_*` | — | Cache / sessions / queue |
-| `SESSION_DRIVER` | redis | Session storage |
-| `MAIL_*` | mailpit | Local mail catcher at <http://localhost:8025> |
-| `MEDIA_STORAGE_DRIVER` | `local` | Set to `cloudinary` for Cloudinary-backed image and video uploads |
-| `CLOUDINARY_*` | — | Cloud name, API key, API secret, and optional folder; keep real values out of source control |
-| `NEXT_PUBLIC_SITE_URL` | `http://localhost:8080` | Public site URL (used by Next.js) |
-| `API_INTERNAL_URL` | `http://web` | Backend URL (used by Next.js) |
+Set `DATABASE_URL`, `DIRECT_URL`, Supabase URL and publishable key on both services: some server-rendered pages and the admin layout still use Prisma directly on Vercel. Set `RENDER_API_ORIGIN` and `NEXT_INTERNAL_URL` to the Render service origin on Vercel, and set `NEXT_PUBLIC_SITE_URL` and `AUTH_URL` to the Vercel site URL on both services. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and `STORAGE_PROVIDER=cloudinary` on Render. Use the same `ADMIN_SECRET_PATH` on both deployments. The Render Blueprint in `render.yaml` lists runtime values that must be entered privately in Render; never commit credentials.
 
-For local development, keep `MEDIA_STORAGE_DRIVER=local`. For production media
-delivery, set `MEDIA_STORAGE_DRIVER=cloudinary` and provide all four
-`CLOUDINARY_*` values through the deployment environment. Existing local media
-is not migrated automatically.
+The current local `.env` must contain real database URLs and Cloudinary API credentials before either production service can pass its data and upload checks. After configuring Vercel and Render, run Prisma migrations and seed only the dedicated `gorkhali_demo` schema before verifying the production site and staff routes.
 
-## Deployment
+## Useful commands
 
-The stack is plain Docker — deploy anywhere that runs Compose (Railway, Fly, Hetzner, plain VPS).
-
-```bash
-docker compose up -d --build
-docker compose exec backend php artisan migrate --force
-```
-
-## License
-
-Private project. Not for redistribution.
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start local Next.js development server |
+| `npm run build` | Build the production app |
+| `npm start` | Start the built app |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run the Vitest suite |
+| `npx prisma migrate deploy` | Apply reviewed production migrations |
+| `npm run db:bootstrap` | Add missing site defaults and optionally create an administrator |
+| `npm run db:seed` | Add sample data to local PostgreSQL or the dedicated Supabase demo schema |
+| `npm run db:studio` | Open Prisma Studio |

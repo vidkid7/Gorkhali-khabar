@@ -73,8 +73,11 @@ export async function DELETE(
 
     // Delete file from storage provider
     const storage = getStorageProvider();
-    const publicId = (existing.variants as Record<string, string> | null)?.cloudinary_public_id;
-    await storage.delete(existing.url, publicId);
+    const variants = existing.variants as Record<string, string> | null;
+    const publicId = variants?.cloudinary_public_id;
+    const resourceType = variants?.cloudinary_resource_type ??
+      (existing.mime_type.startsWith("video/") ? "video" : "image");
+    await storage.delete(existing.url, publicId, resourceType as "image" | "video" | "raw");
 
     await prisma.mediaFile.delete({ where: { id } });
 

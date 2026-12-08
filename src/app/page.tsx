@@ -41,7 +41,6 @@ const categorySections = [
   ["sections.opinion", "bichar", "#4e342e", "list"],
   ["sections.politics", "rajniti", "#c62828", "featured"],
   ["sections.economy", "arthatantra", "#2e7d32", "featured"],
-  ["sections.health", "swasthya", "#00897b", "grid"],
   ["sections.video", "video", "#d50000", "featured"],
 ] as const;
 
@@ -91,7 +90,7 @@ export default async function HomePage() {
       getHomepageSections().catch(() => []),
     ]);
   } catch (error) {
-    console.error("Laravel homepage request failed:", error);
+    console.error("Homepage data request failed:", error);
     data = {
       breakingNews: [],
       featured: [],

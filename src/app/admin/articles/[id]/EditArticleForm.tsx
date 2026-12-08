@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { adminPath } from "@/lib/admin-path";
@@ -37,7 +38,7 @@ interface Article {
   content_en: string | null;
   featured_image: string | null;
   ai_summary: string | null;
-  status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+  status: string;
   is_featured: boolean;
   view_count: number;
   comment_count: number;
@@ -456,9 +457,12 @@ export function EditArticleForm({ article, categories, tags }: EditArticleFormPr
                   </button>
                 </div>
                 {form.featured_image && (
-                  <img
+                  <Image
                     src={form.featured_image}
                     alt="Preview"
+                    width={640}
+                    height={120}
+                    unoptimized
                     className="mt-2 w-full rounded-md object-cover"
                     style={{ maxHeight: "120px" }}
                     onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}

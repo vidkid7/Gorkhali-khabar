@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { laravelApi } from "@/lib/api/laravel";
+import { apiClient } from "@/lib/api/client";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ArticleCard } from "@/components/articles/ArticleCard";
@@ -43,16 +43,16 @@ type ArticleDetail = {
 
 async function getArticle(slug: string) {
   try {
-    return await laravelApi.get<ArticleDetail>(`/api/v1/articles/slug/${encodeURIComponent(slug)}`);
+    return await apiClient.get<ArticleDetail>(`/api/v1/articles/slug/${encodeURIComponent(slug)}`);
   } catch {
     return null;
   }
 }
 
-async function getRelatedArticles(categoryId: string, excludeId: string) {
+async function getRelatedArticles(categorySlug: string, excludeId: string) {
   try {
-    const response = await laravelApi.get<{ data: ArticleDetail[] }>(
-      `/api/v1/articles?category=${encodeURIComponent(categoryId)}&pageSize=5`,
+    const response = await apiClient.get<{ data: ArticleDetail[] }>(
+      `/api/v1/articles?category=${encodeURIComponent(categorySlug)}&pageSize=5`,
     );
     return (response.data ?? []).filter((article) => article.id !== excludeId).slice(0, 4);
   } catch {
@@ -86,13 +86,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 async function RelatedArticles({
-  categoryId,
+  categorySlug,
   excludeId,
 }: {
-  categoryId: string;
+  categorySlug: string;
   excludeId: string;
 }) {
-  const related = await getRelatedArticles(categoryId, excludeId);
+  const related = await getRelatedArticles(categorySlug, excludeId);
   if (!related.length) return null;
 
   return (
@@ -186,7 +186,7 @@ export default async function ArticlePage({ params }: Props) {
             }
           >
             <RelatedArticles
-              categoryId={article.category_id}
+        categorySlug={article.category.slug}
               excludeId={article.id}
             />
           </Suspense>

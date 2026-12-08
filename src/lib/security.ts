@@ -80,27 +80,6 @@ export function hasControlCharacters(value: string) {
   return /[\r\n\0]/.test(value);
 }
 
-export function isKnownSeedPassword(password: string) {
-  const seedPasswords = [
-    process.env.SEED_ADMIN_PASSWORD,
-    process.env.SEED_EDITOR_PASSWORD,
-    process.env.SEED_AUTHOR_PASSWORD,
-  ].filter(Boolean);
-
-  let result = 0;
-  for (const seed of seedPasswords) {
-    if (seed && seed.length === password.length) {
-      for (let i = 0; i < seed.length; i++) {
-        result |= seed.charCodeAt(i) ^ password.charCodeAt(i);
-      }
-    } else {
-      result |= 1;
-    }
-  }
-  if (seedPasswords.length === 0) result |= 1;
-  return result === 0;
-}
-
 export function isPrivateHostname(hostname: string) {
   const lower = hostname.toLowerCase();
   if (

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { readPagination } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
@@ -9,10 +10,8 @@ import type { Gallery } from "@prisma/client";
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = request.nextUrl;
-    const page = Math.max(1, parseInt(searchParams.get("page") || "1"));
-    const pageSize = Math.min(50, Math.max(1, parseInt(searchParams.get("pageSize") || "20")));
+    const { page, pageSize, skip } = readPagination(searchParams, 20);
     const includeInactive = searchParams.get("includeInactive") === "true";
-    const skip = (page - 1) * pageSize;
 
     let canManage = false;
     if (includeInactive) {

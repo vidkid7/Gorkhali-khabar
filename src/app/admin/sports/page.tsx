@@ -76,13 +76,11 @@ export default function AdminSportsPage() {
 
   async function loadTeams() {
     try {
-      const res = await fetch("/api/v1/sports/tournaments");
+      const res = await fetch("/api/v1/sports/teams");
       const json = await res.json();
-      if (json.success) {
-        // We'll populate teams from existing match data
-      }
+      if (json.success) setTeams(json.data);
     } catch {
-      // Teams may not have a dedicated endpoint yet
+      setMessage("Unable to load teams.");
     }
   }
 
@@ -260,14 +258,12 @@ export default function AdminSportsPage() {
                 <option value="">Select Tournament</option>
                 {tournaments.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
-              <input
-                type="text" placeholder="Home Team ID" value={mHomeTeam} onChange={(e) => setMHomeTeam(e.target.value)}
-                className="px-3 py-2 rounded-md text-sm" style={inputStyle} required
-              />
-              <input
-                type="text" placeholder="Away Team ID" value={mAwayTeam} onChange={(e) => setMAwayTeam(e.target.value)}
-                className="px-3 py-2 rounded-md text-sm" style={inputStyle} required
-              />
+              <select value={mHomeTeam} onChange={(e) => setMHomeTeam(e.target.value)} className="px-3 py-2 rounded-md text-sm" style={inputStyle} required>
+                <option value="">Select home team</option>{teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
+              </select>
+              <select value={mAwayTeam} onChange={(e) => setMAwayTeam(e.target.value)} className="px-3 py-2 rounded-md text-sm" style={inputStyle} required>
+                <option value="">Select away team</option>{teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
+              </select>
               <input
                 type="datetime-local" value={mDate} onChange={(e) => setMDate(e.target.value)}
                 className="px-3 py-2 rounded-md text-sm" style={inputStyle} required

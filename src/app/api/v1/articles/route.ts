@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { readPagination } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 import { articleSchema } from "@/lib/validations";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
@@ -12,14 +13,11 @@ import type { Article } from "@prisma/client";
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = request.nextUrl;
-    const page = Math.max(1, parseInt(searchParams.get("page") || "1"));
-    const pageSize = Math.min(50, Math.max(1, parseInt(searchParams.get("pageSize") || "10")));
+    const { page, pageSize, skip } = readPagination(searchParams, 10);
     const category = searchParams.get("category");
-    const status = searchParams.get("status");
     const search = searchParams.get("search");
-    const skip = (page - 1) * pageSize;
 
-    const where = buildPublicArticleWhere({ category, status, search });
+    const where = buildPublicArticleWhere({ category, search });
 
     const [articles, total] = await Promise.all([
       prisma.article.findMany({

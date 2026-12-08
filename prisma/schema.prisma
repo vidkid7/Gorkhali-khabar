@@ -3,70 +3,34 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
-
-// ─── Enums ────────────────────────────────────────────
-
-enum UserRole {
-  ADMIN
-  EDITOR
-  AUTHOR
-  READER
-}
-
-enum ArticleStatus {
-  DRAFT
-  PUBLISHED
-  ARCHIVED
-}
-
-enum CommentStatus {
-  PENDING
-  APPROVED
-  REJECTED
-  SPAM
-}
-
-enum MatchStatus {
-  UPCOMING
-  LIVE
-  COMPLETED
-  CANCELLED
-}
-
-enum AdPositionType {
-  HEADER
-  SIDEBAR
-  IN_ARTICLE
-  FOOTER
-  BETWEEN_SECTIONS
-  POPUP
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 // ─── User & Auth ────────────────────────────────────────
 
 model User {
-  id              String    @id @default(cuid())
-  name            String?
-  email           String    @unique
-  emailVerified   DateTime? @map("email_verified")
-  password_hash   String?
-  image           String?
-  role            UserRole  @default(READER)
-  theme           String    @default("light")
-  admin_theme     String    @default("light")
-  language        String    @default("ne")
+  id              String    @id @default(cuid()) @db.VarChar(255)
+  supabase_user_id String?   @unique @map("supabase_user_id") @db.VarChar(255)
+  name            String? @db.VarChar(255)
+  email           String    @unique @db.VarChar(255)
+  emailVerified   DateTime? @map("email_verified") @db.Timestamp(0)
+  password_hash   String? @db.VarChar(255)
+  image           String? @db.VarChar(255)
+  role            String    @default("READER") @db.VarChar(255)
+  theme           String    @default("light") @db.VarChar(255)
+  admin_theme     String    @default("light") @db.VarChar(255)
+  language        String    @default("ne") @db.VarChar(255)
   is_active       Boolean   @default(true)
   failed_login_count Int    @default(0)
-  locked_until    DateTime? @db.Timestamptz
-  last_failed_login_at DateTime? @db.Timestamptz
+  locked_until    DateTime? @db.Timestamp(0)
+  last_failed_login_at DateTime? @db.Timestamp(0)
   session_version Int       @default(0)
-  totp_secret     String?
+  totp_secret     String? @db.Text
   totp_enabled    Boolean   @default(false)
-  created_at      DateTime  @default(now()) @db.Timestamptz
-  updated_at      DateTime  @updatedAt @db.Timestamptz
+  created_at      DateTime  @default(now()) @db.Timestamp(0)
+  updated_at      DateTime  @default(now()) @updatedAt @db.Timestamp(0)
 
   accounts              Account[]
   sessions              Session[]
@@ -79,23 +43,24 @@ model User {
   password_reset_tokens PasswordResetToken[]
   email_verify_tokens   EmailVerificationToken[]
   page_views            PageView[]
+  live_blog_posts       LiveBlogPost[]
 
   @@map("users")
 }
 
 model Account {
-  id                String  @id @default(cuid())
-  userId            String  @map("user_id")
-  type              String
-  provider          String
-  providerAccountId String  @map("provider_account_id")
+  id                String  @id @default(cuid()) @db.VarChar(255)
+  userId            String  @map("user_id") @db.VarChar(255)
+  type              String @db.VarChar(255)
+  provider          String @db.VarChar(255)
+  providerAccountId String  @map("provider_account_id") @db.VarChar(255)
   refresh_token     String? @db.Text
   access_token      String? @db.Text
   expires_at        Int?
-  token_type        String?
-  scope             String?
+  token_type        String? @db.VarChar(255)
+  scope             String? @db.VarChar(255)
   id_token          String? @db.Text
-  session_state     String?
+  session_state     String? @db.VarChar(255)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -104,10 +69,10 @@ model Account {
 }
 
 model Session {
-  id           String   @id @default(cuid())
-  sessionToken String   @unique @map("session_token")
-  userId       String   @map("user_id")
-  expires      DateTime
+  id           String   @id @default(cuid()) @db.VarChar(255)
+  sessionToken String   @unique @map("session_token") @db.VarChar(255)
+  userId       String   @map("user_id") @db.VarChar(255)
+  expires      DateTime @db.Timestamp(0)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -115,21 +80,21 @@ model Session {
 }
 
 model VerificationToken {
-  identifier String
-  token      String   @unique
-  expires    DateTime
+  identifier String @db.VarChar(255)
+  token      String   @unique @db.VarChar(255)
+  expires    DateTime @db.Timestamp(0)
 
   @@unique([identifier, token])
   @@map("verification_tokens")
 }
 
 model PasswordResetToken {
-  id         String   @id @default(cuid())
-  userId     String   @map("user_id")
-  token_hash String
-  expires_at DateTime @db.Timestamptz
+  id         String   @id @default(cuid()) @db.VarChar(255)
+  userId     String   @map("user_id") @db.VarChar(255)
+  token_hash String @db.VarChar(255)
+  expires_at DateTime @db.Timestamp(0)
   used       Boolean  @default(false)
-  created_at DateTime @default(now()) @db.Timestamptz
+  created_at DateTime @default(now()) @db.Timestamp(0)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -137,12 +102,12 @@ model PasswordResetToken {
 }
 
 model EmailVerificationToken {
-  id         String   @id @default(cuid())
-  userId     String   @map("user_id")
-  token_hash String
-  expires_at DateTime @db.Timestamptz
+  id         String   @id @default(cuid()) @db.VarChar(255)
+  userId     String   @map("user_id") @db.VarChar(255)
+  token_hash String @db.VarChar(255)
+  expires_at DateTime @db.Timestamp(0)
   used       Boolean  @default(false)
-  created_at DateTime @default(now()) @db.Timestamptz
+  created_at DateTime @default(now()) @db.Timestamp(0)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -152,19 +117,19 @@ model EmailVerificationToken {
 // ─── Content ────────────────────────────────────────────
 
 model Category {
-  id          String     @id @default(cuid())
-  name        String
-  name_en     String?
-  slug        String     @unique
-  description String?
-  color       String     @default("#c62828")
+  id          String     @id @default(cuid()) @db.VarChar(255)
+  name        String @db.VarChar(255)
+  name_en     String? @db.VarChar(255)
+  slug        String     @unique @db.VarChar(255)
+  description String? @db.Text
+  color       String     @default("#c62828") @db.VarChar(255)
   sort_order  Int        @default(0)
-  parent_id   String?
+  parent_id   String? @db.VarChar(255)
   is_active   Boolean    @default(true)
-  created_at  DateTime   @default(now()) @db.Timestamptz
-  updated_at  DateTime   @updatedAt @db.Timestamptz
+  created_at  DateTime   @default(now()) @db.Timestamp(0)
+  updated_at  DateTime   @default(now()) @updatedAt @db.Timestamp(0)
 
-  parent   Category?  @relation("CategoryTree", fields: [parent_id], references: [id])
+  parent   Category?  @relation("CategoryTree", fields: [parent_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   children Category[] @relation("CategoryTree")
   articles Article[]
   web_stories WebStory[]
@@ -173,11 +138,11 @@ model Category {
 }
 
 model Tag {
-  id         String   @id @default(cuid())
-  name       String
-  name_en    String?
-  slug       String   @unique
-  created_at DateTime @default(now()) @db.Timestamptz
+  id         String   @id @default(cuid()) @db.VarChar(255)
+  name       String @db.VarChar(255)
+  name_en    String? @db.VarChar(255)
+  slug       String   @unique @db.VarChar(255)
+  created_at DateTime @default(now()) @db.Timestamp(0)
 
   articles ArticleTag[]
 
@@ -185,29 +150,29 @@ model Tag {
 }
 
 model Article {
-  id             String        @id @default(cuid())
-  title          String
-  title_en       String?
-  slug           String        @unique
-  excerpt        String?
-  excerpt_en     String?
+  id             String        @id @default(cuid()) @db.VarChar(255)
+  title          String @db.VarChar(255)
+  title_en       String? @db.VarChar(255)
+  slug           String        @unique @db.VarChar(255)
+  excerpt        String?       @db.Text
+  excerpt_en     String?       @db.Text
   content        String        @db.Text
   content_en     String?       @db.Text
-  featured_image String?
+  featured_image String? @db.VarChar(255)
   ai_summary     String?       @db.Text
-  status         ArticleStatus @default(DRAFT)
+  status         String        @default("DRAFT") @db.VarChar(255)
   is_featured    Boolean       @default(false)
   reading_time   Int?
   word_count     Int?
   view_count     Int           @default(0)
   comment_count  Int           @default(0)
-  published_at   DateTime?     @db.Timestamptz
-  category_id    String
-  author_id      String
-  created_at     DateTime      @default(now()) @db.Timestamptz
-  updated_at     DateTime      @updatedAt @db.Timestamptz
+  published_at   DateTime?     @db.Timestamp(0)
+  category_id    String @db.VarChar(255)
+  author_id      String @db.VarChar(255)
+  created_at     DateTime      @default(now()) @db.Timestamp(0)
+  updated_at     DateTime      @default(now()) @updatedAt @db.Timestamp(0)
 
-  category      Category       @relation(fields: [category_id], references: [id])
+  category      Category       @relation(fields: [category_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   author        User           @relation(fields: [author_id], references: [id])
   tags          ArticleTag[]
   comments      Comment[]
@@ -225,10 +190,10 @@ model Article {
 }
 
 model ArticleTag {
-  article_id String
-  tag_id     String
+  article_id String @db.VarChar(255)
+  tag_id     String @db.VarChar(255)
 
-  article Article @relation(fields: [article_id], references: [id], onDelete: Cascade)
+  article Article @relation(fields: [article_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   tag     Tag     @relation(fields: [tag_id], references: [id], onDelete: Cascade)
 
   @@id([article_id, tag_id])
@@ -238,20 +203,20 @@ model ArticleTag {
 // ─── Comments ───────────────────────────────────────────
 
 model Comment {
-  id         String        @id @default(cuid())
+  id         String        @id @default(cuid()) @db.VarChar(255)
   content    String        @db.Text
-  status     CommentStatus @default(PENDING)
-  article_id String
-  user_id    String
-  parent_id  String?
+  status     String        @default("PENDING") @db.VarChar(255)
+  article_id String @db.VarChar(255)
+  user_id    String @db.VarChar(255)
+  parent_id  String? @db.VarChar(255)
   like_count Int           @default(0)
   dislike_count Int        @default(0)
-  created_at DateTime      @default(now()) @db.Timestamptz
-  updated_at DateTime      @updatedAt @db.Timestamptz
+  created_at DateTime      @default(now()) @db.Timestamp(0)
+  updated_at DateTime      @default(now()) @updatedAt @db.Timestamp(0)
 
-  article  Article       @relation(fields: [article_id], references: [id], onDelete: Cascade)
+  article  Article       @relation(fields: [article_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   user     User          @relation(fields: [user_id], references: [id])
-  parent   Comment?      @relation("CommentTree", fields: [parent_id], references: [id])
+  parent   Comment?      @relation("CommentTree", fields: [parent_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   children Comment[]     @relation("CommentTree")
   votes    CommentVote[]
 
@@ -262,13 +227,13 @@ model Comment {
 }
 
 model CommentVote {
-  id         String   @id @default(cuid())
-  comment_id String
-  user_id    String
+  id         String   @id @default(cuid()) @db.VarChar(255)
+  comment_id String @db.VarChar(255)
+  user_id    String @db.VarChar(255)
   is_like    Boolean
-  created_at DateTime @default(now()) @db.Timestamptz
+  created_at DateTime @default(now()) @db.Timestamp(0)
 
-  comment Comment @relation(fields: [comment_id], references: [id], onDelete: Cascade)
+  comment Comment @relation(fields: [comment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   user    User    @relation(fields: [user_id], references: [id])
 
   @@unique([comment_id, user_id])
@@ -278,13 +243,13 @@ model CommentVote {
 // ─── Bookmarks ──────────────────────────────────────────
 
 model Bookmark {
-  id         String   @id @default(cuid())
-  user_id    String
-  article_id String
-  created_at DateTime @default(now()) @db.Timestamptz
+  id         String   @id @default(cuid()) @db.VarChar(255)
+  user_id    String @db.VarChar(255)
+  article_id String @db.VarChar(255)
+  created_at DateTime @default(now()) @db.Timestamp(0)
 
   user    User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  article Article @relation(fields: [article_id], references: [id], onDelete: Cascade)
+  article Article @relation(fields: [article_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([user_id, article_id])
   @@map("bookmarks")
@@ -293,18 +258,18 @@ model Bookmark {
 // ─── Media ──────────────────────────────────────────────
 
 model MediaFile {
-  id           String   @id @default(cuid())
-  filename     String
-  original_name String
-  mime_type    String
+  id           String   @id @default(cuid()) @db.VarChar(255)
+  filename     String @db.VarChar(255)
+  original_name String @db.VarChar(255)
+  mime_type    String @db.VarChar(255)
   size         Int
-  url          String
-  alt_text     String?
+  url          String @db.VarChar(255)
+  alt_text     String? @db.Text
   width        Int?
   height       Int?
   variants     Json?
-  uploaded_by  String
-  created_at   DateTime @default(now()) @db.Timestamptz
+  uploaded_by  String @db.VarChar(255)
+  created_at   DateTime @default(now()) @db.Timestamp(0)
 
   uploader User @relation(fields: [uploaded_by], references: [id])
 
@@ -316,15 +281,15 @@ model MediaFile {
 // ─── Sports ─────────────────────────────────────────────
 
 model Tournament {
-  id         String   @id @default(cuid())
-  name       String
-  name_en    String?
-  slug       String   @unique
-  sport_type String
+  id         String   @id @default(cuid()) @db.VarChar(255)
+  name       String @db.VarChar(255)
+  name_en    String? @db.VarChar(255)
+  slug       String   @unique @db.VarChar(255)
+  sport_type String @db.VarChar(255)
   is_active  Boolean  @default(true)
-  start_date DateTime? @db.Timestamptz
-  end_date   DateTime? @db.Timestamptz
-  created_at DateTime @default(now()) @db.Timestamptz
+  start_date DateTime? @db.Timestamp(0)
+  end_date   DateTime? @db.Timestamp(0)
+  created_at DateTime @default(now()) @db.Timestamp(0)
 
   matches Match[]
 
@@ -332,11 +297,11 @@ model Tournament {
 }
 
 model Team {
-  id         String   @id @default(cuid())
-  name       String
-  name_en    String?
-  logo       String?
-  created_at DateTime @default(now()) @db.Timestamptz
+  id         String   @id @default(cuid()) @db.VarChar(255)
+  name       String @db.VarChar(255)
+  name_en    String? @db.VarChar(255)
+  logo       String? @db.VarChar(255)
+  created_at DateTime @default(now()) @db.Timestamp(0)
 
   home_matches Match[] @relation("HomeTeam")
   away_matches Match[] @relation("AwayTeam")
@@ -345,17 +310,17 @@ model Team {
 }
 
 model Match {
-  id            String      @id @default(cuid())
-  tournament_id String
-  home_team_id  String
-  away_team_id  String
+  id            String      @id @default(cuid()) @db.VarChar(255)
+  tournament_id String @db.VarChar(255)
+  home_team_id  String @db.VarChar(255)
+  away_team_id  String @db.VarChar(255)
   home_score    Int?
   away_score    Int?
-  status        MatchStatus @default(UPCOMING)
-  match_date    DateTime    @db.Timestamptz
-  venue         String?
-  created_at    DateTime    @default(now()) @db.Timestamptz
-  updated_at    DateTime    @updatedAt @db.Timestamptz
+  status        String      @default("UPCOMING") @db.VarChar(255)
+  match_date    DateTime    @db.Timestamp(0)
+  venue         String? @db.VarChar(255)
+  created_at    DateTime    @default(now()) @db.Timestamp(0)
+  updated_at    DateTime    @default(now()) @updatedAt @db.Timestamp(0)
 
   tournament Tournament @relation(fields: [tournament_id], references: [id])
   home_team  Team       @relation("HomeTeam", fields: [home_team_id], references: [id])
@@ -367,17 +332,17 @@ model Match {
 // ─── Reels ──────────────────────────────────────────────
 
 model Reel {
-  id          String   @id @default(cuid())
-  title       String
-  title_en    String?
-  slug        String   @unique
-  video_url   String
-  thumbnail   String?
-  description String?
+  id          String   @id @default(cuid()) @db.VarChar(255)
+  title       String @db.VarChar(255)
+  title_en    String? @db.VarChar(255)
+  slug        String   @unique @db.VarChar(255)
+  video_url   String @db.VarChar(255)
+  thumbnail   String? @db.VarChar(255)
+  description String? @db.Text
   view_count  Int      @default(0)
   is_active   Boolean  @default(true)
-  created_at  DateTime @default(now()) @db.Timestamptz
-  updated_at  DateTime @updatedAt @db.Timestamptz
+  created_at  DateTime @default(now()) @db.Timestamp(0)
+  updated_at  DateTime @default(now()) @updatedAt @db.Timestamp(0)
 
   @@map("reels")
 }
@@ -385,15 +350,15 @@ model Reel {
 // ─── Gallery ────────────────────────────────────────────
 
 model Gallery {
-  id          String   @id @default(cuid())
-  title       String
-  title_en    String?
-  slug        String   @unique
-  description String?
-  cover_image String?
+  id          String   @id @default(cuid()) @db.VarChar(255)
+  title       String @db.VarChar(255)
+  title_en    String? @db.VarChar(255)
+  slug        String   @unique @db.VarChar(255)
+  description String? @db.Text
+  cover_image String? @db.VarChar(255)
   is_active   Boolean  @default(true)
-  created_at  DateTime @default(now()) @db.Timestamptz
-  updated_at  DateTime @updatedAt @db.Timestamptz
+  created_at  DateTime @default(now()) @db.Timestamp(0)
+  updated_at  DateTime @default(now()) @updatedAt @db.Timestamp(0)
 
   images GalleryImage[]
 
@@ -401,13 +366,13 @@ model Gallery {
 }
 
 model GalleryImage {
-  id         String   @id @default(cuid())
-  gallery_id String
-  url        String
-  caption    String?
-  caption_en String?
+  id         String   @id @default(cuid()) @db.VarChar(255)
+  gallery_id String @db.VarChar(255)
+  url        String @db.VarChar(255)
+  caption    String?  @db.Text
+  caption_en String?  @db.Text
   sort_order Int      @default(0)
-  created_at DateTime @default(now()) @db.Timestamptz
+  created_at DateTime @default(now()) @db.Timestamp(0)
 
   gallery Gallery @relation(fields: [gallery_id], references: [id], onDelete: Cascade)
 
@@ -417,13 +382,13 @@ model GalleryImage {
 // ─── Advertisements ─────────────────────────────────────
 
 model AdPosition {
-  id         String         @id @default(cuid())
-  name       String         @unique
-  type       AdPositionType
+  id         String         @id @default(cuid()) @db.VarChar(255)
+  name       String         @unique @db.VarChar(255)
+  type       String @db.VarChar(255)
   width      Int?
   height     Int?
   is_active  Boolean        @default(true)
-  created_at DateTime       @default(now()) @db.Timestamptz
+  created_at DateTime       @default(now()) @db.Timestamp(0)
 
   advertisements Advertisement[]
 
@@ -431,18 +396,18 @@ model AdPosition {
 }
 
 model Advertisement {
-  id             String    @id @default(cuid())
-  title          String
-  image_url      String?
-  target_url     String
-  position_id    String
+  id             String    @id @default(cuid()) @db.VarChar(255)
+  title          String @db.VarChar(255)
+  image_url      String? @db.VarChar(255)
+  target_url     String @db.VarChar(255)
+  position_id    String @db.VarChar(255)
   impressions    Int       @default(0)
   clicks         Int       @default(0)
   is_active      Boolean   @default(true)
-  start_date     DateTime? @db.Timestamptz
-  end_date       DateTime? @db.Timestamptz
-  created_at     DateTime  @default(now()) @db.Timestamptz
-  updated_at     DateTime  @updatedAt @db.Timestamptz
+  start_date     DateTime? @db.Timestamp(0)
+  end_date       DateTime? @db.Timestamp(0)
+  created_at     DateTime  @default(now()) @db.Timestamp(0)
+  updated_at     DateTime  @default(now()) @updatedAt @db.Timestamp(0)
 
   position AdPosition @relation(fields: [position_id], references: [id])
 
@@ -455,15 +420,15 @@ model Advertisement {
 // ─── Breaking News ──────────────────────────────────────
 
 model BreakingNews {
-  id         String    @id @default(cuid())
-  title      String
-  title_en   String?
-  article_id String?
+  id         String    @id @default(cuid()) @db.VarChar(255)
+  title      String @db.VarChar(255)
+  title_en   String? @db.VarChar(255)
+  article_id String? @db.VarChar(255)
   is_active  Boolean   @default(true)
-  expires_at DateTime? @db.Timestamptz
-  created_at DateTime  @default(now()) @db.Timestamptz
+  expires_at DateTime? @db.Timestamp(0)
+  created_at DateTime  @default(now()) @db.Timestamp(0)
 
-  article Article? @relation(fields: [article_id], references: [id])
+  article Article? @relation(fields: [article_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([is_active])
   @@map("breaking_news")
@@ -472,16 +437,16 @@ model BreakingNews {
 // ─── Web Stories ────────────────────────────────────────
 
 model WebStory {
-  id          String   @id @default(cuid())
-  title       String
-  slug        String   @unique
+  id          String   @id @default(cuid()) @db.VarChar(255)
+  title       String @db.VarChar(255)
+  slug        String   @unique @db.VarChar(255)
   slides      Json
-  category_id String?
+  category_id String? @db.VarChar(255)
   is_active   Boolean  @default(true)
-  created_at  DateTime @default(now()) @db.Timestamptz
-  updated_at  DateTime @updatedAt @db.Timestamptz
+  created_at  DateTime @default(now()) @db.Timestamp(0)
+  updated_at  DateTime @default(now()) @updatedAt @db.Timestamp(0)
 
-  category Category? @relation(fields: [category_id], references: [id])
+  category Category? @relation(fields: [category_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("web_stories")
 }
@@ -489,16 +454,16 @@ model WebStory {
 // ─── Analytics ──────────────────────────────────────────
 
 model PageView {
-  id         String   @id @default(cuid())
-  page_url   String
-  article_id String?
-  user_id    String?
-  ip_address String?
-  user_agent String?
-  referrer   String?
-  created_at DateTime @default(now()) @db.Timestamptz
+  id         String   @id @default(cuid()) @db.VarChar(255)
+  page_url   String @db.VarChar(255)
+  article_id String? @db.VarChar(255)
+  user_id    String? @db.VarChar(255)
+  ip_address String? @db.VarChar(255)
+  user_agent String? @db.Text
+  referrer   String? @db.Text
+  created_at DateTime @default(now()) @db.Timestamp(0)
 
-  article Article? @relation(fields: [article_id], references: [id])
+  article Article? @relation(fields: [article_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   user    User?    @relation(fields: [user_id], references: [id])
 
   @@index([article_id])
@@ -511,22 +476,22 @@ model PageView {
 // ─── Site Settings ──────────────────────────────────────
 
 model SiteSettings {
-  id    String @id @default(cuid())
-  key   String @unique
+  id    String @id @default(cuid()) @db.VarChar(255)
+  key   String @unique @db.VarChar(255)
   value Json
-  updated_at DateTime @updatedAt @db.Timestamptz
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamp(0)
 
   @@map("site_settings")
 }
 
 model NewsletterSubscription {
-  id         String   @id @default(cuid())
-  email      String   @unique
-  language   String   @default("ne")
-  source     String?
+  id         String   @id @default(cuid()) @db.VarChar(255)
+  email      String   @unique @db.VarChar(255)
+  language   String   @default("ne") @db.VarChar(255)
+  source     String? @db.VarChar(255)
   is_active  Boolean  @default(true)
-  created_at DateTime @default(now()) @db.Timestamptz
-  updated_at DateTime @updatedAt @db.Timestamptz
+  created_at DateTime @default(now()) @db.Timestamp(0)
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamp(0)
 
   @@index([is_active])
   @@index([created_at])
@@ -536,21 +501,21 @@ model NewsletterSubscription {
 // ─── Home Quick Links ("Today's Tools") ──────────────────
 
 model QuickLink {
-  id           String   @id @default(cuid())
-  slug         String   @unique
-  href         String
-  title_ne     String
-  title_en     String
-  description_ne String
-  description_en String
+  id           String   @id @default(cuid()) @db.VarChar(255)
+  slug         String   @unique @db.VarChar(255)
+  href         String @db.VarChar(255)
+  title_ne     String @db.VarChar(255)
+  title_en     String @db.VarChar(255)
+  description_ne String @db.VarChar(255)
+  description_en String @db.VarChar(255)
   // Lucide icon key — CalendarDays, Sparkles, ChartNoAxesCombined, Landmark, Coins, CloudSun, etc.
-  icon_key     String
+  icon_key     String @db.VarChar(255)
   // Reserved CSS color for the link's accent rule + icon chip tint.
-  accent_color String   @default("#c62828")
+  accent_color String   @default("#c62828") @db.VarChar(255)
   sort_order   Int      @default(0)
   is_active    Boolean  @default(true)
-  created_at   DateTime @default(now()) @db.Timestamptz
-  updated_at   DateTime @updatedAt @db.Timestamptz
+  created_at   DateTime @default(now()) @db.Timestamp(0)
+  updated_at   DateTime @default(now()) @updatedAt @db.Timestamp(0)
 
   @@index([is_active, sort_order])
   @@map("quick_links")
@@ -559,15 +524,15 @@ model QuickLink {
 // ─── Audit Log ──────────────────────────────────────────
 
 model AuditLog {
-  id         String   @id @default(cuid())
-  admin_id   String
-  action     String
-  entity     String
-  entity_id  String?
+  id         String   @id @default(cuid()) @db.VarChar(255)
+  admin_id   String @db.VarChar(255)
+  action     String @db.VarChar(255)
+  entity     String @db.VarChar(255)
+  entity_id  String? @db.VarChar(255)
   old_value  Json?
   new_value  Json?
-  ip_address String?
-  created_at DateTime @default(now()) @db.Timestamptz
+  ip_address String? @db.VarChar(255)
+  created_at DateTime @default(now()) @db.Timestamp(0)
 
   admin User @relation(fields: [admin_id], references: [id])
 
@@ -580,18 +545,18 @@ model AuditLog {
 // ─── Calendar: Holidays & Events ────────────────────────
 
 model Holiday {
-  id          String   @id @default(cuid())
-  title       String
-  title_en    String?
+  id          String   @id @default(cuid()) @db.VarChar(255)
+  title       String @db.VarChar(255)
+  title_en    String? @db.VarChar(255)
   bs_year     Int
   bs_month    Int
   bs_day      Int
   ad_date     DateTime @db.Date
-  type        String   @default("public") // public | cultural | restricted | observance
+  type        String   @default("public") @db.VarChar(255) // public | cultural | restricted | observance
   is_public   Boolean  @default(true)
-  description String?
-  description_en String?
-  created_at  DateTime @default(now()) @db.Timestamptz
+  description String? @db.Text
+  description_en String? @db.Text
+  created_at  DateTime @default(now()) @db.Timestamp(0)
 
   @@unique([bs_year, bs_month, bs_day, title])
   @@index([bs_year, bs_month])
@@ -603,20 +568,20 @@ model Holiday {
 // ─── Calendar: Panchang (Daily) ─────────────────────────
 
 model PanchangData {
-  id          String   @id @default(cuid())
+  id          String   @id @default(cuid()) @db.VarChar(255)
   bs_year     Int
   bs_month    Int
   bs_day      Int
   ad_date     DateTime @db.Date
-  tithi       String?
-  nakshatra   String?
-  yoga        String?
-  karana      String?
-  sunrise     String?
-  sunset      String?
-  moonrise    String?
-  rahukaal    String?
-  created_at  DateTime @default(now()) @db.Timestamptz
+  tithi       String? @db.VarChar(255)
+  nakshatra   String? @db.VarChar(255)
+  yoga        String? @db.VarChar(255)
+  karana      String? @db.VarChar(255)
+  sunrise     String? @db.VarChar(255)
+  sunset      String? @db.VarChar(255)
+  moonrise    String? @db.VarChar(255)
+  rahukaal    String? @db.VarChar(255)
+  created_at  DateTime @default(now()) @db.Timestamp(0)
 
   @@unique([bs_year, bs_month, bs_day])
   @@index([ad_date])
@@ -626,13 +591,13 @@ model PanchangData {
 // ─── Finance: Gold & Silver Prices ──────────────────────
 
 model GoldSilverPrice {
-  id              String   @id @default(cuid())
+  id              String   @id @default(cuid()) @db.VarChar(255)
   date            DateTime @db.Date
-  fine_gold       Float?   // hallmark gold per tola
-  tejabi_gold     Float?   // tejabi gold per tola
-  silver          Float?   // silver per tola
-  source          String?
-  created_at      DateTime @default(now()) @db.Timestamptz
+  fine_gold       Float? @db.Real // hallmark gold per tola
+  tejabi_gold     Float? @db.Real // tejabi gold per tola
+  silver          Float? @db.Real // silver per tola
+  source          String? @db.VarChar(255)
+  created_at      DateTime @default(now()) @db.Timestamp(0)
 
   @@unique([date])
   @@index([date])
@@ -642,15 +607,15 @@ model GoldSilverPrice {
 // ─── Finance: Forex Rates ───────────────────────────────
 
 model ForexRate {
-  id           String   @id @default(cuid())
+  id           String   @id @default(cuid()) @db.VarChar(255)
   date         DateTime @db.Date
-  currency     String   // e.g. "USD", "EUR", "GBP"
-  currency_name String?  // e.g. "US Dollar"
-  buy          Float?
-  sell         Float?
+  currency     String   @db.VarChar(255) // e.g. "USD", "EUR", "GBP"
+  currency_name String?  @db.VarChar(255) // e.g. "US Dollar"
+  buy          Float? @db.Real
+  sell         Float? @db.Real
   unit         Int      @default(1)
-  source       String?
-  created_at   DateTime @default(now()) @db.Timestamptz
+  source       String? @db.VarChar(255)
+  created_at   DateTime @default(now()) @db.Timestamp(0)
 
   @@unique([date, currency])
   @@index([date])
@@ -661,20 +626,103 @@ model ForexRate {
 // ─── Rashifal (Daily Horoscope) ─────────────────────────
 
 model Rashifal {
-  id          String   @id @default(cuid())
+  id          String   @id @default(cuid()) @db.VarChar(255)
   bs_year     Int
   bs_month    Int
   bs_day      Int
   ad_date     DateTime @db.Date
-  sign        String   // e.g. "mesh", "brish", etc.
-  sign_ne     String?  // e.g. "मेष"
+  sign        String   @db.VarChar(255) // e.g. "mesh", "brish", etc.
+  sign_ne     String?  @db.VarChar(255) // e.g. "मेष"
   prediction  String   @db.Text
   prediction_en String? @db.Text
   rating      Int?     @default(3) // 1-5 stars
-  created_at  DateTime @default(now()) @db.Timestamptz
+  created_at  DateTime @default(now()) @db.Timestamp(0)
 
   @@unique([bs_year, bs_month, bs_day, sign])
   @@index([ad_date])
   @@index([sign])
   @@map("rashifal")
+}
+
+// ─── Editorial pages, navigation, homepage sections, and live blogs ─────────
+
+model ContentPage {
+  id           String   @id @default(cuid()) @db.VarChar(255)
+  slug         String   @unique @db.VarChar(255)
+  title        String @db.VarChar(255)
+  title_en     String? @db.VarChar(255)
+  body         String   @db.Text
+  body_en      String?  @db.Text
+  is_published Boolean  @default(true)
+  created_at   DateTime @default(now()) @db.Timestamp(0)
+  updated_at   DateTime @default(now()) @updatedAt @db.Timestamp(0)
+
+  @@map("content_pages")
+}
+
+model EditorialMenu {
+  id         String   @id @default(cuid()) @db.VarChar(255)
+  location   String @db.VarChar(255)
+  label      String @db.VarChar(255)
+  label_en   String? @db.VarChar(255)
+  href       String @db.VarChar(255)
+  parent_id  String? @db.VarChar(255)
+  sort_order Int      @default(0)
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now()) @db.Timestamp(0)
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamp(0)
+
+  @@index([location])
+  @@index([parent_id])
+  @@map("menus")
+}
+
+model HomepageSection {
+  id            String   @id @default(cuid()) @db.VarChar(255)
+  section_key   String   @unique @db.VarChar(255)
+  title         String @db.VarChar(255)
+  title_en      String? @db.VarChar(255)
+  category_slug String? @db.VarChar(255)
+  layout        String   @default("grid") @db.VarChar(255)
+  sort_order    Int      @default(0)
+  is_active     Boolean  @default(true)
+  created_at    DateTime @default(now()) @db.Timestamp(0)
+  updated_at    DateTime @default(now()) @updatedAt @db.Timestamp(0)
+
+  @@map("homepage_sections")
+}
+
+model LiveBlog {
+  id         String         @id @default(cuid()) @db.VarChar(255)
+  slug       String         @unique @db.VarChar(255)
+  title      String @db.VarChar(255)
+  title_en   String? @db.VarChar(255)
+  summary    String?        @db.Text
+  summary_en String?        @db.Text
+  status     String         @default("DRAFT") @db.VarChar(255)
+  started_at DateTime?      @db.Timestamp(0)
+  ended_at   DateTime?      @db.Timestamp(0)
+  created_at DateTime       @default(now()) @db.Timestamp(0)
+  updated_at DateTime       @default(now()) @updatedAt @db.Timestamp(0)
+  posts      LiveBlogPost[]
+
+  @@map("live_blogs")
+}
+
+model LiveBlogPost {
+  id           String    @id @default(cuid()) @db.VarChar(255)
+  live_blog_id String @db.VarChar(255)
+  title        String? @db.VarChar(255)
+  body         String    @db.Text
+  body_en      String?   @db.Text
+  author_id    String? @db.VarChar(255)
+  published_at DateTime? @db.Timestamp(0)
+  created_at   DateTime  @default(now()) @db.Timestamp(0)
+  updated_at   DateTime  @default(now()) @updatedAt @db.Timestamp(0)
+  live_blog    LiveBlog  @relation(fields: [live_blog_id], references: [id])
+  author       User?     @relation(fields: [author_id], references: [id])
+
+  @@index([live_blog_id])
+  @@index([author_id])
+  @@map("live_blog_posts")
 }

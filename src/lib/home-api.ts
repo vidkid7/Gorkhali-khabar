@@ -1,4 +1,4 @@
-import { laravelApi } from "@/lib/api/laravel";
+import { apiClient } from "@/lib/api/client";
 
 export interface HomeArticle {
   id: string;
@@ -65,10 +65,10 @@ export interface HomepageSection {
   is_active: boolean;
 }
 
-export function getHomePayload(api: HomeApi = laravelApi): Promise<HomePayload> {
+export function getHomePayload(api: HomeApi = apiClient): Promise<HomePayload> {
   return api.get<HomePayload>("/api/v1/home");
 }
 
-export function getHomepageSections(api: HomeApi = laravelApi): Promise<HomepageSection[]> {
+export function getHomepageSections(api: HomeApi = apiClient): Promise<HomepageSection[]> {
   return api.get<HomepageSection[]>("/api/v1/homepage-sections");
 }

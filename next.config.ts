@@ -11,10 +11,6 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: workspaceRoot,
   },
-  // Bypass TypeScript and ESLint errors during build — pages and API routes
-  // were authored against an older NextAuth session typing and need a
-  // follow-up sweep. The runtime contract is unchanged.
-  typescript: { ignoreBuildErrors: true },
   images: {
     remotePatterns: [
       // Cloudinary
@@ -42,6 +38,36 @@ const nextConfig: NextConfig = {
       //   hostname: "*.blob.core.windows.net",
       // },
     ],
+  },
+  async rewrites() {
+    if (process.env.API_ONLY === "true") return [];
+
+    const backendUrl = process.env.RENDER_API_ORIGIN?.trim();
+    if (!backendUrl) return [];
+
+    let backendOrigin: string;
+    try {
+      const parsed = new URL(backendUrl);
+      const local = ["localhost", "127.0.0.1"].includes(parsed.hostname);
+      if (
+        (parsed.protocol !== "https:" && !(local && parsed.protocol === "http:")) ||
+        parsed.pathname !== "/" ||
+        parsed.search ||
+        parsed.hash
+      ) {
+        throw new Error();
+      }
+      backendOrigin = parsed.origin;
+    } catch {
+      throw new Error("RENDER_API_ORIGIN must be an HTTPS origin (HTTP is allowed only for localhost).");
+    }
+
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${backendOrigin}/api/:path*`,
+      },
+    ];
   },
 };
 

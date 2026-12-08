@@ -4,7 +4,7 @@ import { ReelCard } from "@/components/reels/ReelCard";
 import { PublicPageHeader } from "@/components/ui/PublicPageHeader";
 import { EditorialEmptyState } from "@/components/ui/EditorialEmptyState";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { laravelApi } from "@/lib/api/laravel";
+import { apiClient } from "@/lib/api/client";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +22,7 @@ export default async function ReelsPage({ searchParams }: PageProps) {
   const page = Math.max(1, parseInt(typeof params.page === "string" ? params.page : "1"));
   const pageSize = 20;
 
-  const response = await laravelApi.get<{
+  const response = await apiClient.get<{
     data: Array<{
       id: string;
       title: string;
@@ -34,7 +34,6 @@ export default async function ReelsPage({ searchParams }: PageProps) {
     totalPages: number;
   }>(`/api/v1/reels?page=${page}&pageSize=${pageSize}`);
   const reels = response.data;
-  const total = response.total;
   const totalPages = response.totalPages;
 
   return (

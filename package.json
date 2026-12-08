@@ -1,5 +1,5 @@
 {
-  "name": "news-portal",
+  "name": "gorkhali-khabar",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,14 +9,11 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "static:dev": "vite --config static-site/vite.config.ts",
-    "static:build": "vite build --config static-site/vite.config.ts",
-    "static:test": "vitest run static-site",
-    "db:migrate": "prisma migrate dev",
+    "db:migrate": "prisma migrate deploy",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:bootstrap": "node --env-file-if-exists=.env --import tsx prisma/bootstrap.ts",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "db:push": "prisma db push",
-    "data:export": "node scripts/export-prisma-data.mjs",
     "postinstall": "prisma generate"
   },
   "engines": {
@@ -26,40 +23,38 @@
     "seed": "npx tsx prisma/seed.ts"
   },
   "dependencies": {
-    "@auth/prisma-adapter": "^2.11.1",
     "@prisma/client": "^6.19.3",
-    "@types/sanitize-html": "^2.16.1",
-    "bcryptjs": "^3.0.3",
-    "cloudinary": "^2.9.0",
-    "framer-motion": "^12.42.0",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
+    "@types/sanitize-html": "^2.16.1",
+    "cloudinary": "^2.9.0",
+    "framer-motion": "^12.42.0",
     "ioredis": "^5.11.1",
     "lucide-react": "^1.21.0",
-    "next": "16.2.9",
-    "next-auth": "^5.0.0-beta.30",
-    "nodemailer": "^9.0.1",
+    "next": "16.5.1",
+    "nodemailer": "^10.6.4",
     "otplib": "^13.4.0",
     "prisma": "^6.19.3",
     "qrcode": "^1.5.4",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "sanitize-html": "^2.17.4",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.6",
     "typescript": "^5",
     "zod": "^4.3.6"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
-    "@types/bcryptjs": "^2.4.6",
     "@types/dompurify": "^3.0.5",
     "@types/nodemailer": "^8.0.0",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.0.1",
     "eslint": "^9",
-    "eslint-config-next": "16.2.9",
+    "eslint-config-next": "16.5.1",
     "fast-check": "^4.6.0",
     "jsdom": "^29.0.2",
     "playwright": "^1.59.1",
@@ -68,7 +63,11 @@
     "vitest": "^4.1.4"
   },
   "overrides": {
-    "nodemailer": "^9.0.1",
-    "postcss": "^8.5.14"
+    "nodemailer": "^10.6.4",
+    "postcss": "^8.5.14",
+    "@prisma/config": {
+      "deepmerge-ts": "^8.0.2",
+      "effect": "^3.22.1"
+    }
   }
 }

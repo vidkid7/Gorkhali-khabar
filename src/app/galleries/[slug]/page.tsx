@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { useParams } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -33,20 +34,9 @@ export default function GallerySlugPage() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    // Find gallery by slug - we fetch all and filter, or use API
     async function load() {
       try {
-        // First get all galleries to find the ID by slug
-        const listRes = await fetch("/api/v1/galleries?pageSize=50");
-        const listJson = await listRes.json();
-        if (!listJson.success) return;
-
-        const found = listJson.data.data?.find(
-          (g: { slug: string }) => g.slug === slug
-        );
-        if (!found) return;
-
-        const res = await fetch(`/api/v1/galleries/${found.id}`);
+        const res = await fetch(`/api/v1/galleries/slug/${encodeURIComponent(slug)}`);
         const json = await res.json();
         if (json.success) setGallery(json.data);
       } catch {
@@ -104,9 +94,12 @@ export default function GallerySlugPage() {
                 className="group relative aspect-[4/3] cursor-pointer overflow-hidden rounded-[6px]"
                 style={{ background: "var(--border)" }}
               >
-                <img
+                <Image
                   src={img.url}
                   alt={img.caption || "Gallery image"}
+                  width={800}
+                  height={600}
+                  unoptimized
                   className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
                 {img.caption && (

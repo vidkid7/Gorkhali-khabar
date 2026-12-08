@@ -1,122 +1,54 @@
-x-backend-environment: &backend-environment
-  APP_NAME: ${APP_NAME:-Gorkhali Khabar}
-  APP_ENV: ${APP_ENV:-local}
-  APP_KEY: ${APP_KEY:-base64:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
-  APP_DEBUG: ${APP_DEBUG:-true}
-  APP_URL: ${APP_URL:-http://localhost:8080}
-  ADMIN_PATH: ${ADMIN_PATH:-gorkhali-admin}
-  DB_CONNECTION: mysql
-  DB_HOST: mysql
-  DB_PORT: 3306
-  DB_DATABASE: ${MYSQL_DATABASE:-gorkhali}
-  DB_USERNAME: ${MYSQL_USER:-gorkhali}
-  DB_PASSWORD: ${MYSQL_PASSWORD:-gorkhali_dev}
-  REDIS_CLIENT: predis
-  REDIS_HOST: redis
-  REDIS_PORT: 6379
-  SESSION_DRIVER: redis
-  SESSION_COOKIE: ${SESSION_COOKIE:-gorkhali_session}
-  CACHE_STORE: redis
-  CACHE_PREFIX: ${CACHE_PREFIX:-gorkhali-khabar-cache-}
-  REDIS_PREFIX: ${REDIS_PREFIX:-gorkhali-khabar-database-}
-  QUEUE_CONNECTION: redis
-  MAIL_MAILER: smtp
-  MAIL_HOST: mailpit
-  MAIL_PORT: 1025
-  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-news@example.test}
-  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Gorkhali Khabar}
-  FILESYSTEM_DISK: ${FILESYSTEM_DISK:-public}
-  MEDIA_STORAGE_DRIVER: ${MEDIA_STORAGE_DRIVER:-local}
-  CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
-  CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
-  CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
-  CLOUDINARY_FOLDER: ${CLOUDINARY_FOLDER:-gorkhali-khabar}
-  SANCTUM_STATEFUL_DOMAINS: ${SANCTUM_STATEFUL_DOMAINS:-localhost:8080}
-
-x-backend-service: &backend-service
-  build:
-    context: .
-    dockerfile: docker/php/Dockerfile
-  environment: *backend-environment
-  volumes:
-    - uploads:/var/www/html/storage/app/public
-  depends_on:
-    mysql:
-      condition: service_healthy
-    redis:
-      condition: service_healthy
-
 services:
-  frontend:
+  app:
     build:
       context: .
-      dockerfile: Dockerfile.frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+        NEXT_PUBLIC_ADMIN_SECRET_PATH: ${NEXT_PUBLIC_ADMIN_SECRET_PATH:-admin}
+        NEXT_PUBLIC_GOOGLE_AUTH_ENABLED: ${NEXT_PUBLIC_GOOGLE_AUTH_ENABLED:-false}
     environment:
-      API_INTERNAL_URL: http://web
-      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:8080}
-      SESSION_COOKIE: ${SESSION_COOKIE:-gorkhali_session}
-    depends_on:
-      backend:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:3000/"]
-      interval: 10s
-      timeout: 5s
-      retries: 20
-
-  backend:
-    <<: *backend-service
-    healthcheck:
-      test: ["CMD-SHELL", "php-fpm -t"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-
-  worker:
-    <<: *backend-service
-    command: php artisan queue:work --sleep=1 --tries=3 --timeout=90
-    depends_on:
-      backend:
-        condition: service_healthy
-
-  scheduler:
-    <<: *backend-service
-    command: php artisan schedule:work
-    depends_on:
-      backend:
-        condition: service_healthy
-
-  web:
-    image: nginx:1.27-alpine
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: ${DATABASE_URL:?Set the Supabase DATABASE_URL in .env}
+      DIRECT_URL: ${DIRECT_URL:?Set the Supabase DIRECT_URL in .env}
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env}
+      AUTH_URL: ${AUTH_URL:-http://localhost:3000}
+      AUTH_TRUST_HOST: "true"
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      NEXT_INTERNAL_URL: http://app:3000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
+      NEXT_PUBLIC_ADMIN_SECRET_PATH: ${NEXT_PUBLIC_ADMIN_SECRET_PATH:-admin}
+      ADMIN_SECRET_PATH: ${ADMIN_SECRET_PATH:-admin}
+      ADMIN_IP_WHITELIST: ${ADMIN_IP_WHITELIST:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      NEXT_PUBLIC_GOOGLE_AUTH_ENABLED: ${NEXT_PUBLIC_GOOGLE_AUTH_ENABLED:-false}
+      REDIS_URL: redis://redis:6379
+      SMTP_HOST: ${SMTP_HOST_DOCKER:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-news@example.test}
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-local}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+      SEED_EDITOR_PASSWORD: ${SEED_EDITOR_PASSWORD:-}
+      SEED_AUTHOR_PASSWORD: ${SEED_AUTHOR_PASSWORD:-}
     ports:
-      - "8080:80"
+      - "3000:3000"
     volumes:
-      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./backend/public:/var/www/html/public:ro
-      - uploads:/var/www/html/storage/app/public:ro
+      - uploads:/app/public/uploads
     depends_on:
-      frontend:
+      redis:
         condition: service_healthy
-      backend:
-        condition: service_healthy
+      mailpit:
+        condition: service_started
     healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1/api/health"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/status').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 10s
-      timeout: 5s
-      retries: 20
-
-  mysql:
-    image: mysql:8.4
-    environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-gorkhali}
-      MYSQL_USER: ${MYSQL_USER:-gorkhali}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-gorkhali_dev}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-gorkhali_root_dev}
-    volumes:
-      - mysql_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$${MYSQL_USER} -p$${MYSQL_PASSWORD} --silent"]
-      interval: 5s
       timeout: 5s
       retries: 20
 
@@ -124,6 +56,8 @@ services:
     image: redis:7-alpine
     volumes:
       - redis_data:/data
+    ports:
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -133,9 +67,8 @@ services:
   mailpit:
     image: axllent/mailpit:v1.27
     ports:
-      - "8025:8025"
+      - "127.0.0.1:8025:8025"
 
 volumes:
-  mysql_data:
   redis_data:
   uploads:

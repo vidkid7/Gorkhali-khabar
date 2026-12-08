@@ -1,4 +1,4 @@
-import { laravelApi } from "@/lib/api/laravel";
+import { apiClient } from "@/lib/api/client";
 
 export type PublicNavItem = {
   key: string;
@@ -83,7 +83,7 @@ export function mergePublicNavItems(
 }
 
 export async function getPublicNavItems(
-  api: NavigationApi = laravelApi,
+  api: NavigationApi = apiClient,
   location = "header",
 ): Promise<PublicNavItem[]> {
   const menus = await api.get<EditorialMenu[]>(`/api/v1/menus?location=${encodeURIComponent(location)}`);

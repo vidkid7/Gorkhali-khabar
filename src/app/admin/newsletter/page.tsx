@@ -1,4 +1,6 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { requirePageRole } from "@/lib/auth-helpers";
 import { adminPath } from "@/lib/admin-path";
 
 export const dynamic = "force-dynamic";
@@ -8,16 +10,17 @@ interface PageProps {
 }
 
 export default async function AdminNewsletterPage({ searchParams }: PageProps) {
+  await requirePageRole(["ADMIN"]);
   const params = await searchParams;
   const search = typeof params.search === "string" ? params.search.trim() : "";
   const page = Math.max(1, parseInt(typeof params.page === "string" ? params.page : "1"));
   const pageSize = 20;
 
-  const where = search
+  const where: Prisma.NewsletterSubscriptionWhereInput = search
     ? {
         email: {
           contains: search,
-          mode: "insensitive" as const,
+          mode: "insensitive",
         },
       }
     : {};

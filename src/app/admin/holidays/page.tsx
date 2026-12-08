@@ -1,9 +1,11 @@
 import { prisma } from "@/lib/prisma";
+import { requirePageRole } from "@/lib/auth-helpers";
 import { AdminHolidayActions, AdminHolidayRow } from "./AdminHolidayActions";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminHolidaysPage() {
+  await requirePageRole(["ADMIN", "EDITOR"]);
   const holidaysRaw = await prisma.holiday.findMany({
     orderBy: [{ bs_year: "desc" }, { bs_month: "asc" }, { bs_day: "asc" }],
     take: 100,

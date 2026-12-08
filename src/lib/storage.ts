@@ -3,11 +3,12 @@ import { writeFile, mkdir, unlink } from "fs/promises";
 import path from "path";
 
 // Storage provider types - extensible for future providers
-export type StorageProviderType = "cloudinary" | "local" | "aws" | "azure";
+export type StorageProviderType = "cloudinary" | "local";
 
 export interface UploadResult {
   url: string;
   publicId?: string;
+  resourceType?: "image" | "video" | "raw";
   width?: number;
   height?: number;
   format?: string;
@@ -15,7 +16,7 @@ export interface UploadResult {
 
 export interface StorageProvider {
   upload(buffer: Buffer, filename: string, mimeType: string): Promise<UploadResult>;
-  delete(url: string, publicId?: string): Promise<void>;
+  delete(url: string, publicId?: string, resourceType?: "image" | "video" | "raw"): Promise<void>;
   getPublicUrl(url: string): string;
 }
 
@@ -31,9 +32,10 @@ export function hasCloudinaryConfig(env: StorageEnvironment = process.env): bool
 
 export function resolveStorageProviderType(env: StorageEnvironment = process.env): StorageProviderType {
   const configured = env.STORAGE_PROVIDER?.trim().toLowerCase();
-  if (configured === "cloudinary" || configured === "local" || configured === "aws" || configured === "azure") {
+  if (configured === "cloudinary" || configured === "local") {
     return configured;
   }
+  if (configured) throw new Error(`Unsupported storage provider: ${configured}. Use local or cloudinary.`);
   return hasCloudinaryConfig(env) ? "cloudinary" : "local";
 }
 
@@ -65,16 +67,15 @@ class CloudinaryProvider implements StorageProvider {
 
   async upload(buffer: Buffer, filename: string, mimeType: string): Promise<UploadResult> {
     const isVideo = mimeType.startsWith("video/");
-    const resourceType = isVideo ? "video" : "image";
-    const folder = isVideo ? "news-portal/videos" : "news-portal/images";
+    const folder = isVideo ? "gorkhali-khabar/videos" : "gorkhali-khabar/images";
 
     return new Promise((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
         {
-          resource_type: resourceType === "video" ? "video" : "auto",
+          resource_type: isVideo ? "video" : "image",
           folder,
           public_id: filename.replace(/\.[^/.]+$/, ""),
-          overwrite: true,
+          overwrite: false,
         },
         (error, result) => {
           if (error) return reject(error);
@@ -82,6 +83,7 @@ class CloudinaryProvider implements StorageProvider {
           resolve({
             url: result.secure_url,
             publicId: result.public_id,
+            resourceType: result.resource_type as "image" | "video" | "raw",
             width: result.width,
             height: result.height,
             format: result.format,
@@ -92,15 +94,9 @@ class CloudinaryProvider implements StorageProvider {
     });
   }
 
-  async delete(_url: string, publicId?: string): Promise<void> {
-    if (!publicId) {
-      // Extract public_id from Cloudinary URL
-      const match = _url.match(/\/upload\/(?:v\d+\/)?(.+)\.\w+$/);
-      publicId = match?.[1];
-    }
-    if (publicId) {
-      await cloudinary.uploader.destroy(publicId);
-    }
+  async delete(_url: string, publicId?: string, resourceType: "image" | "video" | "raw" = "image"): Promise<void> {
+    // Only delete assets whose public ID was saved with the app's media record.
+    if (publicId) await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
   }
 
   getPublicUrl(url: string): string {
@@ -141,53 +137,6 @@ class LocalProvider implements StorageProvider {
   }
 }
 
-// ─── AWS S3 Provider (Stub for future use) ────────────────
-
-class AwsS3Provider implements StorageProvider {
-  async upload(_buffer: Buffer, _filename: string, _mimeType: string): Promise<UploadResult> {
-    // TODO: Implement with @aws-sdk/client-s3
-    // const { S3Client, PutObjectCommand } = require("@aws-sdk/client-s3");
-    // const client = new S3Client({ region: process.env.AWS_S3_REGION });
-    // await client.send(new PutObjectCommand({
-    //   Bucket: process.env.AWS_S3_BUCKET,
-    //   Key: `uploads/${_filename}`,
-    //   Body: _buffer,
-    //   ContentType: _mimeType,
-    // }));
-    throw new Error("AWS S3 storage provider not yet implemented. Install @aws-sdk/client-s3 and configure AWS credentials.");
-  }
-
-  async delete(_url: string): Promise<void> {
-    throw new Error("AWS S3 storage provider not yet implemented.");
-  }
-
-  getPublicUrl(url: string): string {
-    return `https://${process.env.AWS_S3_BUCKET}.s3.${process.env.AWS_S3_REGION}.amazonaws.com/${url}`;
-  }
-}
-
-// ─── Azure Blob Provider (Stub for future use) ───────────
-
-class AzureBlobProvider implements StorageProvider {
-  async upload(_buffer: Buffer, _filename: string, _mimeType: string): Promise<UploadResult> {
-    // TODO: Implement with @azure/storage-blob
-    // const { BlobServiceClient } = require("@azure/storage-blob");
-    // const client = BlobServiceClient.fromConnectionString(process.env.AZURE_STORAGE_CONNECTION_STRING);
-    // const container = client.getContainerClient(process.env.AZURE_STORAGE_CONTAINER);
-    // const blob = container.getBlockBlobClient(`uploads/${_filename}`);
-    // await blob.uploadData(_buffer, { blobHTTPHeaders: { blobContentType: _mimeType } });
-    throw new Error("Azure Blob storage provider not yet implemented. Install @azure/storage-blob and configure Azure credentials.");
-  }
-
-  async delete(_url: string): Promise<void> {
-    throw new Error("Azure Blob storage provider not yet implemented.");
-  }
-
-  getPublicUrl(url: string): string {
-    return url;
-  }
-}
-
 // ─── Factory ──────────────────────────────────────────────
 
 let _storageInstance: StorageProvider | null = null;
@@ -200,17 +149,9 @@ export function getStorageProvider(): StorageProvider {
   switch (provider) {
     case "cloudinary":
       if (!hasCloudinaryConfig()) {
-        console.warn("Cloudinary credentials missing, falling back to local storage");
-        _storageInstance = new LocalProvider();
-      } else {
-        _storageInstance = new CloudinaryProvider();
+        throw new Error("STORAGE_PROVIDER=cloudinary requires CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET.");
       }
-      break;
-    case "aws":
-      _storageInstance = new AwsS3Provider();
-      break;
-    case "azure":
-      _storageInstance = new AzureBlobProvider();
+      _storageInstance = new CloudinaryProvider();
       break;
     case "local":
     default:

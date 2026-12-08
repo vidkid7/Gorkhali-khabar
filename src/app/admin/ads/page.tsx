@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Image from "next/image";
 import {
   Megaphone,
   CheckCircle2,
@@ -261,7 +262,7 @@ export default function AdminAdsPage() {
                     {uploading ? "Uploading..." : <span className="inline-flex items-center gap-2"><Upload className="h-4 w-4" />Upload</span>}
                   </button>
                 </div>
-                {imageUrl && <img src={imageUrl} alt="Preview" className="mt-2 max-h-20 rounded-lg" />}
+                {imageUrl && <Image src={imageUrl} alt="Preview" width={600} height={200} unoptimized className="mt-2 max-h-20 w-auto rounded-lg" />}
               </div>
               <div>
                 <label className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Start Date</label>
@@ -302,7 +303,7 @@ export default function AdminAdsPage() {
                         </span>
                       </td>
                       <td className="p-3">
-                        {ad.image_url ? <img src={ad.image_url} alt="" className="h-8 rounded" /> : <span className="text-xs" style={{ color: "var(--muted)" }}>No image</span>}
+                        {ad.image_url ? <Image src={ad.image_url} alt="" width={128} height={32} unoptimized className="h-8 w-auto rounded object-cover" /> : <span className="text-xs" style={{ color: "var(--muted)" }}>No image</span>}
                       </td>
                       <td className="p-3 font-mono" style={{ color: "var(--muted)" }}>{ad.impressions.toLocaleString()}</td>
                       <td className="p-3 font-mono" style={{ color: "var(--muted)" }}>{ad.clicks.toLocaleString()}</td>

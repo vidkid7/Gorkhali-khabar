@@ -1,15 +1,15 @@
-export type LaravelUserRole = "ADMIN" | "EDITOR" | "AUTHOR" | "READER";
+export type UserRole = "ADMIN" | "EDITOR" | "AUTHOR" | "READER";
 
-export interface LaravelUser {
+export interface AppUser {
   id: string;
   name: string | null;
   email: string;
   image: string | null;
-  role: LaravelUserRole;
+  role: UserRole;
   email_verified: string | null;
   session_version: number;
 }
 
-export interface LaravelSession {
-  user: LaravelUser;
+export interface AppSession {
+  user: AppUser;
 }

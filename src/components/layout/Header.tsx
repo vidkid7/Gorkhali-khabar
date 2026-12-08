@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { useLaravelAuth } from "@/contexts/LaravelAuthContext";
+import { useAppAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatNepaliDate } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -95,7 +95,7 @@ export function Header() {
   const { language, setLanguage, t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
   const { config } = useSiteConfig();
-  const { data: session, logout } = useLaravelAuth();
+  const { data: session, logout } = useAppAuth();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -214,7 +214,8 @@ export function Header() {
     setUserMenuOpen(false);
     setSidebarOpen(false);
     logout().then(() => {
-      window.location.href = "/";
+      router.replace("/");
+      router.refresh();
     });
   }
 

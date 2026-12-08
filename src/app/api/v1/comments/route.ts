@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { readPagination } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 import { commentSchema } from "@/lib/validations";
 import { requireAuth, unauthorizedResponse } from "@/lib/auth-helpers";
@@ -11,9 +12,7 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = request.nextUrl;
     const articleId = searchParams.get("article_id");
-    const page = Math.max(1, parseInt(searchParams.get("page") || "1"));
-    const pageSize = Math.min(50, Math.max(1, parseInt(searchParams.get("pageSize") || "20")));
-    const skip = (page - 1) * pageSize;
+    const { page, pageSize, skip } = readPagination(searchParams, 20);
 
     if (!articleId) {
       return NextResponse.json<ApiResponse>(

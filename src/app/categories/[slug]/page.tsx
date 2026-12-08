@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { laravelApi } from "@/lib/api/laravel";
+import { apiClient } from "@/lib/api/client";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ArticleCard } from "@/components/articles/ArticleCard";
@@ -22,7 +22,7 @@ type Props = {
 const PAGE_SIZE = 12;
 
 async function getCategory(slug: string) {
-  const categories = await laravelApi.get<Array<{
+  const categories = await apiClient.get<Array<{
     id: string;
     name: string;
     name_en?: string | null;
@@ -34,14 +34,14 @@ async function getCategory(slug: string) {
 }
 
 async function getCategoryArticles(
-  categoryId: string,
+  categorySlug: string,
   page: number
 ) {
-  const response = await laravelApi.get<{
+  const response = await apiClient.get<{
     data: HomeArticle[];
     total: number;
     totalPages: number;
-  }>(`/api/v1/articles?category=${encodeURIComponent(categoryId)}&page=${page}&pageSize=${PAGE_SIZE}`);
+  }>(`/api/v1/articles?category=${encodeURIComponent(categorySlug)}&page=${page}&pageSize=${PAGE_SIZE}`);
   return {
     articles: response.data.map((article) => ({
       ...article,
@@ -97,7 +97,7 @@ export default async function CategoryArchivePage({
   if (!category) notFound();
 
   const { articles, total, totalPages } = await getCategoryArticles(
-    category.id,
+    category.slug,
     page
   );
 

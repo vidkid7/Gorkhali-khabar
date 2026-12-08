@@ -1,9 +1,11 @@
 import { prisma } from "@/lib/prisma";
+import { requirePageRole } from "@/lib/auth-helpers";
 import { AdminCategoryManager } from "@/components/admin/AdminCategoryManager";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminCategoriesPage() {
+  await requirePageRole(["ADMIN", "EDITOR"]);
   const categories = await prisma.category.findMany({
     orderBy: { sort_order: "asc" },
     include: {

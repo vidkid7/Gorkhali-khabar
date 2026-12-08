@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
 import type { ApiResponse } from "@/types";
-import type { AdPositionType, Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
+import type { AdPositionType } from "@/lib/domain-types";
 
 const VALID_POSITIONS: AdPositionType[] = ["HEADER", "SIDEBAR", "IN_ARTICLE", "FOOTER", "BETWEEN_SECTIONS", "POPUP"];
 

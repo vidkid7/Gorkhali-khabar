@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
+import { readPagination } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 import type { ApiResponse, PaginatedResponse } from "@/types";
+import { buildPublicArticleWhere } from "@/lib/public-articles";
 import type { Article } from "@prisma/client";
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = request.nextUrl;
     const q = searchParams.get("q")?.trim();
-    const page = Math.max(1, parseInt(searchParams.get("page") || "1"));
-    const pageSize = Math.min(50, Math.max(1, parseInt(searchParams.get("pageSize") || "10")));
-    const skip = (page - 1) * pageSize;
+    const { page, pageSize, skip } = readPagination(searchParams, 10);
 
     if (!q || q.length < 2) {
       return NextResponse.json<ApiResponse>(
@@ -18,14 +18,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const where = {
-      status: "PUBLISHED" as const,
-      OR: [
-        { title: { contains: q, mode: "insensitive" as const } },
-        { content: { contains: q, mode: "insensitive" as const } },
-        { excerpt: { contains: q, mode: "insensitive" as const } },
-      ],
-    };
+    const where = buildPublicArticleWhere({ search: q });
 
     const [articles, total] = await Promise.all([
       prisma.article.findMany({
@@ -36,8 +29,10 @@ export async function GET(request: NextRequest) {
         select: {
           id: true,
           title: true,
+          title_en: true,
           slug: true,
           excerpt: true,
+          excerpt_en: true,
           featured_image: true,
           published_at: true,
           reading_time: true,

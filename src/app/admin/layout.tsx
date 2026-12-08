@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { adminPath } from "@/lib/admin-path";
 import { requireRole } from "@/lib/auth-helpers";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminThemeProvider } from "@/components/admin/AdminThemeProvider";
@@ -12,7 +13,7 @@ export default async function AdminLayout({
   const { error, session } = await requireRole(["ADMIN", "EDITOR", "AUTHOR"]);
 
   if (error === "unauthorized") {
-    redirect("/auth/login");
+    redirect(`/auth/login?callbackUrl=${encodeURIComponent(adminPath())}`);
   }
 
   if (error === "forbidden") {

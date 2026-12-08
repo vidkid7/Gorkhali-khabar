@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { requirePageRole } from "@/lib/auth-helpers";
 import { adminPath } from "@/lib/admin-path";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
@@ -9,6 +10,7 @@ interface PageProps {
 }
 
 export default async function AdminAuditLogPage({ searchParams }: PageProps) {
+  await requirePageRole(["ADMIN"]);
   const params = await searchParams;
   const search = typeof params.search === "string" ? params.search : "";
   const action = typeof params.action === "string" ? params.action : "";

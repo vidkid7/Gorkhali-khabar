@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import {
-  createLaravelApiClient,
-  resolveLaravelApiBaseUrl,
-} from "@/lib/api/laravel";
+  createApiClient,
+  resolveApiBaseUrl,
+} from "@/lib/api/client";
 import { publicArticlePath } from "@/lib/public-articles";
 
 export async function GET() {
@@ -19,11 +19,11 @@ export async function GET() {
 
   type ArticlePage = { data: RssArticle[] };
 
-  const client = createLaravelApiClient({
-    baseUrl: resolveLaravelApiBaseUrl({
+  const client = createApiClient({
+    baseUrl: resolveApiBaseUrl({
       server: true,
-      internalUrl: process.env.API_INTERNAL_URL,
-      publicUrl: process.env.NEXT_PUBLIC_LARAVEL_API_URL,
+      internalUrl: process.env.NEXT_INTERNAL_URL,
+      publicUrl: process.env.NEXT_PUBLIC_API_URL,
     }),
   });
 
@@ -31,7 +31,6 @@ export async function GET() {
   try {
     const page = await client.get<ArticlePage>("/api/v1/articles?pageSize=50", {
       cache: "no-store",
-      csrf: false,
     });
     articles = page.data;
   } catch {

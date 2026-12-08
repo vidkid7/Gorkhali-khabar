@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Bookmark, Check, Copy, LoaderCircle, Printer, Share2 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -11,6 +12,7 @@ export type ArticleActionsProps = {
 };
 
 export function ArticleActions({ articleId, title, url }: ArticleActionsProps) {
+  const router = useRouter();
   const { language, t } = useLanguage();
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState(false);
@@ -47,7 +49,7 @@ export function ArticleActions({ articleId, title, url }: ArticleActionsProps) {
         body: saved ? undefined : JSON.stringify({ articleId }),
       });
       if (response.status === 401) {
-        window.location.assign(`/auth/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`);
+        router.push(`/auth/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`);
         return;
       }
       if (!response.ok) throw new Error("bookmark request failed");

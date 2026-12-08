@@ -1,9 +1,11 @@
 import { prisma } from "@/lib/prisma";
+import { requirePageRole } from "@/lib/auth-helpers";
 import { AdminTagForm } from "@/components/admin/AdminTagForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminTagsPage() {
+  await requirePageRole(["ADMIN", "EDITOR"]);
   const tags = await prisma.tag.findMany({
     orderBy: { name: "asc" },
     include: {

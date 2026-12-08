@@ -1,17 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useState, useEffect, useRef } from "react";
 import { CalendarDays, House, ListStart, Search, UserRound, X } from "lucide-react";
 import { MOBILE_NAV_ITEMS } from "@/components/layout/navigation-data";
-import { useLaravelAuth } from "@/contexts/LaravelAuthContext";
+import { useAppAuth } from "@/contexts/AuthContext";
 
 export function MobileBottomNav() {
   const pathname = usePathname();
+  const router = useRouter();
   const { language, t } = useLanguage();
-  const { data: session } = useLaravelAuth();
+  const { data: session } = useAppAuth();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -78,7 +79,7 @@ export function MobileBottomNav() {
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && query.trim()) {
-                    window.location.href = `/search?q=${encodeURIComponent(query.trim())}`;
+                    router.push(`/search?q=${encodeURIComponent(query.trim())}`);
                   }
                   if (e.key === "Escape") setSearchOpen(false);
                 }}
@@ -100,7 +101,7 @@ export function MobileBottomNav() {
               {["राजनीति", "खेलकुद", "अर्थ", "प्रविधि"].map((tag) => (
                 <button
                   key={tag}
-                  onClick={() => { window.location.href = `/search?q=${encodeURIComponent(tag)}`; }}
+                  onClick={() => { router.push(`/search?q=${encodeURIComponent(tag)}`); }}
                   className="inline-block mr-2 mb-2 px-3 py-1 rounded-full text-sm"
                   style={{ background: "var(--surface-alt)", color: "var(--foreground)", border: "1px solid var(--border)" }}
                 >

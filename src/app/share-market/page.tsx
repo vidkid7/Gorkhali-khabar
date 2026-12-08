@@ -40,7 +40,7 @@ function isMarketOpen(): boolean {
   return (day >= 0 && day <= 4) && timeOk;
 }
 
-type MarketData = { stocks: StockData[]; indices: IndexData[] };
+type MarketData = { stocks: StockData[]; indices: IndexData[]; demo?: boolean };
 
 export default function ShareMarketPage() {
   const { language } = useLanguage();
@@ -58,6 +58,7 @@ export default function ShareMarketPage() {
         setData({
           stocks: Array.isArray(json.stocks) ? json.stocks : [],
           indices: Array.isArray(json.indices) ? json.indices : [],
+          demo: json.demo === true,
         });
         setIsLive(json.live === true);
       } else {
@@ -108,11 +109,11 @@ export default function ShareMarketPage() {
           <PublicPageHeader title={ne("सेयर बजार (NEPSE)", "Share Market (NEPSE)")} eyebrow="NEPSE" description={ne("नेपाल स्टक एक्सचेन्ज — बजार डाटा", "Nepal Stock Exchange — Market Data")} countLabel={lastUpdate ? `${ne("अन्तिम अपडेट", "Last updated")}: ${lastUpdate.toLocaleTimeString()}` : undefined} breadcrumbs={[{ label: ne("गृहपृष्ठ", "Home"), href: "/" }, { label: ne("सेयर बजार", "Share Market") }]} actions={<div className="flex items-center gap-3">
               {/* Market status */}
               <span className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
-                style={{ background: marketOpen ? "rgba(22,163,74,0.15)" : "rgba(220,38,38,0.12)",
-                         color: marketOpen ? "#16a34a" : "#dc2626",
-                         border: `1px solid ${marketOpen ? "rgba(22,163,74,0.3)" : "rgba(220,38,38,0.3)"}` }}>
-                <span className={`w-2 h-2 rounded-full ${marketOpen ? "bg-green-500 animate-pulse" : "bg-red-500"}`} />
-                {marketOpen ? ne("बजार खुला", "Market Open") : ne("बजार बन्द", "Market Closed")}
+                style={{ background: marketOpen && !data.demo ? "rgba(22,163,74,0.15)" : "rgba(220,38,38,0.12)",
+                         color: marketOpen && !data.demo ? "#16a34a" : "#dc2626",
+                         border: `1px solid ${marketOpen && !data.demo ? "rgba(22,163,74,0.3)" : "rgba(220,38,38,0.3)"}` }}>
+                <span className={`w-2 h-2 rounded-full ${marketOpen && !data.demo ? "bg-green-500 animate-pulse" : "bg-red-500"}`} />
+                {data.demo ? ne("नमुना बजार", "Demo market") : marketOpen ? ne("बजार खुला", "Market Open") : ne("बजार बन्द", "Market Closed")}
               </span>
               {/* Refresh button + countdown */}
               <button onClick={refresh}
@@ -239,7 +240,9 @@ export default function ShareMarketPage() {
               <Lightbulb className="h-5 w-5 shrink-0" />
             )}
             <span>
-              {isLive && hasMarketData
+              {data.demo
+                ? ne("यी परीक्षणका लागि बनाइएका काल्पनिक बजार दर हुन्।", "Simulated market data for this demo.")
+                : isLive && hasMarketData
                 ? ne("वास्तविक NEPSE डाटा — nepalstock.com.np बाट।", "Live NEPSE data sourced from nepalstock.com.np.")
                 : ne("NEPSE स्रोत उपलब्ध नभएकाले कुनै नक्कली बजार डाटा देखाइएको छैन।", "The NEPSE source is unavailable, so no simulated market data is shown.")}
             </span>

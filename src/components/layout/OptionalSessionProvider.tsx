@@ -1,8 +1,10 @@
 "use client";
 
-import { LaravelAuthProvider } from "@/contexts/LaravelAuthContext";
+import { AppAuthProvider } from "@/contexts/AuthContext";
 import { ReactNode } from "react";
 
 export function OptionalSessionProvider({ children }: { children: ReactNode }) {
-  return <LaravelAuthProvider>{children}</LaravelAuthProvider>;
+  return (
+    <AppAuthProvider>{children}</AppAuthProvider>
+  );
 }

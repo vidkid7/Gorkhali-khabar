@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { BrandWordmark } from "@/components/layout/BrandWordmark";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { LaravelApiError, laravelApi } from "@/lib/api/laravel";
+import { ApiError, apiClient } from "@/lib/api/client";
 
 export default function ForgotPasswordPage() {
   const { language, t } = useLanguage();
@@ -17,10 +17,10 @@ export default function ForgotPasswordPage() {
     event.preventDefault();
     setLoading(true); setError(null); setMessage(null);
     try {
-      await laravelApi.post("/api/v1/auth/forgot-password", { email });
+      await apiClient.post("/api/v1/auth/forgot-password", { email });
       setMessage(language === "ne" ? "यदि इमेल दर्ता छ भने, लिंक पठाइनेछ" : "If the email is registered, a reset link will be sent.");
     } catch (forgotError) {
-      setError(forgotError instanceof LaravelApiError ? forgotError.message : t("common.error"));
+      setError(forgotError instanceof ApiError ? forgotError.message : t("common.error"));
     } finally { setLoading(false); }
   }
 
