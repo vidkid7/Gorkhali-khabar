@@ -9,7 +9,7 @@ export interface HomeArticle {
   excerpt_en?: string | null;
   featured_image?: string | null;
   reading_time?: number | null;
-  published_at?: string | null;
+  published_at?: string | Date | null;
   view_count?: number;
   comment_count?: number;
   category: { name: string; name_en?: string | null; slug: string; color: string };

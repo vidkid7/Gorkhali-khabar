@@ -1,0 +1,98 @@
+import type { Prisma } from "@prisma/client";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const prismaMocks = vi.hoisted(() => ({
+  articleFindMany: vi.fn(),
+  breakingNewsFindMany: vi.fn(),
+  matchFindMany: vi.fn(),
+  reelFindMany: vi.fn(),
+  galleryFindMany: vi.fn(),
+  homepageSectionFindMany: vi.fn(),
+}));
+
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    article: { findMany: prismaMocks.articleFindMany },
+    breakingNews: { findMany: prismaMocks.breakingNewsFindMany },
+    match: { findMany: prismaMocks.matchFindMany },
+    reel: { findMany: prismaMocks.reelFindMany },
+    gallery: { findMany: prismaMocks.galleryFindMany },
+    homepageSection: { findMany: prismaMocks.homepageSectionFindMany },
+  },
+}));
+
+import { getActiveHomepageSections, getPublicHomePayload } from "@/lib/home-data";
+
+describe("direct homepage data queries", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    prismaMocks.articleFindMany.mockResolvedValue([]);
+    prismaMocks.breakingNewsFindMany.mockResolvedValue([]);
+    prismaMocks.matchFindMany.mockResolvedValue([]);
+    prismaMocks.reelFindMany.mockResolvedValue([]);
+    prismaMocks.galleryFindMany.mockResolvedValue([]);
+    prismaMocks.homepageSectionFindMany.mockResolvedValue([]);
+  });
+
+  it("loads published homepage stories and groups province articles", async () => {
+    const publishedAt = new Date("2026-12-08T12:00:00.000Z");
+    const story = {
+      id: "story-1",
+      slug: "sample-story",
+      title: "Sample story",
+      title_en: "Sample story",
+      excerpt: "Summary",
+      excerpt_en: "Summary",
+      featured_image: null,
+      reading_time: 2,
+      published_at: publishedAt,
+      view_count: 10,
+      comment_count: 3,
+      category: { id: "category-1", name: "समाचार", name_en: "News", slug: "samachar", color: "#c62828" },
+      author: { name: "Reporter" },
+    };
+    const provinceStory = {
+      ...story,
+      id: "province-story",
+      slug: "province-story",
+      category: { ...story.category, slug: "bagmati-pradesh" },
+    };
+
+    prismaMocks.articleFindMany.mockImplementation((args: Prisma.ArticleFindManyArgs) => {
+      const where = args.where as {
+        category?: { slug?: string | { in?: string[] } };
+        is_featured?: boolean;
+        published_at?: { gte?: Date; lte?: Date; not?: null };
+      };
+      const slug = where.category?.slug;
+      if (typeof slug === "object" && slug.in) return Promise.resolve([provinceStory]);
+      if (slug === "samachar" || where.is_featured || where.published_at?.gte) {
+        return Promise.resolve(args.skip ? [] : [story]);
+      }
+      if (where.published_at?.not === null) return Promise.resolve([story]);
+      return Promise.resolve([]);
+    });
+
+    const payload = await getPublicHomePayload();
+
+    expect(payload.featured[0]).toMatchObject({
+      id: "story-1",
+      published_at: publishedAt.toISOString(),
+    });
+    expect(payload.categoryGroups.samachar[0].slug).toBe("sample-story");
+    expect(payload.provinceGroups.bagmati[0].slug).toBe("province-story");
+    expect(payload.provinceGroups.koshi).toEqual([]);
+    expect(prismaMocks.articleFindMany).toHaveBeenCalled();
+  });
+
+  it("loads active homepage sections in editorial order", async () => {
+    const sections = [{ id: "section-1", section_key: "latest", title: "Latest", title_en: null, category_slug: "samachar", layout: "featured", sort_order: 1, is_active: true }];
+    prismaMocks.homepageSectionFindMany.mockResolvedValue(sections);
+
+    await expect(getActiveHomepageSections()).resolves.toEqual(sections);
+    expect(prismaMocks.homepageSectionFindMany).toHaveBeenCalledWith({
+      where: { is_active: true },
+      orderBy: { sort_order: "asc" },
+    });
+  });
+});

@@ -1,7 +1,8 @@
 import { ComponentProps, Fragment } from "react";
 import type { Metadata } from "next";
 import { canonicalUrl, defaultOpenGraphImage } from "@/lib/seo";
-import { getHomePayload, getHomepageSections, type HomeArticle, type HomepageSection } from "@/lib/home-api";
+import type { HomeArticle, HomepageSection } from "@/lib/home-api";
+import { getActiveHomepageSections, getPublicHomePayload } from "@/lib/home-data";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { BreakingNewsTicker } from "@/components/ui/BreakingNewsTicker";
@@ -86,8 +87,8 @@ export default async function HomePage() {
   let managedSections: HomepageSection[] = [];
   try {
     [data, managedSections] = await Promise.all([
-      getHomePayload(),
-      getHomepageSections().catch(() => []),
+      getPublicHomePayload(),
+      getActiveHomepageSections().catch(() => []),
     ]);
   } catch (error) {
     console.error("Homepage data request failed:", error);
