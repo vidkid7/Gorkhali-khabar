@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { publicArticlePath } from "@/lib/public-articles";
-import { timeAgo, getCategoryColorWithFallback } from "@/lib/utils";
+import { timeAgo } from "@/lib/utils";
 
 interface Article {
   id: string;
@@ -121,8 +121,7 @@ export function ProvincialNews({ articlesByProvince }: ProvincialNewsProps) {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 mb-1">
                   <span
-                    className="text-[10px] font-bold uppercase tracking-wide"
-                    style={{ color: getCategoryColorWithFallback(a.category.slug, a.category.color) }}
+                    className="text-[10px] font-bold uppercase tracking-wide text-foreground"
                   >
                     {catName(a)}
                   </span>

@@ -263,12 +263,14 @@ export function HeroDeck({ articles }: { articles: HeroArticle[] }) {
                   onClick={() => setActiveIndex(index)}
                   aria-pressed={index === activeIndex}
                   aria-label={`${language === "ne" ? "समाचार" : "Story"} ${index + 1}`}
-                  className={`h-1.5 rounded-full bg-primary transition-[width,opacity] ${
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
+                >
+                  <span className={`block h-1.5 rounded-full bg-primary transition-[width,opacity] ${
                     index === activeIndex
-                      ? "w-10 opacity-100"
-                      : "w-2 opacity-30 hover:opacity-70"
-                  }`}
-                />
+                      ? "w-4 opacity-100"
+                      : "w-2 opacity-30"
+                  }`} />
+                </button>
               ))}
             </div>
           </div>

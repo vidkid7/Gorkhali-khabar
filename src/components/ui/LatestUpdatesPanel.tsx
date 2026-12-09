@@ -150,8 +150,7 @@ export function LatestUpdatesPanel() {
                       )}
                       <div className="flex-1 min-w-0">
                         <span
-                          className="text-[10px] font-semibold uppercase"
-                          style={{ color: article.category.color }}
+                          className="text-[10px] font-semibold uppercase text-foreground"
                         >
                           {catName}
                         </span>

@@ -33,8 +33,7 @@ export function SectionHeader({ titleKey, title, titleEn, color, href }: Section
       <div className="flex items-end justify-between gap-3">
         <div className="grid gap-1">
           <span
-            className="text-[10px] font-bold uppercase tracking-[0.2em]"
-            style={{ color: color }}
+            className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground"
           >
             <span className="inline-flex items-center gap-1.5">
               <span

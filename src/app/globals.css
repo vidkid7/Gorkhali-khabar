@@ -11,7 +11,7 @@
   --surface: #ffffff;
   --surface-alt: #edf1f4;
   --muted: #5f6b76;
-  --muted-foreground: #7f8b96;
+  --muted-foreground: #5f6b76;
   --border: #dce2e8;
   --border-strong: #bcc7d1;
   --primary: #07579b;
@@ -76,7 +76,7 @@
   --surface: #151e29;
   --surface-alt: #1d2935;
   --muted: #a3afba;
-  --muted-foreground: #7e8a96;
+  --muted-foreground: #a3afba;
   --border: #2d3a49;
   --border-strong: #435366;
   --primary: #55a9e8;

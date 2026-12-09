@@ -127,13 +127,11 @@ export function ReelsCarousel({ reels }: { reels: Reel[] }) {
             const viewCount = reel.view_count ?? 0;
             const isTopView = viewCount >= 10_000;
             const rank = isNe ? toNepaliDigits(index + 1) : index + 1;
-            const watchLabel = isNe ? "हेर्नुहोस्" : "Watch now";
             return (
               <Link
                 key={reel.id}
                 href={publicContentPath("/reels", reel.slug)}
                 data-reel-card="true"
-                aria-label={`${title} — ${watchLabel}`}
                 className="group/reel relative w-40 shrink-0 snap-start transition-all duration-200 sm:w-48"
               >
                 {/* Card */}

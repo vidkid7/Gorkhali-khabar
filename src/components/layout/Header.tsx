@@ -232,6 +232,9 @@ export function Header() {
   }
 
   const siteName = language === "en" ? config.site_name.en : config.site_name.ne;
+  const languageToggleLabel = language === "ne"
+    ? "EN, switch language to English"
+    : "NE, switch language to Nepali";
   const isAdmin = session?.user?.role && ["ADMIN", "EDITOR", "AUTHOR"].includes(session.user.role);
 
   function isNavActive(href: string) {
@@ -282,7 +285,7 @@ export function Header() {
             <button
               onClick={() => setLanguage(language === "ne" ? "en" : "ne")}
               className="rounded-[4px] border border-border px-2.5 py-1 text-xs font-bold text-foreground hover:bg-surface-alt"
-              aria-label={t("common.language")}
+              aria-label={languageToggleLabel}
             >
               {language === "ne" ? "EN" : "NE"}
             </button>
@@ -443,7 +446,7 @@ export function Header() {
             <button
               onClick={() => setLanguage(language === "ne" ? "en" : "ne")}
               className="rounded-md border border-border px-2.5 py-1 text-xs font-bold text-foreground transition-colors hover:bg-surface-alt md:hidden"
-              aria-label={t("common.language")}
+              aria-label={languageToggleLabel}
             >
               {language === "ne" ? "EN" : "NE"}
             </button>
@@ -557,7 +560,7 @@ export function Header() {
                 placeholder={t("common.searchNews")}
                 className="w-44 lg:w-56 pl-8 pr-3 py-1.5 text-xs border border-border rounded-full bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all"
               />
-              <button type="submit" aria-label={t("common.search")} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-accent transition-colors">
+              <button type="submit" aria-label={t("common.search")} className="absolute left-1 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center text-muted-foreground transition-colors hover:text-accent">
                 <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
               </button>
             </div>

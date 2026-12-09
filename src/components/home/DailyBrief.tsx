@@ -77,7 +77,7 @@ export function DailyBrief({ articles }: { articles: BriefArticle[] }) {
                     className="inline-block h-1.5 w-1.5 rounded-full shrink-0"
                     style={{ backgroundColor: getCategoryColorWithFallback(article.category.slug, article.category.color) }}
                   />
-                  <span className="text-[10px] font-semibold" style={{ color: getCategoryColorWithFallback(article.category.slug, article.category.color) }}>
+                  <span className="text-[10px] font-semibold text-foreground">
                     {category(article)}
                   </span>
                   {article.published_at && (

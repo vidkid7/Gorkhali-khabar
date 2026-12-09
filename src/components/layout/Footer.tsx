@@ -303,7 +303,6 @@ export function Footer() {
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <Link
               href="/"
-              aria-label={siteName}
               className="inline-flex items-center gap-2"
               id="footer-masthead"
             >
