@@ -26,7 +26,7 @@ export default async function AdminLayout({
         <div className="admin-shell flex min-h-screen overflow-x-hidden" style={{ background: "var(--background)", color: "var(--foreground)" }}>
           <AdminSidebar />
           <main className="flex-1 min-w-0 overflow-auto">
-            <div className="mx-auto max-w-7xl px-4 pb-6 pt-20 sm:px-6 md:p-8 md:pt-8">
+            <div className="admin-content mx-auto max-w-7xl pt-20 md:pt-8">
               {children}
             </div>
           </main>

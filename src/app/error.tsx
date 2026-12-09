@@ -19,8 +19,8 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-background px-4 py-12">
-      <div className="utility-panel mx-auto w-full max-w-lg p-8 text-center">
+    <main className="account-shell">
+      <div className="utility-panel account-panel text-center">
         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center border-b-4 border-primary bg-surface-alt text-primary">
           <AlertTriangle className="h-8 w-8" />
         </div>
@@ -47,6 +47,6 @@ export default function Error({
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

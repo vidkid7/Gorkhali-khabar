@@ -23,7 +23,7 @@ export default async function PrivacyPolicyPage() {
       <main className="public-page-shell mx-auto max-w-4xl px-4 py-8">
         <PublicPageHeader title="गोपनीयता नीति" eyebrow="Privacy" description={`${siteNameNe} ले व्यक्तिगत जानकारी कसरी सङ्कलन, प्रयोग र सुरक्षित गर्छ।`} breadcrumbs={[{ label: "गृहपृष्ठ", href: "/" }, { label: "गोपनीयता नीति" }]} />
 
-        <article className="document-prose prose max-w-none">
+        <article className="document-prose reading-copy utility-panel">
           {/* Nepali */}
           <section className="language-ne mb-12">
             <h2 className="sr-only">गोपनीयता नीति</h2>

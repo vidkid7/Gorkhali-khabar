@@ -1,5 +1,8 @@
 import { notFound } from "next/navigation";
 import { apiClient } from "@/lib/api/client";
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
+import { PublicPageHeader } from "@/components/ui/PublicPageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -19,17 +22,20 @@ export default async function LiveBlogPage({ params }: { params: Promise<{ slug:
   }
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:py-16">
-      <h1 className="text-3xl font-black">{blog!.title}</h1>
-      {blog!.summary && <p className="mt-3 text-muted">{blog!.summary}</p>}
-      <div className="mt-8 space-y-5">
-        {blog!.posts.map((post) => (
-          <article key={post.id} className="border-l-2 border-accent pl-5">
-            {post.title && <h2 className="font-bold">{post.title}</h2>}
-            <div className="prose mt-2 max-w-none dark:prose-invert" dangerouslySetInnerHTML={{ __html: post.body }} />
-          </article>
-        ))}
-      </div>
-    </main>
+    <>
+      <Header />
+      <main className="public-page-shell mx-auto max-w-4xl">
+        <PublicPageHeader title={blog.title} description={blog.summary} />
+        <div className="space-y-4">
+          {blog.posts.map((post) => (
+            <article key={post.id} className="utility-panel live-update reading-copy">
+              {post.title && <h2 className="mb-2 text-xl">{post.title}</h2>}
+              <div className="prose-news" dangerouslySetInnerHTML={{ __html: post.body }} />
+            </article>
+          ))}
+        </div>
+      </main>
+      <Footer />
+    </>
   );
 }

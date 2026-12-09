@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { Image as ImageIcon, Camera } from "lucide-react";
 import { publicContentPath } from "@/lib/public-articles";
 
@@ -14,16 +14,15 @@ export function GalleryCard({ slug, title, coverImage, imageCount }: GalleryCard
   return (
     <Link href={publicContentPath("/galleries", slug)} className="group block">
       <div
-        className="relative aspect-[4/3] overflow-hidden rounded-[6px]"
-        style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
+        className="media-card aspect-[4/3]"
       >
         {coverImage ? (
-          <Image
+          <ImageWithFallback
             src={coverImage}
             alt={title}
             fill
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            sizes="(max-width: 639px) 100vw, (max-width: 767px) 50vw, (max-width: 1023px) 33vw, 280px"
           />
         ) : (
           <div
@@ -40,8 +39,8 @@ export function GalleryCard({ slug, title, coverImage, imageCount }: GalleryCard
         </div>
 
         {/* Bottom gradient + title */}
-        <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
-          <p className="text-white text-sm font-semibold line-clamp-2" style={{ fontFamily: "var(--font-nepali-serif)" }}>{title}</p>
+        <div className="media-card-caption absolute inset-x-0 bottom-0">
+          <p className="line-clamp-2 font-editorial text-base font-bold text-white">{title}</p>
         </div>
       </div>
     </Link>

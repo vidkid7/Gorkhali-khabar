@@ -16,7 +16,7 @@ export default function CookiePolicyPage() {
       <main className="public-page-shell mx-auto max-w-4xl px-4 py-8">
         <PublicPageHeader title="कुकी नीति" eyebrow="Cookies" description="साइटले प्रयोग गर्ने कुकीहरू र तिनको व्यवस्थापनबारे जानकारी।" breadcrumbs={[{ label: "गृहपृष्ठ", href: "/" }, { label: "कुकी नीति" }]} />
 
-        <article className="document-prose prose max-w-none">
+        <article className="document-prose reading-copy utility-panel">
           {/* Nepali */}
           <section className="language-ne mb-12">
             <h2 className="sr-only">कुकी नीति</h2>

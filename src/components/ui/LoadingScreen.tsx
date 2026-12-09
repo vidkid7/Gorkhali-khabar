@@ -40,7 +40,7 @@ export function LoadingScreen({
           {message}
         </p>
 
-        <div className="editorial-band w-32" aria-hidden="true">
+        <div className="flex h-0.5 w-24 overflow-hidden rounded-full" aria-hidden="true">
           <span className="h-full w-1/2 bg-[var(--primary)]" />
           <span className="h-full w-1/2 bg-[var(--accent)]" />
         </div>

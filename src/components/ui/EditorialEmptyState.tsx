@@ -9,7 +9,7 @@ type EditorialEmptyStateProps = {
 
 export function EditorialEmptyState({ title, description, action }: EditorialEmptyStateProps) {
   return (
-    <section className="flex min-h-56 flex-col items-center justify-center border-y border-border px-6 py-12 text-center">
+    <section className="utility-panel flex min-h-56 flex-col items-center justify-center px-6 py-10 text-center">
       <Newspaper className="mb-4 h-10 w-10 text-primary" aria-hidden="true" />
       <h2 className="text-xl font-bold text-foreground" style={{ fontFamily: "var(--font-nepali-serif)" }}>{title}</h2>
       <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">{description}</p>

@@ -125,7 +125,7 @@ export default function PatroPage() {
   return (
     <>
       <Header />
-      <div className="mx-auto max-w-6xl px-4 py-8" style={{ background: "var(--background)", minHeight: "100vh" }}>
+      <main className="service-page mx-auto max-w-6xl px-4 py-8">
         <PublicPageHeader title={mn("नेपाली पात्रो", "Nepali Calendar (Patro)")} eyebrow="Bikram Sambat" description={mn("विक्रम सम्वत् — बिशेष दिन, तिथि र पर्वहरू", "Bikram Sambat dates, tithis and festivals")} breadcrumbs={[{ label: mn("गृहपृष्ठ", "Home"), href: "/" }, { label: mn("पात्रो", "Patro") }]} />
 
         {/* Tab Navigation */}
@@ -133,7 +133,7 @@ export default function PatroPage() {
 
         {/* Today Hero */}
         {mounted && todayBSDate && todayAD && (
-          <div className="mb-6 overflow-hidden border-l-4 border-primary bg-ink p-6 text-white">
+          <div className="patro-today mb-6 overflow-hidden p-5 text-white sm:p-7">
             <div className="relative flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="text-center sm:text-left">
                 <p className="text-sm opacity-75 mb-1">
@@ -166,9 +166,9 @@ export default function PatroPage() {
 
             {/* Month Navigation */}
             <div className="flex items-center justify-between px-4 py-3"
-              style={{ background: "var(--primary)", color: "#fff" }}>
+              style={{ background: "var(--solid-primary)", color: "#fff" }}>
               <button onClick={prevMonth}
-                className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/20 active:scale-95"
+                className="size-11 rounded-lg flex items-center justify-center transition-all hover:bg-white/20 active:scale-95"
                 aria-label={mn("अघिल्लो महिना", "Previous month")}>
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -180,23 +180,23 @@ export default function PatroPage() {
                 </p>
               </div>
               <button onClick={nextMonth}
-                className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/20 active:scale-95"
+                className="size-11 rounded-lg flex items-center justify-center transition-all hover:bg-white/20 active:scale-95"
                 aria-label={mn("अर्को महिना", "Next month")}>
                 <ChevronRight className="h-5 w-5" />
               </button>
             </div>
 
             {/* Today / Month/Year selectors */}
-            <div className="flex items-center justify-between px-4 pt-3 pb-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-3 pb-1 sm:px-4">
               <div className="flex items-center gap-2">
-                <select value={viewYear} onChange={e => { setViewYear(+e.target.value); setSelectedDay(null); }}
+                <select aria-label={mn("वर्ष", "Year")} value={viewYear} onChange={e => { setViewYear(+e.target.value); setSelectedDay(null); }}
                   className="text-xs px-2 py-1 rounded-lg border"
                   style={{ background: "var(--surface)", color: "var(--foreground)", borderColor: "var(--border)" }}>
                   {Array.from({ length: 10 }, (_, i) => 2078 + i).map(y => (
                     <option key={y} value={y}>{language === "ne" ? toNepaliNums(y) : y}</option>
                   ))}
                 </select>
-                <select value={viewMonth} onChange={e => { setViewMonth(+e.target.value); setSelectedDay(null); }}
+                <select aria-label={mn("महिना", "Month")} value={viewMonth} onChange={e => { setViewMonth(+e.target.value); setSelectedDay(null); }}
                   className="text-xs px-2 py-1 rounded-lg border"
                   style={{ background: "var(--surface)", color: "var(--foreground)", borderColor: "var(--border)" }}>
                   {BS_MONTHS_NE.map((m, i) => (
@@ -215,7 +215,7 @@ export default function PatroPage() {
             <div className="grid grid-cols-7 px-2 pb-1">
               {(language === "ne" ? DAYS_NE : DAYS_EN).map((d, i) => (
                 <div key={d} className="text-center py-2 text-xs font-bold"
-                  style={{ color: i === 0 ? "#e53935" : i === 6 ? "#1565c0" : "var(--muted)" }}>
+                  style={{ color: i === 0 ? "var(--accent)" : i === 6 ? "var(--primary)" : "var(--muted)" }}>
                   {d}
                 </div>
               ))}
@@ -245,7 +245,7 @@ export default function PatroPage() {
                     className="relative flex min-h-[64px] flex-col items-center rounded-[4px] p-1 sm:min-h-[72px] sm:p-1.5 transition-colors"
                     style={{
                       background: isT ? "#c62828" : isSelected ? "var(--accent-light)" : "var(--surface)",
-                      color: isT ? "#fff" : isSelected ? "var(--accent)" : hasPublicHoliday || isSun ? "#e53935" : isSat ? "#1565c0" : "var(--foreground)",
+                      color: isT ? "#fff" : isSelected ? "var(--accent)" : hasPublicHoliday || isSun ? "var(--accent)" : isSat ? "var(--primary)" : "var(--foreground)",
                       fontWeight: isT || isSelected ? 700 : 400,
                       borderBottom: isSelected && !isT ? "2px solid var(--accent)" : "none",
                     }}>
@@ -254,17 +254,17 @@ export default function PatroPage() {
                       {language === "ne" ? toNepaliNums(day) : day}
                     </span>
                     {/* AD day (small) */}
-                    <span className="text-[9px] opacity-50 leading-none mt-0.5">
+                    <span className="mt-0.5 text-[0.625rem] leading-none">
                       {adDay.getDate()}
                     </span>
                     {/* Tithi (tiny) */}
-                    <span className="text-[8px] opacity-40 leading-none mt-0.5 truncate max-w-full">
+                    <span className="mt-0.5 max-w-full truncate text-[0.625rem] leading-none">
                       {tithi.slice(0, 4)}
                     </span>
                     {/* Event indicator */}
                     {hasEvent && (
                       <span className="absolute top-0.5 right-0.5 flex items-center justify-center w-3.5 h-3.5 rounded-full text-[7px] font-bold"
-                        style={{ background: hasPublicHoliday ? "#e53935" : "#f59e0b", color: "#fff" }}>
+                        style={{ background: hasPublicHoliday ? "var(--solid-accent)" : "#805309", color: "#fff" }}>
                         {events.length > 1 ? `+${events.length}` : "•"}
                       </span>
                     )}
@@ -347,7 +347,7 @@ export default function PatroPage() {
                   {upcomingEvents.map((e, i) => (
                     <div key={i} className="flex items-center gap-3 p-2 rounded-lg"
                       style={{ background: "var(--surface-alt)" }}>
-                      <span className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+                      <span className="size-11 rounded-lg flex items-center justify-center flex-shrink-0"
                         style={{ background: "var(--accent-light)" }}>
                         <FestivalIcon name={e.icon} className="h-4 w-4" />
                       </span>
@@ -379,7 +379,7 @@ export default function PatroPage() {
                   events.map((f, i) => (
                     <button key={`${dayStr}-${i}`} onClick={() => setSelectedDay(+dayStr)}
                       className="w-full flex items-center gap-3 p-2 rounded-lg text-left transition-colors hover:bg-[var(--surface-alt)]">
-                      <span className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+                      <span className="size-11 rounded-lg flex items-center justify-center flex-shrink-0"
                         style={{ background: f.isPublic ? "rgba(229,57,53,0.1)" : "var(--accent-light)" }}>
                         <FestivalIcon name={f.icon} className="h-4 w-4" />
                       </span>
@@ -420,7 +420,7 @@ export default function PatroPage() {
             </div>
           </div>
         </div>
-      </div>
+      </main>
       <Footer />
     </>
   );

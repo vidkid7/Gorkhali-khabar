@@ -104,7 +104,7 @@ export function ArticleContent({
       </nav>
 
       {/* Title */}
-      <h1 className="mb-5 max-w-4xl text-3xl font-black leading-[1.12] tracking-tight text-foreground sm:text-4xl lg:text-5xl" style={{ fontFamily: "var(--font-nepali-serif)" }}>
+      <h1 className="article-headline mb-5 max-w-4xl font-extrabold text-foreground" style={{ fontFamily: "var(--font-nepali-serif)" }}>
         {displayTitle}
       </h1>
 
@@ -124,7 +124,7 @@ export function ArticleContent({
                 alt={author.name}
                 width={20}
                 height={20}
-                className="rounded-full"
+                className="size-5 rounded-full object-cover"
               />
             )}
             {author.name}
@@ -149,7 +149,7 @@ export function ArticleContent({
 
       {/* Featured image */}
       {featured_image && (
-        <div className="relative mb-8 h-64 w-full overflow-hidden rounded-2xl border border-border bg-surface-alt shadow-sm md:h-[30rem]">
+        <div className="article-cover mb-8 w-full">
           <ImageWithFallback
             src={featured_image}
             alt={displayTitle}
@@ -172,7 +172,7 @@ export function ArticleContent({
       )}
 
       {/* Content */}
-      <div className="mx-auto mb-10 max-w-3xl">
+      <div className="reading-copy mb-10">
         <div
           className="prose-news"
           dangerouslySetInnerHTML={{ __html: beforeAd }}

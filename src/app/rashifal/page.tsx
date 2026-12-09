@@ -210,8 +210,7 @@ export default function RashifalPage() {
   return (
     <>
       <Header />
-      <div style={{ background: "var(--background)", minHeight: "100vh" }}>
-        <div className="mx-auto max-w-7xl px-4 py-8">
+      <main className="service-page mx-auto max-w-7xl">
           <PublicPageHeader title={periodHeading} eyebrow="Horoscope" description={periodDescription} countLabel={today || undefined} breadcrumbs={[{ label: language === "ne" ? "गृहपृष्ठ" : "Home", href: "/" }, { label: language === "ne" ? "राशिफल" : "Horoscope" }]} />
           {/* Tab Bar */}
           <div className="mt-6 flex w-fit gap-2 border-b border-border">
@@ -254,7 +253,7 @@ export default function RashifalPage() {
           {selectedSign && (
             <div className="utility-panel mb-8 overflow-hidden animate-fadeIn"
               style={{ border: `2px solid ${selectedSign.color}40`, background: "var(--surface)" }}>
-              <div className="border-b border-border bg-ink p-6 text-white">
+              <div className="patro-today p-5 text-white sm:p-6">
                 <div className="flex flex-col sm:flex-row items-start gap-4">
                   <div className="flex items-center"><ZodiacIcon sign={selectedSign.id} className="h-12 w-12 sm:h-14 sm:w-14" /></div>
                   <div className="min-w-0">
@@ -273,7 +272,7 @@ export default function RashifalPage() {
               </div>
 
               <div className="p-6">
-                <h3 className="text-base font-bold mb-3 flex items-center gap-2" style={{ color: selectedSign.color }}>
+                <h3 className="text-base font-bold mb-3 flex items-center gap-2" style={{ color: "var(--primary)" }}>
                   <Sparkles className="h-4 w-4" />
                   {language === "ne"
                     ? (tab === "daily" ? "आजको राशिफल" : tab === "weekly" ? "साप्ताहिक राशिफल" : "मासिक राशिफल")
@@ -294,7 +293,7 @@ export default function RashifalPage() {
                       <p className="text-xs mb-1" style={{ color: "var(--muted)" }}>
                         {language === "ne" ? item.label_ne : item.label_en}
                       </p>
-                      <p className="font-bold text-sm" style={{ color: selectedSign.color }}>
+                      <p className="font-bold text-sm" style={{ color: "var(--primary)" }}>
                         {language === "ne" ? item.value_ne : item.value_en}
                       </p>
                     </div>
@@ -306,7 +305,7 @@ export default function RashifalPage() {
 
           {/* All signs summary */}
           <div className="utility-panel overflow-hidden">
-            <div className="border-b border-border px-6 py-4" style={{ background: "var(--primary)", color: "#fff" }}>
+            <div className="border-b border-border px-6 py-4" style={{ background: "var(--solid-primary)", color: "#fff" }}>
               <h2 className="text-lg font-bold" style={{ fontFamily: "var(--font-nepali-serif)" }}>
                 {allSignsHeading}
               </h2>
@@ -322,8 +321,8 @@ export default function RashifalPage() {
                     {sign.symbol}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="font-bold text-sm" style={{ color: sign.color }}>
+                    <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <span className="font-bold text-sm" style={{ color: "var(--foreground)" }}>
                         {language === "ne" ? sign.ne : sign.en}
                       </span>
                       <span className="text-xs" style={{ color: "var(--muted)" }}>
@@ -335,7 +334,7 @@ export default function RashifalPage() {
                     </p>
                   </div>
                   <div className="text-xs px-2 py-1 rounded shrink-0"
-                    style={{ background: `${sign.color}20`, color: sign.color }}>
+                    style={{ background: `${sign.color}20`, color: "var(--foreground)" }}>
                     {language === "ne" ? "विस्तार" : "Detail"}
                   </div>
                 </div>
@@ -350,8 +349,7 @@ export default function RashifalPage() {
               ? "यो राशिफल ज्योतिषशास्त्रमा आधारित छ। यसलाई मनोरञ्जन मात्रका रूपमा लिनुहोस्।"
               : "This horoscope is based on astrology and is for entertainment purposes only."}
           </div>
-        </div>
-      </div>
+      </main>
       <Footer />
     </>
   );

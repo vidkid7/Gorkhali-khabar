@@ -50,8 +50,8 @@ export default function RegisterPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 py-12" style={{ background: "var(--background)" }}>
-        <div className="card w-full max-w-md p-8 text-center">
+      <main className="account-shell">
+        <div className="utility-panel account-panel text-center">
           <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-success-light flex items-center justify-center">
             <svg className="w-8 h-8 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path d="M5 13l4 4L19 7" />
@@ -63,18 +63,18 @@ export default function RegisterPage() {
             {t("common.login")}
           </Link>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12" style={{ background: "var(--background)" }}>
-      <div className="card w-full max-w-md p-8">
+    <main className="account-shell">
+      <div className="utility-panel account-panel">
         <div className="text-center mb-6">
           {config.site_logo && (
             <div className="flex justify-center mb-4">
-              <div className="relative w-16 h-16 rounded-xl bg-white shadow-sm overflow-hidden ring-1 ring-border p-1">
-                <Image src={config.site_logo} alt={siteName} fill className="object-contain" />
+              <div className="account-logo relative rounded-lg bg-white ring-1 ring-border">
+                <Image src={config.site_logo} alt={siteName} fill sizes="176px" className="object-contain p-1.5" />
               </div>
             </div>
           )}
@@ -172,6 +172,6 @@ export default function RegisterPage() {
           </Link>
         </p>
       </div>
-    </div>
+    </main>
   );
 }

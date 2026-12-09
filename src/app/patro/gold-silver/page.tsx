@@ -61,7 +61,7 @@ export default function GoldSilverPage() {
   return (
     <>
       <Header />
-      <div className="mx-auto max-w-6xl px-4 py-8" style={{ minHeight: "100vh" }}>
+      <main className="service-page mx-auto max-w-6xl px-4 py-8">
         <PublicPageHeader title={mn("सुन-चाँदी दर", "Gold & Silver Rates")} eyebrow="Finance" description={mn("नेपालको सुन र चाँदीको आजको भाउ", "Today's gold and silver prices in Nepal")} breadcrumbs={[{ label: mn("गृहपृष्ठ", "Home"), href: "/" }, { label: mn("सुन-चाँदी", "Gold & Silver") }]} />
 
         <PatroTabs />
@@ -137,7 +137,7 @@ export default function GoldSilverPage() {
             {mn("स्रोत", "Source")}: {data.source} • {new Date(data.date).toLocaleDateString(language === "ne" ? "ne-NP" : "en-US")}
           </p>
         )}
-      </div>
+      </main>
       <Footer />
     </>
   );

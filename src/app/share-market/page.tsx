@@ -103,14 +103,13 @@ export default function ShareMarketPage() {
   return (
     <>
       <Header />
-      <main className="min-h-screen" style={{ background: "var(--background)" }}>
-        <div className="mx-auto max-w-6xl px-4 py-8">
+      <main className="service-page mx-auto max-w-6xl">
 
-          <PublicPageHeader title={ne("सेयर बजार (NEPSE)", "Share Market (NEPSE)")} eyebrow="NEPSE" description={ne("नेपाल स्टक एक्सचेन्ज — बजार डाटा", "Nepal Stock Exchange — Market Data")} countLabel={lastUpdate ? `${ne("अन्तिम अपडेट", "Last updated")}: ${lastUpdate.toLocaleTimeString()}` : undefined} breadcrumbs={[{ label: ne("गृहपृष्ठ", "Home"), href: "/" }, { label: ne("सेयर बजार", "Share Market") }]} actions={<div className="flex items-center gap-3">
+          <PublicPageHeader title={ne("सेयर बजार (NEPSE)", "Share Market (NEPSE)")} eyebrow="NEPSE" description={ne("नेपाल स्टक एक्सचेन्ज — बजार डाटा", "Nepal Stock Exchange — Market Data")} countLabel={lastUpdate ? `${ne("अन्तिम अपडेट", "Last updated")}: ${lastUpdate.toLocaleTimeString()}` : undefined} breadcrumbs={[{ label: ne("गृहपृष्ठ", "Home"), href: "/" }, { label: ne("सेयर बजार", "Share Market") }]} actions={<div className="flex flex-wrap items-center gap-2">
               {/* Market status */}
               <span className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
                 style={{ background: marketOpen && !data.demo ? "rgba(22,163,74,0.15)" : "rgba(220,38,38,0.12)",
-                         color: marketOpen && !data.demo ? "#16a34a" : "#dc2626",
+                         color: marketOpen && !data.demo ? "var(--success)" : "var(--error)",
                          border: `1px solid ${marketOpen && !data.demo ? "rgba(22,163,74,0.3)" : "rgba(220,38,38,0.3)"}` }}>
                 <span className={`w-2 h-2 rounded-full ${marketOpen && !data.demo ? "bg-green-500 animate-pulse" : "bg-red-500"}`} />
                 {data.demo ? ne("नमुना बजार", "Demo market") : marketOpen ? ne("बजार खुला", "Market Open") : ne("बजार बन्द", "Market Closed")}
@@ -247,7 +246,6 @@ export default function ShareMarketPage() {
                 : ne("NEPSE स्रोत उपलब्ध नभएकाले कुनै नक्कली बजार डाटा देखाइएको छैन।", "The NEPSE source is unavailable, so no simulated market data is shown.")}
             </span>
           </div>
-        </div>
       </main>
       <Footer />
     </>

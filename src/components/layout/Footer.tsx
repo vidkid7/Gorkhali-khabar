@@ -299,7 +299,7 @@ export function Footer() {
 
       {/* ─── Masthead bar with brand ─── */}
       <div className="border-b border-footer-border bg-footer-bg">
-        <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
+        <div className="site-container py-5">
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <Link
               href="/"
@@ -338,7 +338,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6">
+      <div className="site-container py-7">
         <AdSlot position="FOOTER" className="mx-auto max-w-[728px]" compactLabel />
       </div>
 
@@ -347,7 +347,7 @@ export function Footer() {
         className="site-footer__newsletter border-b border-footer-border bg-footer-bg"
         aria-label={isNe ? "समाचार अलर्ट" : "News alerts"}
       >
-        <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12">
+        <div className="site-container py-9 sm:py-12">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)] lg:items-center lg:gap-10">
             <FooterHeading
               eyebrow={isNe ? "समाचार अलर्ट" : "News alerts"}
@@ -433,7 +433,7 @@ export function Footer() {
 
       {/* ─── Brand + Contact + Navigation ─── */}
       <div className="site-footer__main bg-footer-bg">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14">
+        <div className="site-container py-12 sm:py-14">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.95fr)] lg:gap-14">
             {/* Brand & contact column */}
             <div className="site-footer__brand min-w-0 space-y-7">
@@ -629,7 +629,7 @@ export function Footer() {
 
       {/* ─── Bottom bar ─── */}
       <div className="site-footer__legal border-t border-footer-border bg-footer-bg">
-        <div className="mx-auto max-w-7xl px-4 py-6 text-center text-xs font-medium text-footer-text sm:px-6 md:flex md:items-center md:justify-between md:text-left">
+        <div className="site-container py-6 text-center text-xs font-medium text-footer-text md:flex md:items-center md:justify-between md:text-left">
           <p className="tracking-wide">{copyright}</p>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 md:mt-0">
             <Link

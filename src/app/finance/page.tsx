@@ -108,8 +108,7 @@ export default function FinancePage() {
   return (
     <>
       <Header />
-      <div style={{ background: "var(--background)", minHeight: "100vh" }}>
-        <div className="mx-auto max-w-7xl px-4 py-8 space-y-8">
+      <main className="service-page mx-auto max-w-7xl space-y-8">
           <PublicPageHeader title={language === "ne" ? "वित्तीय बजार" : "Financial Market"} eyebrow="Finance" description={language === "ne" ? "नेपाल राष्ट्र बैंकको विदेशी विनिमय दर, सुन-चाँदीको मूल्य र बजार जानकारी" : "Nepal Rastra Bank forex rates, gold and silver prices, and market information."} countLabel={lastUpdate ? `${language === "ne" ? "अन्तिम अपडेट" : "Last updated"}: ${lastUpdate}` : undefined} breadcrumbs={[{ label: language === "ne" ? "गृहपृष्ठ" : "Home", href: "/" }, { label: language === "ne" ? "वित्तीय बजार" : "Finance" }]} />
           {loading ? (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -301,8 +300,7 @@ export default function FinancePage() {
               </div>
             </>
           )}
-        </div>
-      </div>
+      </main>
       <Footer />
     </>
   );

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Serif_Devanagari, Noto_Sans_Devanagari, DM_Sans } from "next/font/google";
 import "./globals.css";
+import "./editorial.css";
 import { Providers } from "@/components/layout/Providers";
 import { isDemoMode } from "@/lib/demo-mode";
 import { LoadingScreen } from "@/components/ui/LoadingScreen";

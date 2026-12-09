@@ -79,7 +79,7 @@ export default async function ReelPage({ params }: Props) {
           <span>•</span>
           <span>{(reel.view_count ?? 0).toLocaleString()} views</span>
         </div>
-        <div className="media-stage mt-7 aspect-video overflow-hidden rounded-2xl border border-border shadow-lg">
+        <div className={`media-stage ${youtubeEmbedUrl ? "" : "media-stage--file"} mt-5 border border-border`}>
           {youtubeEmbedUrl ? (
             <iframe
               src={youtubeEmbedUrl}
@@ -94,7 +94,7 @@ export default async function ReelPage({ params }: Props) {
               controls
               playsInline
               poster={reel.thumbnail || undefined}
-              className="w-full h-full object-contain"
+              className="object-contain"
             />
           )}
         </div>

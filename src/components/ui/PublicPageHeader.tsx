@@ -24,7 +24,7 @@ export function PublicPageHeader({
   return (
     <header className="public-page-header" style={{ "--page-accent": accentColor } as CSSProperties}>
       {breadcrumbs?.length ? (
-        <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
+        <nav aria-label="Breadcrumb" className="page-breadcrumbs">
           <ol className="flex flex-wrap items-center gap-1.5">
             {breadcrumbs.map((breadcrumb, index) => (
               <li key={`${breadcrumb.label}-${index}`} className="flex items-center gap-1.5">
@@ -35,16 +35,15 @@ export function PublicPageHeader({
           </ol>
         </nav>
       ) : null}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4">
-        <div className="min-w-0">
+      <div className="page-heading-row">
+        <div className="page-heading-copy">
           {eyebrow ? <p className="editorial-kicker mb-2" style={{ color: "var(--page-accent)" }}>{eyebrow}</p> : null}
-          <h1 className="text-3xl font-bold leading-[1.45] text-foreground sm:text-4xl" style={{ fontFamily: "var(--font-nepali-serif)" }}>{title}</h1>
-          {description ? <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">{description}</p> : null}
-          {countLabel ? <p className="mt-2 text-sm text-muted">{countLabel}</p> : null}
+          <h1 className="page-title">{title}</h1>
+          {description ? <p className="page-description">{description}</p> : null}
+          {countLabel ? <p className="page-count">{countLabel}</p> : null}
         </div>
-        {actions ? <div className="shrink-0">{actions}</div> : null}
+        {actions ? <div className="page-actions">{actions}</div> : null}
       </div>
-      <span className="block h-[3px] w-16" style={{ backgroundColor: "var(--page-accent)" }} />
     </header>
   );
 }

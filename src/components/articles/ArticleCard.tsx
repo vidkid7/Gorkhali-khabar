@@ -68,7 +68,7 @@ export function ArticleCard({
     return (
       <Link
         href={publicArticlePath(slug)}
-        className="group grid w-full min-w-0 grid-cols-[9rem_minmax(0,1fr)] overflow-hidden border-border transition-colors hover:border-border-strong"
+        className="editorial-card group grid w-full grid-cols-[minmax(0,32%)_minmax(0,1fr)] items-start overflow-hidden"
       >
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-alt">
           {featured_image ? (
@@ -106,18 +106,18 @@ export function ArticleCard({
 
   if (variant === "hero") {
     return (
-      <Link href={publicArticlePath(slug)} className="group relative block w-full min-w-0 overflow-hidden bg-surface">
-        <div className="relative aspect-[16/9] w-full">
+      <Link href={publicArticlePath(slug)} className="media-card group relative block w-full min-w-0">
+        <div className="relative grid min-h-64 w-full items-end sm:min-h-72">
           {featured_image ? (
             <ImageWithFallback src={featured_image} alt={displayTitle} fill
               className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 768px) 100vw, 50vw" priority />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-surface-alt">
+            <div className="absolute inset-0 grid place-items-center bg-surface-alt">
               <ImageIcon className="h-14 w-14 text-muted" aria-hidden="true" />
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-          <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
+          <div className="relative p-4 text-white sm:p-6">
             <CategoryLabel color={category.color} name={catName} inverse slug={category.slug} />
             <h2 className="mt-3 line-clamp-3 text-xl font-bold leading-[1.5] decoration-2 group-hover:underline lg:text-2xl" style={{ fontFamily: "var(--font-nepali-serif)" }}>
               {displayTitle}
@@ -158,7 +158,7 @@ export function ArticleCard({
   }
 
   return (
-    <Link href={publicArticlePath(slug)} className="group flex h-full flex-col overflow-hidden border-t border-border bg-surface transition-colors hover:border-border-strong">
+    <Link href={publicArticlePath(slug)} className="editorial-card group flex h-full flex-col overflow-hidden">
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-alt">
         {featured_image ? (
           <ImageWithFallback src={featured_image} alt={displayTitle} fill
@@ -172,7 +172,7 @@ export function ArticleCard({
       </div>
       <div className="flex flex-1 flex-col p-4">
         <CategoryLabel color={category.color} name={catName} slug={category.slug} />
-        <h3 className="mt-2 line-clamp-3 text-base font-bold leading-[1.55] transition-colors group-hover:text-accent" style={{ fontFamily: "var(--font-nepali-serif)" }}>
+        <h3 className="mt-2 line-clamp-3 text-[1.0625rem] font-bold leading-[1.55] transition-colors group-hover:text-accent" style={{ fontFamily: "var(--font-nepali-serif)" }}>
           {displayTitle}
         </h3>
         {displayExcerpt && (
@@ -185,7 +185,7 @@ export function ArticleCard({
               <span className="font-medium">{author.name}</span>
             </span>
           )}
-          <span className="ml-auto flex items-center gap-3">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {timeStr && (
               <span className="flex items-center gap-1">
                 <Clock3 className="h-3 w-3" aria-hidden="true" />

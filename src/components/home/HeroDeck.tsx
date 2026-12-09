@@ -56,7 +56,7 @@ export function HeroDeck({ articles }: { articles: HeroArticle[] }) {
 
   return (
     <section className="grid w-full min-w-0 gap-7 lg:grid-cols-[minmax(0,1.7fr)_minmax(18rem,0.7fr)]">
-      <article className="group relative aspect-[4/3] min-w-0 overflow-hidden bg-surface-alt sm:aspect-[3/2]">
+      <article className="hero-story group relative bg-surface-alt lg:aspect-[3/2]">
         {active.featured_image ? (
           <ImageWithFallback
             src={active.featured_image}
@@ -67,7 +67,7 @@ export function HeroDeck({ articles }: { articles: HeroArticle[] }) {
             className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full items-center justify-center bg-surface-alt">
+          <div className="absolute inset-0 grid place-items-center bg-surface-alt">
             <ImageIcon className="h-16 w-16 text-muted" aria-hidden="true" />
           </div>
         )}
@@ -75,9 +75,9 @@ export function HeroDeck({ articles }: { articles: HeroArticle[] }) {
             the dominant lower gradient keeps white headline type fully legible. */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/0" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/70 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-8 lg:p-10">
+        <div className="hero-story-copy relative text-white">
           <div className="flex items-center gap-3">
-            <span className="editorial-kicker !bg-white !text-foreground dark:!bg-white">
+            <span className="editorial-kicker rounded-sm bg-white !px-2 !py-0.5 !text-[#172230]">
               {leadKicker}
             </span>
             <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-white/85">
@@ -89,7 +89,7 @@ export function HeroDeck({ articles }: { articles: HeroArticle[] }) {
             </span>
           </div>
           <h1
-            className="mt-3 max-w-3xl text-[1.75rem] font-black leading-[1.5] sm:text-[2.5rem] lg:text-[3rem]"
+            className="hero-headline mt-3 max-w-3xl font-extrabold"
             style={{ fontFamily: "var(--font-nepali-serif)" }}
           >
             <Link
@@ -149,7 +149,7 @@ export function HeroDeck({ articles }: { articles: HeroArticle[] }) {
                 key={article.id}
                 className="group min-w-0 overflow-hidden"
               >
-                <div className="relative aspect-[16/10] overflow-hidden bg-surface-alt">
+                <div className="relative aspect-[16/10] overflow-hidden rounded-[var(--media-radius)] bg-surface-alt">
                   {article.featured_image ? (
                     <ImageWithFallback
                       src={article.featured_image}

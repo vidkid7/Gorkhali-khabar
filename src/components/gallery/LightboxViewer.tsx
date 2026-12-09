@@ -91,7 +91,7 @@ export function LightboxViewer({ images, initialIndex = 0, onClose }: LightboxVi
       aria-modal="true"
       aria-label="Gallery image viewer"
       tabIndex={-1}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
+      className="gallery-lightbox fixed inset-0 flex items-center justify-center bg-black/95"
     >
       {/* Close button */}
       <button
@@ -112,7 +112,7 @@ export function LightboxViewer({ images, initialIndex = 0, onClose }: LightboxVi
       {images.length > 1 && (
         <button
           onClick={goPrev}
-          className="absolute left-4 z-10 w-12 h-12 rounded-full bg-white/20 text-white text-2xl flex items-center justify-center hover:bg-white/30 transition-colors"
+          className="gallery-prev absolute left-4 z-10 w-12 h-12 rounded-full bg-white/20 text-white text-2xl flex items-center justify-center hover:bg-white/30 transition-colors"
           aria-label="Previous image"
         >
           <ChevronLeft className="h-6 w-6" />
@@ -120,26 +120,26 @@ export function LightboxViewer({ images, initialIndex = 0, onClose }: LightboxVi
       )}
 
       {/* Image */}
-      <div className="max-w-[90vw] max-h-[85vh] flex flex-col items-center">
+      <figure>
         <Image
           src={current.url}
           alt={current.caption || "Gallery image"}
           width={1600}
           height={1200}
-          className="max-w-full max-h-[75vh] object-contain"
+          sizes="(max-width: 768px) 100vw, 90vw"
         />
         {current.caption && (
-          <p className="mt-3 text-white/80 text-sm text-center max-w-xl">
+          <figcaption className="mt-3 text-center text-sm text-white/90">
             {current.caption}
-          </p>
+          </figcaption>
         )}
-      </div>
+      </figure>
 
       {/* Next button */}
       {images.length > 1 && (
         <button
           onClick={goNext}
-          className="absolute right-4 z-10 w-12 h-12 rounded-full bg-white/20 text-white text-2xl flex items-center justify-center hover:bg-white/30 transition-colors"
+          className="gallery-next absolute right-4 z-10 w-12 h-12 rounded-full bg-white/20 text-white text-2xl flex items-center justify-center hover:bg-white/30 transition-colors"
           aria-label="Next image"
         >
           <ChevronRight className="h-6 w-6" />

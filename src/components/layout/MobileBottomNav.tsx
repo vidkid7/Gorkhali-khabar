@@ -18,9 +18,20 @@ export function MobileBottomNav() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (searchOpen && inputRef.current) {
-      setTimeout(() => inputRef.current?.focus(), 100);
+    if (!searchOpen) return;
+
+    const previousFocus = document.activeElement;
+    inputRef.current?.focus();
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setSearchOpen(false);
     }
+
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    };
   }, [searchOpen]);
 
   if (pathname?.startsWith("/admin")) return null;
@@ -85,7 +96,6 @@ export function MobileBottomNav() {
                     setSearchOpen(false);
                     router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
                   }
-                  if (e.key === "Escape") setSearchOpen(false);
                 }}
                 aria-label={t("common.searchNews")}
                 placeholder={t("common.searchNews")}
@@ -122,7 +132,7 @@ export function MobileBottomNav() {
       )}
 
       {/* Bottom nav bar */}
-      <nav className="mobile-bottom-nav">
+      <nav className="mobile-bottom-nav" aria-label={t("common.menu")}>
         {navItems.map((item) => {
           const active = item.key === "latest" ? pathname === "/" : item.href ? isActive(item.href) : false;
           const content = (

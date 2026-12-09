@@ -23,7 +23,7 @@ export default async function TermsOfServicePage() {
       <main className="public-page-shell mx-auto max-w-4xl px-4 py-8">
         <PublicPageHeader title="सेवा सर्तहरू" eyebrow="Terms" description={`${siteNameNe} प्रयोग गर्दा लागू हुने नियम र जिम्मेवारीहरू।`} breadcrumbs={[{ label: "गृहपृष्ठ", href: "/" }, { label: "सेवा सर्तहरू" }]} />
 
-        <article className="document-prose prose max-w-none">
+        <article className="document-prose reading-copy utility-panel">
           {/* Nepali */}
           <section className="mb-12">
             <h2 className="sr-only">सेवा सर्तहरू</h2>

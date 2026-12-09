@@ -124,7 +124,7 @@ export default async function ArticlePage({ params }: Props) {
   return (
     <>
       <Header />
-      <main className="mx-auto max-w-7xl px-3 sm:px-4 py-4 sm:py-6 pb-safe">
+      <main className="public-page-shell mx-auto max-w-7xl pb-safe">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Image from "next/image";
+import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { useParams } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -91,18 +91,18 @@ export default function GallerySlugPage() {
               <button
                 key={img.id}
                 onClick={() => setLightboxIndex(idx)}
-                className="group relative aspect-[4/3] cursor-pointer overflow-hidden rounded-[6px]"
+                className="media-card group relative aspect-[4/3] cursor-pointer"
                 style={{ background: "var(--border)" }}
               >
-                <Image
+                <ImageWithFallback
                   src={img.url}
                   alt={img.caption || "Gallery image"}
-                  width={800}
-                  height={600}
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  fill
+                  sizes="(max-width: 639px) 50vw, (max-width: 767px) 33vw, 25vw"
+                  className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 />
                 {img.caption && (
-                  <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="media-card-caption absolute inset-x-0 bottom-0 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100">
                     <p className="text-white text-xs line-clamp-2">{img.caption}</p>
                   </div>
                 )}

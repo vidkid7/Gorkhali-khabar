@@ -56,7 +56,7 @@ export default function ForexPage() {
   return (
     <>
       <Header />
-      <div className="mx-auto max-w-6xl px-4 py-8" style={{ minHeight: "100vh" }}>
+      <main className="service-page mx-auto max-w-6xl px-4 py-8">
         <PublicPageHeader title={mn("विदेशी विनिमय दर", "Foreign Exchange Rates")} eyebrow="Finance" description={mn("नेपाल राष्ट्र बैंकको विनिमय दर", "Nepal Rastra Bank exchange rates")} breadcrumbs={[{ label: mn("गृहपृष्ठ", "Home"), href: "/" }, { label: mn("विनिमय दर", "Forex") }]} />
 
         <PatroTabs />
@@ -124,7 +124,7 @@ export default function ForexPage() {
         <p className="text-xs mt-4 text-center" style={{ color: "var(--muted)" }}>
           {mn("स्रोत: नेपाल राष्ट्र बैंक", "Source: Nepal Rastra Bank")}
         </p>
-      </div>
+      </main>
       <Footer />
     </>
   );

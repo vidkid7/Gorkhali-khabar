@@ -106,7 +106,7 @@ export default function ProfilePage() {
     return (
       <>
         <Header />
-        <main className="mx-auto max-w-7xl px-4 py-6">
+        <main className="public-page-shell mx-auto max-w-7xl">
           <div className="animate-pulse space-y-6">
             <div className="skeleton h-8 w-48" />
             <div className="skeleton h-32 w-full max-w-md" />
@@ -122,7 +122,7 @@ export default function ProfilePage() {
   return (
     <>
       <Header />
-      <main className="mx-auto max-w-7xl px-4 py-6">
+      <main className="public-page-shell mx-auto max-w-7xl">
         <PublicPageHeader title={t("common.profile")} eyebrow="Account" description={t("common.bookmarks")} breadcrumbs={[{ label: t("common.home"), href: "/" }, { label: t("common.profile") }]} />
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">

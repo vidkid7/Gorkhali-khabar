@@ -52,7 +52,7 @@ export default function SearchPage() {
         <>
           <Header />
           <main className="mx-auto max-w-7xl px-4 py-6 pb-safe">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => (
                 <ArticleCardSkeleton key={i} />
               ))}
@@ -148,7 +148,7 @@ function SearchContent() {
       <Header />
       <main className="public-page-shell mx-auto max-w-7xl px-4 py-8 pb-safe">
         <PublicPageHeader title={t("common.search").replace("...", "")} description={query ? `"${query}"` : undefined} breadcrumbs={[{ label: t("common.home"), href: "/" }, { label: t("common.search") }]} actions={
-          <form onSubmit={handleSubmit} className="flex w-full gap-2 sm:min-w-[24rem]" role="search">
+          <form onSubmit={handleSubmit} className="flex w-full max-w-lg gap-2 sm:w-[min(25rem,55vw)]" role="search">
             <input
               id="search-page-query"
               name="q"
@@ -157,10 +157,10 @@ function SearchContent() {
               onChange={(e) => setInputValue(e.target.value)}
               aria-label={t("common.searchNews")}
               placeholder={t("common.search")}
-              className="min-w-0 flex-1 rounded-[4px] border border-border bg-surface px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+              className="input min-w-0 flex-1"
               autoFocus
             />
-            <button type="submit" className="btn-primary shrink-0 px-5">
+            <button type="submit" className="btn-primary shrink-0 px-3 sm:px-5">
               {t("common.search").replace("...", "")}
             </button>
           </form>

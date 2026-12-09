@@ -24,9 +24,9 @@ export function ImageWithFallback({
   fill,
   ...props
 }: ImageWithFallbackProps) {
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<ImageProps["src"] | null>(null);
 
-  if (failed) {
+  if (failedSrc === props.src) {
     return (
       <div
         role="img"
@@ -47,7 +47,7 @@ export function ImageWithFallback({
       fill={fill}
       alt={alt}
       onError={(event) => {
-        setFailed(true);
+        setFailedSrc(props.src);
         onError?.(event);
       }}
     />

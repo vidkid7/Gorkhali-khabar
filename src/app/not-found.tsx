@@ -7,15 +7,9 @@ export default function NotFound() {
   const { t } = useLanguage();
   
   return (
-    <div className="min-h-screen bg-background px-4 py-12">
-      <div className="utility-panel mx-auto w-full max-w-lg p-8 text-center">
-        {/* 404 Number */}
-        <div className="relative mb-8">
-          <span className="text-[9rem] font-black leading-none text-border select-none">404</span>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-4xl font-black text-accent">404</span>
-          </div>
-        </div>
+    <main className="account-shell">
+      <div className="utility-panel account-panel text-center">
+        <p className="mb-4 text-5xl font-extrabold tabular-nums text-accent">404</p>
 
         {/* Message */}
         <h1 className="text-2xl font-bold text-foreground mb-3" style={{ fontFamily: "var(--font-nepali-serif)" }}>
@@ -53,6 +47,6 @@ export default function NotFound() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

@@ -199,14 +199,6 @@ html {
   font-size: var(--base-font-size);
 }
 
-/* Scale up slightly on larger screens */
-@media (min-width: 1024px) {
-  :root { --base-font-size: 17px; }
-}
-@media (min-width: 1280px) {
-  :root { --base-font-size: 18px; }
-}
-
 /* ─── Base Styles ─── */
 body {
   background: var(--background);
@@ -1345,14 +1337,6 @@ img:not([data-nimg]) {
   }
 }
 
-/* ─── Article page mobile padding ─── */
-@media (max-width: 768px) {
-  main {
-    padding-left: 0.75rem;
-    padding-right: 0.75rem;
-  }
-}
-
 .accent-gradient {
   background: var(--accent-gradient);
 }
@@ -1421,7 +1405,7 @@ img:not([data-nimg]) {
 [lang="ne"] h4,
 [lang="ne"] h5,
 [lang="ne"] h6 {
-  line-height: 1.6 !important;
+  line-height: 1.6;
   /* Padding so ascenders aren't flush against the container edge */
   padding-top: 0.1em;
   padding-bottom: 0.05em;
@@ -1455,9 +1439,7 @@ img:not([data-nimg]) {
 
 /* 6. Override Tailwind's tight/snug leading when used on Devanagari text.
    Since lang="ne" is on <html>, these will always be Devanagari. */
-.leading-tight   { line-height: 1.6 !important; }
-.leading-snug    { line-height: 1.6 !important; }
-.leading-normal  { line-height: 1.6; }
+html[lang="ne"] :is(.leading-tight, .leading-snug, .leading-normal) { line-height: 1.6; }
 
 
 /* ═══════════════════════════════════════════════

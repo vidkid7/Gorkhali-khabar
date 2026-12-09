@@ -62,7 +62,7 @@ export default function RashifalPage() {
   return (
     <>
       <Header />
-      <div className="mx-auto max-w-6xl px-4 py-8" style={{ minHeight: "100vh" }}>
+      <main className="service-page mx-auto max-w-6xl px-4 py-8">
         <PublicPageHeader title={mn("आजको राशिफल", "Today's Horoscope")} eyebrow="Horoscope" description={mn("दैनिक राशिफल — तपाईंको राशि छान्नुहोस्", "Daily horoscope: select your zodiac sign")} breadcrumbs={[{ label: mn("गृहपृष्ठ", "Home"), href: "/" }, { label: mn("राशिफल", "Horoscope") }]} />
 
         <PatroTabs />
@@ -134,7 +134,7 @@ export default function RashifalPage() {
             </button>
           </div>
         )}
-      </div>
+      </main>
       <Footer />
     </>
   );

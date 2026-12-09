@@ -40,14 +40,14 @@ export default function HolidaysPage() {
   return (
     <>
       <Header />
-      <div className="mx-auto max-w-6xl px-4 py-8" style={{ minHeight: "100vh" }}>
+      <main className="service-page mx-auto max-w-6xl px-4 py-8">
         <PublicPageHeader title={mn("सार्वजनिक बिदाहरू", "Public Holidays")} eyebrow="Calendar" description={mn("बि.सं. र सार्वजनिक बिदाहरूको सूची", "Browse public holidays by Bikram Sambat year")} countLabel={mn(`बि.सं. ${toNepaliNums(year)} — ${toNepaliNums(publicCount)} सार्वजनिक बिदाहरू`, `BS ${year} — ${publicCount} public holidays`)} breadcrumbs={[{ label: mn("गृहपृष्ठ", "Home"), href: "/" }, { label: mn("बिदाहरू", "Holidays") }]} />
 
         <PatroTabs />
 
         {/* Year selector + filters */}
         <div className="flex flex-wrap items-center gap-3 mb-6">
-          <select value={year} onChange={e => setYear(+e.target.value)}
+          <select aria-label={mn("वर्ष", "Year")} value={year} onChange={e => setYear(+e.target.value)}
             className="text-sm px-3 py-2 rounded-lg border"
             style={{ background: "var(--surface)", color: "var(--foreground)", borderColor: "var(--border)" }}>
             {[2081, 2082, 2083, 2084].map(y => (
@@ -115,7 +115,7 @@ export default function HolidaysPage() {
             );
           })}
         </div>
-      </div>
+      </main>
       <Footer />
     </>
   );

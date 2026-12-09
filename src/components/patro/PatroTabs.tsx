@@ -19,7 +19,7 @@ export function PatroTabs() {
   const { language } = useLanguage();
 
   return (
-    <nav className="no-scrollbar mb-6 flex gap-1 overflow-x-auto border-b border-border" aria-label={language === "ne" ? "पात्रो सेवाहरू" : "Patro services"}>
+    <nav className="tab-rail" aria-label={language === "ne" ? "पात्रो सेवाहरू" : "Patro services"}>
       {TABS.map((tab) => {
         const active = pathname === tab.href;
         return (
@@ -27,7 +27,7 @@ export function PatroTabs() {
             key={tab.key}
             href={tab.href}
             aria-current={active ? "page" : undefined}
-            className="flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2 text-xs font-semibold transition-colors"
+            className="flex items-center gap-1.5 whitespace-nowrap border-b-2 text-sm font-semibold transition-colors"
             style={{
               borderColor: active ? "var(--primary)" : "transparent",
               color: active ? "var(--primary)" : "var(--muted)",

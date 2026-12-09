@@ -250,16 +250,16 @@ export default function AdminMediaPage() {
       {loadingFiles && files.length === 0 ? (
         <div className="text-center py-12" style={{ color: "var(--muted)" }}>Loading media files...</div>
       ) : files.length > 0 ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {files.map((file) => (
-            <div key={file.id} className="rounded-lg overflow-hidden" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
-              <div className="aspect-square relative" style={{ background: "var(--border)" }}>
+            <div key={file.id} className="editorial-card overflow-hidden">
+              <div className="relative aspect-[4/3] bg-surface-alt">
                 {file.mime_type.startsWith("image/") ? (
                   <ImageWithFallback
                     src={file.url}
                     alt={file.alt_text || file.original_name}
                     fill
-                    className="object-cover"
+                    className="object-contain p-2"
                     sizes="(max-width: 768px) 50vw, 20vw"
                   />
                 ) : file.mime_type.startsWith("video/") ? (
@@ -272,7 +272,7 @@ export default function AdminMediaPage() {
                   </div>
                 )}
               </div>
-              <div className="p-2 space-y-1">
+              <div className="min-w-0 space-y-2 p-3">
                 <p className="text-xs font-medium truncate" style={{ color: "var(--foreground)" }}>
                   {file.original_name}
                 </p>
@@ -284,7 +284,7 @@ export default function AdminMediaPage() {
                       value={editAltText}
                       onChange={(e) => setEditAltText(e.target.value)}
                       placeholder="Alt text"
-                      className="flex-1 px-1 py-0.5 rounded text-xs"
+                      className="min-w-0 flex-1 rounded px-2 py-1 text-xs"
                       style={inputStyle}
                     />
                     <button onClick={() => updateAltText(file.id)}

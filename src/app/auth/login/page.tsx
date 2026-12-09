@@ -69,13 +69,13 @@ function LoginForm() {
   const siteName = language === "en" ? config.site_name.en : config.site_name.ne;
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12" style={{ background: "var(--background)" }}>
-      <div className="card w-full max-w-md p-8">
+    <main className="account-shell">
+      <div className="utility-panel account-panel">
         <div className="text-center mb-6">
           {config.site_logo && (
             <div className="flex justify-center mb-4">
-              <div className="relative w-16 h-16 rounded-xl bg-white shadow-sm overflow-hidden ring-1 ring-border p-1">
-                <Image src={config.site_logo} alt={siteName} fill className="object-contain" />
+              <div className="account-logo relative rounded-lg bg-white ring-1 ring-border">
+                <Image src={config.site_logo} alt={siteName} fill sizes="176px" className="object-contain p-1.5" />
               </div>
             </div>
           )}
@@ -208,7 +208,7 @@ function LoginForm() {
         </p>
         )}
       </div>
-    </div>
+    </main>
   );
 }
 

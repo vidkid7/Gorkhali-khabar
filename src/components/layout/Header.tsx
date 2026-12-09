@@ -122,14 +122,7 @@ export function Header() {
 
   const mainNav = navItems.filter((item) => item.group === "primary");
   const moreNav = navItems.filter((item) => item.group === "secondary");
-  const specialNav = navItems.filter((item) => item.group === "service").map((item) => ({
-    ...item,
-    color: {
-      patro: "#D60000",
-      shareMarket: "#07579B",
-      horoscope: "#980000",
-    }[item.key] || "#07579B",
-  }));
+  const specialNav = navItems.filter((item) => item.group === "service");
   const navLabel = (item: (typeof navItems)[number]) =>
     item.label ? (language === "en" && item.label_en ? item.label_en : item.label) : t(`nav.${item.key}`);
   const moreRef = useRef<HTMLDivElement>(null);
@@ -259,8 +252,8 @@ export function Header() {
         className="site-utility-row hidden overflow-hidden border-b border-border transition-all duration-300 md:block"
         style={{ maxHeight: scrolled ? 0 : 48, opacity: scrolled ? 0 : 1 }}
       >
-        <div style={{ height: 3, background: "var(--accent)" }} />
-        <div className="mx-auto flex min-h-[42px] max-w-7xl items-center justify-between gap-4 px-3 sm:px-4">
+        <div style={{ height: 3, background: "var(--solid-accent)" }} />
+        <div className="site-container flex min-h-[42px] items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3 text-xs text-muted" style={{ fontFamily: "var(--font-latin)" }}>
             <span className="truncate">
               {today
@@ -329,7 +322,7 @@ export function Header() {
                 <Link
                   href="/auth/register"
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white transition-colors whitespace-nowrap"
-                  style={{ background: "var(--accent)" }}
+                  style={{ background: "var(--solid-accent)" }}
                 >
                   <UserPlus className="h-3.5 w-3.5" />
                   {t("common.readerRegister")}
@@ -351,13 +344,13 @@ export function Header() {
           borderBottom: "1px solid var(--border)",
         }}
       >
-        <div className="mx-auto max-w-[1600px] px-3 sm:px-4 flex items-center justify-between gap-3 min-h-[68px] py-1.5">
+        <div className="site-container flex items-center justify-between min-h-[68px] py-1.5">
 
           {/* Brand wordmark — always visible in the primary nav */}
           <Link
             href="/"
             aria-label={siteName}
-            className="flex w-[150px] items-center gap-2 shrink-0 site-primary-nav__brand sm:w-auto"
+            className="site-primary-nav__brand flex shrink-0 items-center"
           >
             <BrandWordmark priority compact className="h-8 sm:h-9 w-auto" />
           </Link>
@@ -378,14 +371,15 @@ export function Header() {
             {/* "More" dropdown */}
             <div className="relative" ref={moreRef}>
               <button
-                onClick={(e) => { e.stopPropagation(); setMoreOpen(!moreOpen); }}
+                onClick={() => setMoreOpen(!moreOpen)}
+                aria-expanded={moreOpen}
                 className="site-more-button px-3 py-3 font-semibold text-sm text-nav-text hover:text-accent transition-colors whitespace-nowrap flex items-center gap-1"
               >
                 {t("nav.more")}
                 <svg className={`h-3.5 w-3.5 transition-transform duration-200 ${moreOpen ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path d="M19 9l-7 7-7-7" /></svg>
               </button>
               {moreOpen && (
-                <div className="absolute top-full left-0 mt-1 w-56 rounded-xl shadow-xl py-1.5 z-50 border animate-slideDown bg-surface border-border">
+                <div className="absolute top-full left-0 z-50 mt-1 max-h-[min(32rem,65dvh)] w-56 overflow-y-auto rounded-xl border border-border bg-surface py-1.5 shadow-xl">
                   {moreNav.map((item) => (
                     <Link
                       key={item.key}
@@ -423,13 +417,13 @@ export function Header() {
           {/* Right controls */}
           <div className="site-primary-nav__controls flex items-center gap-2 ml-auto shrink-0">
             {/* Special nav (desktop) — clean monochrome pills with brand color accents */}
-            <div className="hidden 2xl:flex items-center gap-1.5">
+            <div className="site-primary-nav__services hidden">
               {specialNav.map((item) => (
                 <Link
                   key={item.key}
                   href={item.href}
                   className="flex items-center gap-1 px-2.5 py-1.5 font-semibold text-xs rounded-md transition-all hover:bg-surface-alt whitespace-nowrap border border-transparent hover:border-border"
-                  style={{ color: item.color }}
+                  style={{ color: "var(--primary)" }}
                   aria-current={isNavActive(item.href) ? "page" : undefined}
                 >
                   {item.key === "patro" && <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>}
@@ -485,6 +479,8 @@ export function Header() {
               onClick={() => setSidebarOpen(true)}
               className="p-2 rounded-md hover:bg-surface-alt text-foreground transition-colors"
               aria-label={t("common.menu")}
+              aria-expanded={sidebarOpen}
+              aria-haspopup="dialog"
             >
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path d="M4 6h16M4 12h16M4 18h16" /></svg>
             </button>
@@ -494,9 +490,9 @@ export function Header() {
 
       {/* ══════════ TIER 4: Trending topics and search ══════════ */}
       <div className="border-b border-border" style={{ background: "var(--surface-alt)" }}>
-        <div className="mx-auto max-w-7xl px-3 sm:px-4 flex items-center gap-3 min-h-[42px] py-1.5">
+        <div className="site-container flex items-center gap-3 min-h-[42px] py-1.5">
           {/* Trending label */}
-          <span className="flex items-center gap-1.5 shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold text-white" style={{ background: "var(--accent)" }}>
+          <span className="flex items-center gap-1.5 shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold text-white" style={{ background: "var(--solid-accent)" }}>
             <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
             <span className="hidden xs:inline">{t("common.trending")}</span>
           </span>
@@ -504,7 +500,7 @@ export function Header() {
           {/* Trending topics marquee auto-scroll */}
           <div className="flex-1 min-w-0 overflow-hidden">
             {trendingLoading ? (
-              <div className="flex items-center gap-3" aria-label={language === "en" ? "Loading trending stories" : "ट्रेन्डिङ समाचार लोड हुँदैछ"}>
+              <div className="flex items-center gap-3" role="status" aria-label={language === "en" ? "Loading trending stories" : "ट्रेन्डिङ समाचार लोड हुँदैछ"}>
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div key={i} className="flex items-center gap-1.5 shrink-0 animate-pulse" aria-hidden="true">
                     <div className="w-6 h-6 rounded-full bg-muted" />
@@ -610,7 +606,7 @@ export function Header() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Sidebar header */}
-            <div className="flex items-center justify-between px-4 h-14 border-b border-border shrink-0" style={{ background: "var(--accent)" }}>
+            <div className="flex items-center justify-between px-4 h-14 border-b border-border shrink-0" style={{ background: "var(--solid-accent)" }}>
               <span className="font-bold text-white">{siteName}</span>
               <button ref={drawerCloseButtonRef} onClick={() => setSidebarOpen(false)} className="p-2 rounded hover:bg-white/20 text-white" aria-label={t("common.close")}>
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path d="M6 18L18 6M6 6l12 12"/></svg>
@@ -707,7 +703,7 @@ export function Header() {
                   </Link>
                   <Link
                     href="/auth/register"
-                    className="flex items-center justify-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-accent-hover"
+                    className="flex items-center justify-center gap-1.5 rounded-lg bg-[var(--solid-accent)] px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-[var(--solid-accent-hover)]"
                     onClick={() => setSidebarOpen(false)}
                   >
                     <UserPlus className="h-3.5 w-3.5" />
@@ -745,7 +741,7 @@ export function Header() {
             <div className="border-t border-border px-4 py-3 shrink-0">
               <button
                 onClick={() => { setLanguage(language === "ne" ? "en" : "ne"); setSidebarOpen(false); }}
-                className="w-full py-2.5 text-sm font-bold text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors"
+                className="w-full py-2.5 text-sm font-bold text-white bg-[var(--solid-accent)] hover:bg-[var(--solid-accent-hover)] rounded-lg transition-colors"
               >
                 {language === "ne" ? "ENGLISH EDITION" : "\u0928\u0947\u092A\u093E\u0932\u0940 \u0938\u0902\u0938\u094D\u0915\u0930\u0923"}
               </button>
