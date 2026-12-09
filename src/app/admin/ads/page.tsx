@@ -81,7 +81,7 @@ export default function AdminAdsPage() {
 
   const loadAds = useCallback(async () => {
     try {
-      const res = await fetch("/api/v1/ads");
+      const res = await fetch("/api/v1/ads?includeAll=true");
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.success) setAds(json.data || []);
       else showMessage(json.error || "Unable to load advertisements.", "error");
@@ -260,12 +260,12 @@ export default function AdminAdsPage() {
             <h2 className="text-lg font-bold" style={{ color: "var(--foreground)" }}>Create Advertisement</h2>
             <form onSubmit={createAd} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <div>
-                <label className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Title *</label>
-                <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ad title" className={inputCls} style={inputStyle} required />
+                <label htmlFor="ad-title" className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Title *</label>
+                <input id="ad-title" name="title" type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ad title" className={inputCls} style={inputStyle} required />
               </div>
               <div>
-                <label className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Position *</label>
-                <select value={positionId} onChange={(e) => setPositionId(e.target.value)} className={inputCls} style={inputStyle} required>
+                <label htmlFor="ad-position" className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Position *</label>
+                <select id="ad-position" name="position_id" value={positionId} onChange={(e) => setPositionId(e.target.value)} className={inputCls} style={inputStyle} required>
                   <option value="">Select position...</option>
                   {positions.filter(p => p.is_active).map((p) => (
                     <option key={p.id} value={p.id}>{p.name} ({p.type})</option>
@@ -273,14 +273,14 @@ export default function AdminAdsPage() {
                 </select>
               </div>
               <div>
-                <label className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Target URL *</label>
-                <input type="url" value={targetUrl} onChange={(e) => setTargetUrl(e.target.value)} placeholder="https://..." className={inputCls} style={inputStyle} required />
+                <label htmlFor="ad-target-url" className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Target URL *</label>
+                <input id="ad-target-url" name="target_url" type="url" value={targetUrl} onChange={(e) => setTargetUrl(e.target.value)} placeholder="https://..." className={inputCls} style={inputStyle} required />
               </div>
               <div className="sm:col-span-2 lg:col-span-3">
-                <label className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Image</label>
+                <label htmlFor="ad-image-url" className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Image</label>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <input type="url" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="Image URL or upload..." className={`${inputCls} flex-1`} style={inputStyle} />
-                  <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+                  <input id="ad-image-url" name="image_url" type="url" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="Image URL or upload..." className={`${inputCls} flex-1`} style={inputStyle} />
+                  <input id="ad-image-file" name="image_file" ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
                   <button type="button" onClick={() => fileInputRef.current?.click()} disabled={uploading}
                     className="px-4 py-2.5 rounded-lg text-sm font-medium shrink-0 w-full sm:w-auto" style={{ background: "var(--primary)", color: "#fff", opacity: uploading ? 0.6 : 1 }}>
                     {uploading ? "Uploading..." : <span className="inline-flex items-center gap-2"><Upload className="h-4 w-4" />Upload</span>}
@@ -289,12 +289,12 @@ export default function AdminAdsPage() {
                 {imageUrl && <Image src={imageUrl} alt="Preview" width={600} height={200} className="mt-2 max-h-20 w-auto rounded-lg" />}
               </div>
               <div>
-                <label className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Start Date</label>
-                <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={inputCls} style={inputStyle} />
+                <label htmlFor="ad-start-date" className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Start Date</label>
+                <input id="ad-start-date" name="start_date" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={inputCls} style={inputStyle} />
               </div>
               <div>
-                <label className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>End Date</label>
-                <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={inputCls} style={inputStyle} />
+                <label htmlFor="ad-end-date" className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>End Date</label>
+                <input id="ad-end-date" name="end_date" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={inputCls} style={inputStyle} />
               </div>
               <div className="flex items-end">
                 <button type="submit" className="w-full px-4 py-2.5 rounded-lg text-sm font-bold"
@@ -366,25 +366,25 @@ export default function AdminAdsPage() {
             <h2 className="text-lg font-bold" style={{ color: "var(--foreground)" }}>Create Ad Position</h2>
             <form onSubmit={createPosition} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
-                <label className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Position Name *</label>
-                <input type="text" value={posName} onChange={(e) => setPosName(e.target.value)} placeholder="e.g. home-header" className={inputCls} style={inputStyle} required />
+                <label htmlFor="ad-position-name" className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Position Name *</label>
+                <input id="ad-position-name" name="name" type="text" value={posName} onChange={(e) => setPosName(e.target.value)} placeholder="e.g. home-header" className={inputCls} style={inputStyle} required />
               </div>
               <div>
-                <label className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Type *</label>
-                <select value={posType} onChange={(e) => setPosType(e.target.value)} className={inputCls} style={inputStyle}>
+                <label htmlFor="ad-position-type" className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Type *</label>
+                <select id="ad-position-type" name="type" value={posType} onChange={(e) => setPosType(e.target.value)} className={inputCls} style={inputStyle}>
                   {AD_POSITION_TYPES.map((t) => (
                     <option key={t.value} value={t.value}>{t.label}</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Width (px)</label>
-                <input type="number" value={posWidth} onChange={(e) => setPosWidth(e.target.value)} placeholder="728" className={inputCls} style={inputStyle} />
+                <label htmlFor="ad-position-width" className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Width (px)</label>
+                <input id="ad-position-width" name="width" type="number" value={posWidth} onChange={(e) => setPosWidth(e.target.value)} placeholder="728" className={inputCls} style={inputStyle} />
               </div>
               <div className="flex flex-col sm:flex-row sm:items-end gap-2">
                 <div className="flex-1">
-                  <label className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Height (px)</label>
-                  <input type="number" value={posHeight} onChange={(e) => setPosHeight(e.target.value)} placeholder="90" className={inputCls} style={inputStyle} />
+                  <label htmlFor="ad-position-height" className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Height (px)</label>
+                  <input id="ad-position-height" name="height" type="number" value={posHeight} onChange={(e) => setPosHeight(e.target.value)} placeholder="90" className={inputCls} style={inputStyle} />
                 </div>
                 <button type="submit" className="px-4 py-2.5 rounded-lg text-sm font-bold shrink-0 w-full sm:w-auto"
                   style={{ background: "var(--primary)", color: "#fff" }}>
