@@ -100,5 +100,14 @@ export async function getPublicNavItems(
     }));
 
   const defaults = PUBLIC_NAV_ITEMS.filter((item) => item.group !== "service");
-  return mergePublicNavItems(managed.length > 0 ? managed : defaults, location);
+  const managedHrefs = new Set(managed.map((item) => item.href));
+  const missingDefaults = defaults.filter((item) => !managedHrefs.has(item.href));
+
+  // Editorial menus are managed as optional additions. A partially configured
+  // menu must not remove the site's built-in topic navigation.
+  const navItems = location === "header"
+    ? [...managed, ...missingDefaults]
+    : managed.length > 0 ? managed : defaults;
+
+  return mergePublicNavItems(navItems, location);
 }

@@ -14,13 +14,12 @@ describe("getPublicNavItems", () => {
     const items = await getPublicNavItems({ get });
 
     expect(get).toHaveBeenCalledWith("/api/v1/menus?location=header");
-    expect(items).toEqual([
-      expect.objectContaining({ key: "home", group: "primary", label: "गृहपृष्ठ" }),
-      expect.objectContaining({ key: "patro", group: "service", href: "/patro" }),
-      expect.objectContaining({ key: "horoscope", group: "service", href: "/rashifal" }),
-      expect.objectContaining({ key: "shareMarket", group: "service", href: "/share-market" }),
-      expect.objectContaining({ key: "exchangeRate", group: "service", href: "/patro/forex" }),
-      expect.objectContaining({ key: "photoGallery", group: "service", href: "/galleries" }),
+    expect(items.find((item) => item.key === "home")).toEqual(
+      expect.objectContaining({ group: "primary", label: "गृहपृष्ठ" }),
+    );
+    expect(items.filter((item) => item.group === "primary")).toHaveLength(6);
+    expect(items.filter((item) => item.group === "service").map((item) => item.href)).toEqual([
+      "/patro", "/rashifal", "/share-market", "/patro/forex", "/galleries",
     ]);
   });
 
@@ -70,5 +69,34 @@ describe("getPublicNavItems", () => {
     expect(items.find((item) => item.href === "/categories/anveshan")).toEqual(
       expect.objectContaining({ group: "secondary", label_en: "Investigations" }),
     );
+  });
+
+  it("keeps built-in topic navigation when the managed menu is partial", async () => {
+    const items = await getPublicNavItems({
+      get: vi.fn().mockResolvedValue([
+        { id: "editorial-desk", location: "header", label: "सम्पादकीय कक्ष", label_en: "Editorial desk", href: "/page/editorial-desk", sort_order: 90 },
+      ]),
+    });
+
+    expect(items.filter((item) => item.group === "primary").map((item) => item.href)).toEqual([
+      "/", "/categories/samachar", "/categories/rajniti", "/categories/arthatantra",
+      "/categories/khelkud", "/categories/bichar",
+    ]);
+    expect(items.find((item) => item.href === "/page/editorial-desk")).toEqual(
+      expect.objectContaining({ label: "सम्पादकीय कक्ष", label_en: "Editorial desk" }),
+    );
+  });
+
+  it("does not duplicate a built-in topic when it is managed", async () => {
+    const items = await getPublicNavItems({
+      get: vi.fn().mockResolvedValue([
+        { id: "managed-news", location: "header", label: "मुख्य समाचार", label_en: "Top news", href: "/categories/samachar", sort_order: 1 },
+      ]),
+    });
+
+    expect(items.filter((item) => item.href === "/categories/samachar")).toEqual([
+      expect.objectContaining({ key: "managed-news", label: "मुख्य समाचार" }),
+    ]);
+    expect(items.some((item) => item.href === "/categories/rajniti")).toBe(true);
   });
 });
