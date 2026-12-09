@@ -75,6 +75,8 @@ export function MobileBottomNav() {
               </svg>
               <input
                 ref={inputRef}
+                id="mobile-bottom-search"
+                name="q"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
@@ -85,6 +87,7 @@ export function MobileBottomNav() {
                   }
                   if (e.key === "Escape") setSearchOpen(false);
                 }}
+                aria-label={t("common.searchNews")}
                 placeholder={t("common.searchNews")}
                 className="flex-1 bg-transparent text-base outline-none"
                 style={{ color: "var(--foreground)" }}

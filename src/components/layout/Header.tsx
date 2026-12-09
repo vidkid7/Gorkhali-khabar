@@ -545,16 +545,19 @@ export function Header() {
           </div>
 
           {/* Inline search */}
-          <form onSubmit={handleSearch} className="hidden sm:flex items-center shrink-0">
+          <form onSubmit={handleSearch} className="hidden sm:flex items-center shrink-0" role="search">
             <div className="relative">
               <input
+                id="header-search-desktop"
+                name="q"
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label={t("common.searchNews")}
                 placeholder={t("common.searchNews")}
                 className="w-44 lg:w-56 pl-8 pr-3 py-1.5 text-xs border border-border rounded-full bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all"
               />
-              <button type="submit" className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-accent transition-colors">
+              <button type="submit" aria-label={t("common.search")} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-accent transition-colors">
                 <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
               </button>
             </div>
@@ -613,16 +616,19 @@ export function Header() {
 
             {/* Mobile search */}
             <div className="px-4 py-3 border-b border-border sm:hidden">
-              <form onSubmit={handleSearch}>
+              <form onSubmit={handleSearch} role="search">
                 <div className="relative">
                   <input
+                    id="header-search-mobile"
+                    name="q"
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
+                    aria-label={t("common.searchNews")}
                     placeholder={t("common.searchNews")}
                     className="w-full pl-3 pr-8 py-2 text-sm border border-border rounded-lg bg-surface-alt text-foreground focus:outline-none focus:ring-2 focus:ring-accent"
                   />
-                  <button type="submit" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-accent">
+                  <button type="submit" aria-label={t("common.search")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-accent">
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
                   </button>
                 </div>

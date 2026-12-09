@@ -148,11 +148,14 @@ function SearchContent() {
       <Header />
       <main className="public-page-shell mx-auto max-w-7xl px-4 py-8 pb-safe">
         <PublicPageHeader title={t("common.search").replace("...", "")} description={query ? `"${query}"` : undefined} breadcrumbs={[{ label: t("common.home"), href: "/" }, { label: t("common.search") }]} actions={
-          <form onSubmit={handleSubmit} className="flex w-full gap-2 sm:min-w-[24rem]">
+          <form onSubmit={handleSubmit} className="flex w-full gap-2 sm:min-w-[24rem]" role="search">
             <input
+              id="search-page-query"
+              name="q"
               type="search"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
+              aria-label={t("common.searchNews")}
               placeholder={t("common.search")}
               className="min-w-0 flex-1 rounded-[4px] border border-border bg-surface px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
               autoFocus
