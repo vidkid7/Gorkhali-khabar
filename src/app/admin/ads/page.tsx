@@ -261,7 +261,7 @@ export default function AdminAdsPage() {
             <form onSubmit={createAd} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <div>
                 <label htmlFor="ad-title" className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Title *</label>
-                <input id="ad-title" name="title" type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ad title" className={inputCls} style={inputStyle} required />
+                <input id="ad-title" name="title" autoComplete="off" type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ad title" className={inputCls} style={inputStyle} required />
               </div>
               <div>
                 <label htmlFor="ad-position" className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Position *</label>
@@ -367,7 +367,7 @@ export default function AdminAdsPage() {
             <form onSubmit={createPosition} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
                 <label htmlFor="ad-position-name" className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Position Name *</label>
-                <input id="ad-position-name" name="name" type="text" value={posName} onChange={(e) => setPosName(e.target.value)} placeholder="e.g. home-header" className={inputCls} style={inputStyle} required />
+                <input id="ad-position-name" name="name" autoComplete="off" type="text" value={posName} onChange={(e) => setPosName(e.target.value)} placeholder="e.g. home-header" className={inputCls} style={inputStyle} required />
               </div>
               <div>
                 <label htmlFor="ad-position-type" className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Type *</label>
