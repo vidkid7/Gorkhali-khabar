@@ -1,4 +1,5 @@
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { HomeArticle, HomePayload, HomepageSection } from "@/lib/home-api";
 
@@ -42,6 +43,26 @@ const articleInclude = {
 
 type IncludedArticle = Prisma.ArticleGetPayload<{ include: typeof articleInclude }>;
 
+type CategoryArticleRow = {
+  id: string;
+  title: string;
+  title_en: string | null;
+  slug: string;
+  excerpt: string | null;
+  excerpt_en: string | null;
+  featured_image: string | null;
+  reading_time: number | null;
+  published_at: Date;
+  view_count: number;
+  comment_count: number;
+  category_slug: string;
+  category_name: string;
+  category_name_en: string | null;
+  category_color: string;
+  author_name: string | null;
+  category_rank: number;
+};
+
 const publicArticleWhere = {
   status: "PUBLISHED",
   published_at: { not: null },
@@ -54,41 +75,91 @@ function toHomeArticle(article: IncludedArticle): HomeArticle {
   };
 }
 
-export async function getPublicHomePayload(): Promise<HomePayload> {
+function toCategoryHomeArticle(article: CategoryArticleRow): HomeArticle {
+  return {
+    id: article.id,
+    title: article.title,
+    title_en: article.title_en,
+    slug: article.slug,
+    excerpt: article.excerpt,
+    excerpt_en: article.excerpt_en,
+    featured_image: article.featured_image,
+    reading_time: article.reading_time,
+    published_at: article.published_at.toISOString(),
+    view_count: article.view_count,
+    comment_count: article.comment_count,
+    category: {
+      name: article.category_name,
+      name_en: article.category_name_en,
+      slug: article.category_slug,
+      color: article.category_color,
+    },
+    author: { name: article.author_name },
+  };
+}
+
+async function loadPublicHomePayload(): Promise<HomePayload> {
   const now = new Date();
   const recentSince = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
   const olderThan = new Date(now.getTime() - 12 * 60 * 60 * 1000);
-  const categoryEntries = await Promise.all(
-    Object.entries(categoryLimits).map(async ([slug, take]) => {
-      const articles = await prisma.article.findMany({
-        where: { ...publicArticleWhere, category: { slug } },
-        include: articleInclude,
-        orderBy: { published_at: "desc" },
-        take,
-      });
-      return [slug, articles.map(toHomeArticle)] as const;
-    }),
-  );
+
+  // One ranked query replaces 20 category-specific round trips. Homepage
+  // data is on the hot path for every visit, so keep each card list to its
+  // existing per-category limit and avoid returning article bodies.
+  const categoryArticlesQuery = prisma.$queryRaw<CategoryArticleRow[]>`
+    WITH ranked_articles AS (
+      SELECT
+        a."id",
+        a."title",
+        a."title_en",
+        a."slug",
+        a."excerpt",
+        a."excerpt_en",
+        a."featured_image",
+        a."reading_time",
+        a."published_at",
+        a."view_count",
+        a."comment_count",
+        c."slug" AS category_slug,
+        c."name" AS category_name,
+        c."name_en" AS category_name_en,
+        c."color" AS category_color,
+        u."name" AS author_name,
+        ROW_NUMBER() OVER (
+          PARTITION BY c."slug"
+          ORDER BY a."published_at" DESC, a."id" ASC
+        )::int AS category_rank
+      FROM "articles" a
+      INNER JOIN "categories" c ON c."id" = a."category_id"
+      INNER JOIN "users" u ON u."id" = a."author_id"
+      WHERE a."status" = 'PUBLISHED'
+        AND a."published_at" IS NOT NULL
+        AND c."slug" IN (${Prisma.join(Object.keys(categoryLimits))})
+    )
+    SELECT * FROM ranked_articles
+    WHERE category_rank <= 6
+    ORDER BY category_slug, category_rank
+  `;
 
   const [
+    categoryRows,
     featured,
     trending,
     mostCommented,
     olderArticles,
-    editorPicks,
     latestUpdates,
-    opinion,
     provinceArticles,
     breakingNews,
     matches,
     reels,
     galleries,
   ] = await Promise.all([
+    categoryArticlesQuery,
     prisma.article.findMany({
       where: { ...publicArticleWhere, is_featured: true },
       include: articleInclude,
       orderBy: { published_at: "desc" },
-      take: 5,
+      take: 8,
     }),
     prisma.article.findMany({
       where: { ...publicArticleWhere, published_at: { gte: recentSince } },
@@ -109,23 +180,10 @@ export async function getPublicHomePayload(): Promise<HomePayload> {
       take: 6,
     }),
     prisma.article.findMany({
-      where: { ...publicArticleWhere, is_featured: true },
-      include: articleInclude,
-      orderBy: { published_at: "desc" },
-      skip: 5,
-      take: 3,
-    }),
-    prisma.article.findMany({
       where: publicArticleWhere,
       include: articleInclude,
       orderBy: { published_at: "desc" },
       take: 8,
-    }),
-    prisma.article.findMany({
-      where: { ...publicArticleWhere, category: { slug: "bichar" } },
-      include: articleInclude,
-      orderBy: { published_at: "desc" },
-      take: 6,
     }),
     prisma.article.findMany({
       where: {
@@ -169,6 +227,19 @@ export async function getPublicHomePayload(): Promise<HomePayload> {
     }),
   ]);
 
+  const groupedCategoryArticles: Record<string, HomeArticle[]> = Object.fromEntries(
+    Object.keys(categoryLimits).map((slug) => [slug, []]),
+  );
+  for (const article of categoryRows) {
+    groupedCategoryArticles[article.category_slug]?.push(toCategoryHomeArticle(article));
+  }
+  const categoryGroups = Object.fromEntries(
+    Object.entries(categoryLimits).map(([slug, limit]) => [
+      slug,
+      groupedCategoryArticles[slug].slice(0, limit),
+    ]),
+  );
+
   const provinceGroups: Record<string, HomeArticle[]> = Object.fromEntries(
     Object.values(provinceSlugs).map((key) => [key, []]),
   );
@@ -179,22 +250,32 @@ export async function getPublicHomePayload(): Promise<HomePayload> {
 
   return {
     breakingNews,
-    featured: featured.map(toHomeArticle),
-    categoryGroups: Object.fromEntries(categoryEntries),
+    featured: featured.slice(0, 5).map(toHomeArticle),
+    categoryGroups,
     trending: trending.map(toHomeArticle),
     mostCommented: mostCommented.map(toHomeArticle),
     reels,
     matches,
     olderArticles: olderArticles.map(toHomeArticle),
-    editorPicks: editorPicks.map(toHomeArticle),
+    editorPicks: featured.slice(5).map(toHomeArticle),
     provinceGroups,
     latestUpdates: latestUpdates.map(toHomeArticle),
-    opinion: opinion.map(toHomeArticle),
+    opinion: groupedCategoryArticles.bichar.slice(0, 6),
     mediaHighlights: { reels: reels.slice(0, 6), galleries },
   };
 }
 
-export async function getActiveHomepageSections(): Promise<HomepageSection[]> {
+const getCachedPublicHomePayload = unstable_cache(
+  loadPublicHomePayload,
+  ["public-home-payload-v1"],
+  { revalidate: 30, tags: ["public-home"] },
+);
+
+export function getPublicHomePayload(): Promise<HomePayload> {
+  return getCachedPublicHomePayload();
+}
+
+async function loadActiveHomepageSections(): Promise<HomepageSection[]> {
   const sections = await prisma.homepageSection.findMany({
     where: { is_active: true },
     orderBy: { sort_order: "asc" },
@@ -203,4 +284,14 @@ export async function getActiveHomepageSections(): Promise<HomepageSection[]> {
     ...section,
     layout: section.layout as HomepageSection["layout"],
   }));
+}
+
+const getCachedActiveHomepageSections = unstable_cache(
+  loadActiveHomepageSections,
+  ["active-homepage-sections-v1"],
+  { revalidate: 30, tags: ["homepage-sections"] },
+);
+
+export function getActiveHomepageSections(): Promise<HomepageSection[]> {
+  return getCachedActiveHomepageSections();
 }

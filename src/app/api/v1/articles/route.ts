@@ -8,7 +8,29 @@ import { sanitizeArticleHtml } from "@/lib/html";
 import { buildPublicArticleWhere } from "@/lib/public-articles";
 import { cacheDel } from "@/lib/redis";
 import type { ApiResponse, PaginatedResponse } from "@/types";
-import type { Article } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
+
+const publicArticleListSelect = {
+  id: true,
+  slug: true,
+  title: true,
+  title_en: true,
+  excerpt: true,
+  excerpt_en: true,
+  featured_image: true,
+  reading_time: true,
+  view_count: true,
+  comment_count: true,
+  published_at: true,
+  category: {
+    select: { id: true, name: true, name_en: true, slug: true, color: true },
+  },
+  author: { select: { name: true } },
+} satisfies Prisma.ArticleSelect;
+
+type PublicArticleListItem = Prisma.ArticleGetPayload<{
+  select: typeof publicArticleListSelect;
+}>;
 
 export async function GET(request: NextRequest) {
   try {
@@ -26,24 +48,20 @@ export async function GET(request: NextRequest) {
         skip,
         take: pageSize,
         orderBy: { published_at: "desc" },
-        include: {
-          category: { select: { id: true, name: true, slug: true } },
-          author: { select: { id: true, name: true, image: true } },
-          tags: { include: { tag: { select: { id: true, name: true, slug: true } } } },
-        },
+        select: publicArticleListSelect,
       }),
       prisma.article.count({ where }),
     ]);
 
-    const result: PaginatedResponse<Article> = {
-      data: articles as Article[],
+    const result: PaginatedResponse<PublicArticleListItem> = {
+      data: articles,
       total,
       page,
       pageSize,
       totalPages: Math.ceil(total / pageSize),
     };
 
-    return NextResponse.json<ApiResponse<PaginatedResponse<Article>>>(
+    return NextResponse.json<ApiResponse<PaginatedResponse<PublicArticleListItem>>>(
       { success: true, data: result }
     );
   } catch (error) {

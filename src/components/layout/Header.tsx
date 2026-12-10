@@ -87,9 +87,14 @@ function CatIcon({ d, color }: { d: string; color: string }) {
 
 interface TrendingTopic {
   title: string;
+  title_en?: string | null;
   slug: string;
   image?: string;
 }
+
+let cachedTrendingTopics: TrendingTopic[] | null = null;
+let cachedTrendingAt = 0;
+const TRENDING_CACHE_MS = 60_000;
 
 export function Header() {
   const { language, setLanguage, t } = useLanguage();
@@ -166,20 +171,27 @@ export function Header() {
   // Fetch trending articles for the trending bar
   useEffect(() => {
     const controller = new AbortController();
-    setTrendingTopics([]);
-    setTrendingLoading(true);
+    const cachedTopics = cachedTrendingTopics;
+    const isFresh = Date.now() - cachedTrendingAt < TRENDING_CACHE_MS;
+    if (cachedTopics) {
+      setTrendingTopics(cachedTopics);
+      setTrendingLoading(false);
+    }
+    if (cachedTopics && isFresh) return () => controller.abort();
 
     fetch("/api/v1/articles?pageSize=8", { signal: controller.signal })
       .then((r) => r.json())
       .then((resp) => {
         const articles = Array.isArray(resp.data) ? resp.data : (resp.data?.data || []);
-        setTrendingTopics(
-          articles.slice(0, 8).map((a: Record<string, string>) => ({
-            title: language === "en" ? (a.title_en || a.title) : a.title,
+        const topics = articles.slice(0, 8).map((a: Record<string, string>) => ({
+            title: a.title,
+            title_en: a.title_en,
             slug: a.slug,
             image: a.featured_image || "",
-          }))
-        );
+          }));
+        cachedTrendingTopics = topics;
+        cachedTrendingAt = Date.now();
+        setTrendingTopics(topics);
       })
       .catch(() => {
         if (!controller.signal.aborted) setTrendingTopics([]);
@@ -189,7 +201,7 @@ export function Header() {
       });
 
     return () => controller.abort();
-  }, [language]);
+  }, []);
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -530,7 +542,7 @@ export function Header() {
                       )}
                     </div>
                     <span className="text-xs font-medium text-muted group-hover:text-accent transition-colors whitespace-nowrap max-w-[140px] truncate">
-                      {topic.title}
+                      {language === "en" && topic.title_en ? topic.title_en : topic.title}
                     </span>
                     <span className="text-muted-foreground text-xs">·</span>
                   </Link>

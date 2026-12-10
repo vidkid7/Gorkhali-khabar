@@ -428,7 +428,7 @@ a.editorial-card:focus-visible {
 .btn-primary, .btn-secondary, .btn-blue, .btn-danger {
   min-height: 2.625rem;
   border-radius: 0.5rem;
-  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  transition: background-color 100ms ease, border-color 100ms ease, box-shadow 100ms ease, transform 100ms ease;
 }
 
 .btn-primary { background: var(--solid-accent); color: var(--on-solid); }

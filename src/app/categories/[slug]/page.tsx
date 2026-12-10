@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import type { Metadata } from "next";
 import { apiClient } from "@/lib/api/client";
+import { getPublicCategories } from "@/lib/category-archive";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ArticleCard } from "@/components/articles/ArticleCard";
@@ -21,37 +24,31 @@ type Props = {
 
 const PAGE_SIZE = 12;
 
-async function getCategory(slug: string) {
-  const categories = await apiClient.get<Array<{
-    id: string;
-    name: string;
-    name_en?: string | null;
-    slug: string;
-    description?: string | null;
-    color?: string | null;
-  }>>("/api/v1/categories");
+const getCategory = cache(async (slug: string) => {
+  const categories = await getPublicCategories();
   return categories.find((category) => category.slug === slug) ?? null;
-}
+});
 
-async function getCategoryArticles(
-  categorySlug: string,
-  page: number
-) {
-  const response = await apiClient.get<{
-    data: HomeArticle[];
-    total: number;
-    totalPages: number;
-  }>(`/api/v1/articles?category=${encodeURIComponent(categorySlug)}&page=${page}&pageSize=${PAGE_SIZE}`);
-  return {
-    articles: response.data.map((article) => ({
-      ...article,
-      category: { ...article.category, color: article.category?.color ?? "#07579B" },
-      author: article.author ?? {},
-    })),
-    total: response.total,
-    totalPages: response.totalPages,
-  };
-}
+const getCategoryArticles = unstable_cache(
+  async (categorySlug: string, page: number) => {
+    const response = await apiClient.get<{
+      data: HomeArticle[];
+      total: number;
+      totalPages: number;
+    }>(`/api/v1/articles?category=${encodeURIComponent(categorySlug)}&page=${page}&pageSize=${PAGE_SIZE}`);
+    return {
+      articles: response.data.map((article) => ({
+        ...article,
+        category: { ...article.category, color: article.category?.color ?? "#07579B" },
+        author: article.author ?? {},
+      })),
+      total: response.total,
+      totalPages: response.totalPages,
+    };
+  },
+  ["public-category-articles-v1"],
+  { revalidate: 30, tags: ["public-category-articles"] },
+);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -95,11 +92,7 @@ export default async function CategoryArchivePage({
 
   const category = await getCategory(slug);
   if (!category) notFound();
-
-  const { articles, total, totalPages } = await getCategoryArticles(
-    category.slug,
-    page
-  );
+  const { articles, total, totalPages } = await getCategoryArticles(category.slug, page);
 
   return (
     <>

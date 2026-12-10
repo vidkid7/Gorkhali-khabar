@@ -1,5 +1,7 @@
 import { Suspense } from "react";
+import { cache } from "react";
 import { notFound } from "next/navigation";
+import { unstable_cache } from "next/cache";
 import type { Metadata } from "next";
 import { apiClient } from "@/lib/api/client";
 import { Header } from "@/components/layout/Header";
@@ -41,15 +43,15 @@ type ArticleDetail = {
   tags: { name: string; name_en?: string | null; slug: string }[];
 };
 
-async function getArticle(slug: string) {
+const getArticle = cache(unstable_cache(async (slug: string) => {
   try {
     return await apiClient.get<ArticleDetail>(`/api/v1/articles/slug/${encodeURIComponent(slug)}`);
   } catch {
     return null;
   }
-}
+}, ["public-article-detail-v1"], { revalidate: 30, tags: ["public-articles"] }));
 
-async function getRelatedArticles(categorySlug: string, excludeId: string) {
+const getRelatedArticles = unstable_cache(async (categorySlug: string, excludeId: string) => {
   try {
     const response = await apiClient.get<{ data: ArticleDetail[] }>(
       `/api/v1/articles?category=${encodeURIComponent(categorySlug)}&pageSize=5`,
@@ -58,7 +60,7 @@ async function getRelatedArticles(categorySlug: string, excludeId: string) {
   } catch {
     return [];
   }
-}
+}, ["public-related-articles-v1"], { revalidate: 30, tags: ["public-articles"] });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

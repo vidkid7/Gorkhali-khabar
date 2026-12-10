@@ -1,16 +1,26 @@
 import type { Prisma } from "@prisma/client";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 
 export const TAG_ARCHIVE_PAGE_SIZE = 12;
 
-export async function getPublicTag(slug: string) {
+async function loadPublicTag(slug: string) {
   return prisma.tag.findUnique({
     where: { slug },
     select: { id: true, name: true, name_en: true, slug: true },
   });
 }
 
-export async function getPublicTagArticles(
+const getCachedPublicTag = unstable_cache(
+  loadPublicTag,
+  ["public-tag-v1"],
+  { revalidate: 60, tags: ["public-tags"] },
+);
+
+export const getPublicTag = cache((slug: string) => getCachedPublicTag(slug));
+
+async function loadPublicTagArticles(
   tagSlug: string,
   page: number,
   pageSize = TAG_ARCHIVE_PAGE_SIZE,
@@ -49,4 +59,18 @@ export async function getPublicTagArticles(
     total,
     totalPages: Math.ceil(total / pageSize),
   };
+}
+
+const getCachedPublicTagArticles = unstable_cache(
+  loadPublicTagArticles,
+  ["public-tag-articles-v1"],
+  { revalidate: 30, tags: ["public-tag-articles"] },
+);
+
+export function getPublicTagArticles(
+  tagSlug: string,
+  page: number,
+  pageSize = TAG_ARCHIVE_PAGE_SIZE,
+) {
+  return getCachedPublicTagArticles(tagSlug, page, pageSize);
 }

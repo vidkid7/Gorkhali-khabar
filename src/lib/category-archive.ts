@@ -1,6 +1,7 @@
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 
-export function getPublicCategories() {
+async function loadPublicCategories() {
   return prisma.category.findMany({
     where: { is_active: true },
     orderBy: [{ sort_order: "asc" }, { name: "asc" }],
@@ -13,4 +14,14 @@ export function getPublicCategories() {
       color: true,
     },
   });
+}
+
+const getCachedPublicCategories = unstable_cache(
+  loadPublicCategories,
+  ["public-categories-v1"],
+  { revalidate: 60, tags: ["public-categories"] },
+);
+
+export function getPublicCategories() {
+  return getCachedPublicCategories();
 }
