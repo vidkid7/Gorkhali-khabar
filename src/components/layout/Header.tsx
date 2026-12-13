@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useAppAuth } from "@/contexts/AuthContext";
@@ -12,7 +11,6 @@ import { useSiteConfig } from "@/contexts/SiteConfigContext";
 import { WeatherWidget } from "@/components/widgets/WeatherWidget";
 import { usePathname, useRouter } from "next/navigation";
 import { adminPath } from "@/lib/admin-path";
-import { publicArticlePath } from "@/lib/public-articles";
 import { User as UserIcon, LogIn, UserPlus } from "lucide-react";
 import { BrandWordmark } from "@/components/layout/BrandWordmark";
 import { getPublicNavItems, PUBLIC_NAV_ITEMS } from "@/components/layout/navigation-data";
@@ -26,14 +24,13 @@ const SIDEBAR_ITEMS = [
   { key: "khelkud", href: "/categories/khelkud", color: "#ea580c", d: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 4.3l1.35-.95c1.82.56 3.37 1.76 4.38 3.34l-.39 1.34-1.35.46L13 8.35V6.3zm-3.35-.95L11 6.3v2.05L7.01 10.5l-1.35-.46-.39-1.34c1.01-1.58 2.56-2.78 4.38-3.35zM7.08 17.11l-1.14.1C4.73 15.81 4 13.99 4 12c0-.12.01-.23.02-.35l1.02-.71 1.42.49L8.58 16l-1.5 1.11zm3.68 1.76c-.61-.11-1.19-.31-1.74-.57l.08-1.32 1.31-.97h3.18l1.31.97.08 1.32c-.55.26-1.13.46-1.74.57L12 17.73l-.24 1.14zm6.1-.87l-1.14-.1L14.42 16l2.12-4.57 1.42-.49 1.02.71c.01.12.02.23.02.35 0 1.99-.73 3.81-1.94 5.21z" },
   { key: "bichar", href: "/categories/bichar", color: "#b45309", d: "M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z" },
   { key: "lifestyle", href: "/categories/feature", color: "#0891b2", d: "M17.66 8L12 2.35 6.34 8C4.78 9.56 4 11.64 4 13.64s.78 4.11 2.34 5.67C7.9 20.87 9.95 21.66 12 21.66s4.1-.79 5.66-2.35C19.22 17.75 20 15.64 20 13.64S19.22 9.56 17.66 8z" },
-  { key: "entertainment", href: "/categories/bichitra", color: "#7c3aed", d: "M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" },
+  { key: "entertainment", href: "/categories/manoranjan", color: "#7c3aed", d: "M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" },
   { key: "rajniti", href: "/categories/rajniti", color: "#c30000", d: "M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z" },
   { key: "antarvaarta", href: "/categories/antarvaarta", color: "#1d4ed8", d: "M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z" },
   { key: "antarrashtriya", href: "/categories/antarrashtriya", color: "#4c1d95", d: "M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z" },
   { key: "sahitya", href: "/categories/sahitya", color: "#9a3412", d: "M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z" },
   { key: "prabidhi", href: "/categories/prabidhi", color: "#0e7490", d: "M22 9V7h-2V5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-2h2v-2h-2v-2h2v-2h-2V9h2zm-4 10H4V5h14v14zM6 13h5v4H6zm6-6h4v3h-4zM6 7h5v5H6zm6 4h4v6h-4z" },
   { key: "saptaahanta", href: "/categories/saptaahanta", color: "#3f6212", d: "M20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12 20 8.69zM12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z" },
-  { key: "shareMarket", href: "/share-market", color: "#1e40af", d: "M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z", isNew: true },
   { key: "health", href: "/categories/swasthya", color: "#15803d", d: "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z", isNew: true },
   { key: "patro", href: "/patro", color: "#c30000", d: "M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM9 10H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z", isNew: true },
   { key: "horoscope", href: "/rashifal", color: "#7c3aed", d: "M12 3L1 9l4 2.18V17h2v-4.82L9 13.4V17h2v-3l1-.54 1 .54V17h2v-3.6l2-1.22V11.18L22 9 12 3zm0 2.33l6.13 3.34L12 11.67 5.87 8.67 12 5.33z", isNew: true },
@@ -85,17 +82,6 @@ function CatIcon({ d, color }: { d: string; color: string }) {
 
 /* ─── Main Header Component ───────────────────────────────────────────── */
 
-interface TrendingTopic {
-  title: string;
-  title_en?: string | null;
-  slug: string;
-  image?: string;
-}
-
-let cachedTrendingTopics: TrendingTopic[] | null = null;
-let cachedTrendingAt = 0;
-const TRENDING_CACHE_MS = 60_000;
-
 export function Header() {
   const { language, setLanguage, t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
@@ -105,10 +91,7 @@ export function Header() {
   const pathname = usePathname();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [trendingTopics, setTrendingTopics] = useState<TrendingTopic[]>([]);
-  const [trendingLoading, setTrendingLoading] = useState(true);
   const [today, setToday] = useState<Date | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -126,11 +109,15 @@ export function Header() {
   }, []);
 
   const mainNav = navItems.filter((item) => item.group === "primary");
-  const moreNav = navItems.filter((item) => item.group === "secondary");
   const specialNav = navItems.filter((item) => item.group === "service");
+  const visibleMainNav = mainNav.slice(0, 6);
+  const overflowNav = [
+    ...mainNav.slice(6),
+    ...navItems.filter((item) => item.group === "secondary"),
+    ...specialNav,
+  ].filter((item, index, items) => items.findIndex((candidate) => candidate.href === item.href) === index);
   const navLabel = (item: (typeof navItems)[number]) =>
     item.label ? (language === "en" && item.label_en ? item.label_en : item.label) : t(`nav.${item.key}`);
-  const moreRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const userBtnRef = useRef<HTMLButtonElement>(null);
   const userMenuPanelRef = useRef<HTMLDivElement>(null);
@@ -168,45 +155,9 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Fetch trending articles for the trending bar
-  useEffect(() => {
-    const controller = new AbortController();
-    const cachedTopics = cachedTrendingTopics;
-    const isFresh = Date.now() - cachedTrendingAt < TRENDING_CACHE_MS;
-    if (cachedTopics) {
-      setTrendingTopics(cachedTopics);
-      setTrendingLoading(false);
-    }
-    if (cachedTopics && isFresh) return () => controller.abort();
-
-    fetch("/api/v1/articles?pageSize=8", { signal: controller.signal })
-      .then((r) => r.json())
-      .then((resp) => {
-        const articles = Array.isArray(resp.data) ? resp.data : (resp.data?.data || []);
-        const topics = articles.slice(0, 8).map((a: Record<string, string>) => ({
-            title: a.title,
-            title_en: a.title_en,
-            slug: a.slug,
-            image: a.featured_image || "",
-          }));
-        cachedTrendingTopics = topics;
-        cachedTrendingAt = Date.now();
-        setTrendingTopics(topics);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setTrendingTopics([]);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setTrendingLoading(false);
-      });
-
-    return () => controller.abort();
-  }, []);
-
   // Close dropdowns on outside click
   useEffect(() => {
     function handleClick(e: MouseEvent) {
-      if (moreRef.current && !moreRef.current.contains(e.target as Node)) setMoreOpen(false);
       if (
         userMenuRef.current &&
         !userMenuRef.current.contains(e.target as Node) &&
@@ -261,12 +212,12 @@ export function Header() {
 
       {/* ══════════ TIER 1: Utility row — hidden on scroll ══════════ */}
       <div
-        className="site-utility-row hidden overflow-hidden border-b border-border transition-all duration-300 md:block"
+        className="site-utility-row block overflow-hidden border-b border-border transition-all duration-300"
         style={{ maxHeight: scrolled ? 0 : 48, opacity: scrolled ? 0 : 1 }}
       >
         <div style={{ height: 3, background: "var(--solid-accent)" }} />
-        <div className="site-container flex min-h-[42px] items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3 text-xs text-muted" style={{ fontFamily: "var(--font-latin)" }}>
+        <div className="site-container flex min-h-[38px] items-center justify-between gap-2 sm:gap-4">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3 text-[10px] sm:text-xs text-muted" style={{ fontFamily: "var(--font-latin)" }}>
             <span className="truncate">
               {today
                 ? language === "ne"
@@ -274,12 +225,12 @@ export function Header() {
                   : today.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })
                 : "\u00A0"}
             </span>
-            <div id="weather" className="hidden scroll-mt-32 lg:block">
+            <div id="weather" className="scroll-mt-32">
               <WeatherWidget />
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="hidden items-center gap-1.5 md:flex">
             <div className="hidden items-center gap-1 lg:flex">
               {config.social_facebook && <a href={config.social_facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="p-1.5 rounded-full hover:bg-blue-50 dark:hover:bg-blue-900/30 text-blue-600 transition-colors"><FacebookIcon /></a>}
               {config.social_twitter && <a href={config.social_twitter} target="_blank" rel="noopener noreferrer" aria-label="Twitter" className="p-1.5 rounded-full hover:bg-surface-alt transition-colors text-foreground"><XIcon /></a>}
@@ -368,8 +319,8 @@ export function Header() {
           </Link>
 
           {/* Main nav — clean minimal with red underline */}
-          <nav className="hidden lg:flex items-center min-w-0" aria-label="Main navigation">
-            {mainNav.map((item) => (
+          <nav className="site-primary-nav__links hidden md:flex items-center min-w-0" aria-label="Main navigation">
+            {visibleMainNav.map((item) => (
               <Link
                 key={item.key}
                 href={item.href}
@@ -379,73 +330,34 @@ export function Header() {
                 {navLabel(item)}
               </Link>
             ))}
-
-            {/* "More" dropdown */}
-            <div className="relative" ref={moreRef}>
-              <button
-                onClick={() => setMoreOpen(!moreOpen)}
-                aria-expanded={moreOpen}
-                className="site-more-button px-3 py-3 font-semibold text-sm text-nav-text hover:text-accent transition-colors whitespace-nowrap flex items-center gap-1"
-              >
-                {t("nav.more")}
-                <svg className={`h-3.5 w-3.5 transition-transform duration-200 ${moreOpen ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path d="M19 9l-7 7-7-7" /></svg>
-              </button>
-              {moreOpen && (
-                <div className="absolute top-full left-0 z-50 mt-1 max-h-[min(32rem,65dvh)] w-56 overflow-y-auto rounded-xl border border-border bg-surface py-1.5 shadow-xl">
-                  {moreNav.map((item) => (
+            {overflowNav.length > 0 && (
+              <details className="site-nav-more">
+                <summary className="site-nav-more__trigger nav-link px-3 py-3 font-semibold text-sm">
+                  {language === "ne" ? "थप" : "More"}
+                  <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" /></svg>
+                </summary>
+                <div className="site-nav-more__panel">
+                  {overflowNav.map((item) => (
                     <Link
-                      key={item.key}
+                      key={`overflow-${item.href}`}
                       href={item.href}
-                      className={`block px-4 py-2.5 text-sm hover:bg-surface-alt hover:text-accent transition-colors ${isNavActive(item.href) ? "text-accent" : "text-foreground"}`}
+                      className="site-nav-more__item"
                       aria-current={isNavActive(item.href) ? "page" : undefined}
-                      onClick={() => setMoreOpen(false)}
+                      onClick={(event) => {
+                        const details = event.currentTarget.closest("details");
+                        if (details) details.open = false;
+                      }}
                     >
                       {navLabel(item)}
                     </Link>
                   ))}
-                  {specialNav.length > 0 && (
-                    <>
-                      <div className="my-1.5 border-t border-border" />
-                      <p className="px-4 pb-1 pt-1 text-[10px] font-bold uppercase tracking-wider text-muted">
-                        {t("nav.services")}
-                      </p>
-                      {specialNav.map((item) => (
-                        <Link
-                          key={`service-${item.key}`}
-                          href={item.href}
-                          className="block px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-alt hover:text-accent"
-                          onClick={() => setMoreOpen(false)}
-                        >
-                          {navLabel(item)}
-                        </Link>
-                      ))}
-                    </>
-                  )}
                 </div>
-              )}
-            </div>
+              </details>
+            )}
           </nav>
 
           {/* Right controls */}
           <div className="site-primary-nav__controls flex items-center gap-2 ml-auto shrink-0">
-            {/* Special nav (desktop) — clean monochrome pills with brand color accents */}
-            <div className="site-primary-nav__services hidden">
-              {specialNav.map((item) => (
-                <Link
-                  key={item.key}
-                  href={item.href}
-                  className="flex items-center gap-1 px-2.5 py-1.5 font-semibold text-xs rounded-md transition-all hover:bg-surface-alt whitespace-nowrap border border-transparent hover:border-border"
-                  style={{ color: "var(--primary)" }}
-                  aria-current={isNavActive(item.href) ? "page" : undefined}
-                >
-                  {item.key === "patro" && <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>}
-                  {item.key === "shareMarket" && <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>}
-                  {item.key === "health" && <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>}
-                  {navLabel(item)}
-                </Link>
-              ))}
-            </div>
-
             <div className="w-px h-5 bg-border hidden lg:block" />
 
             {/* Language */}
@@ -500,62 +412,9 @@ export function Header() {
         </div>
       </div>
 
-      {/* ══════════ TIER 4: Trending topics and search ══════════ */}
-      <div className="border-b border-border" style={{ background: "var(--surface-alt)" }}>
-        <div className="site-container flex items-center gap-3 min-h-[42px] py-1.5">
-          {/* Trending label */}
-          <span className="flex items-center gap-1.5 shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold text-white" style={{ background: "var(--solid-accent)" }}>
-            <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
-            <span className="hidden xs:inline">{t("common.trending")}</span>
-          </span>
-
-          {/* Trending topics marquee auto-scroll */}
-          <div className="flex-1 min-w-0 overflow-hidden">
-            {trendingLoading ? (
-              <div className="flex items-center gap-3" role="status" aria-label={language === "en" ? "Loading trending stories" : "ट्रेन्डिङ समाचार लोड हुँदैछ"}>
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="flex items-center gap-1.5 shrink-0 animate-pulse" aria-hidden="true">
-                    <div className="w-6 h-6 rounded-full bg-muted" />
-                    <div className="h-3 w-16 bg-muted rounded" />
-                  </div>
-                ))}
-              </div>
-            ) : trendingTopics.length > 0 ? (
-              <div
-                className="flex items-center gap-4 animate-marquee"
-                style={{ width: "max-content" }}
-                onMouseEnter={e => (e.currentTarget.style.animationPlayState = "paused")}
-                onMouseLeave={e => (e.currentTarget.style.animationPlayState = "running")}
-              >
-                {/* Render items twice for seamless loop (marquee moves -50%) */}
-                {[...trendingTopics, ...trendingTopics].map((topic, i) => (
-                  <Link key={i} href={publicArticlePath(topic.slug)} className="flex items-center gap-2 shrink-0 group">
-                    <div className="relative w-6 h-6 rounded-full overflow-hidden bg-muted shrink-0 ring-1 ring-border">
-                      {topic.image ? (
-                        <Image src={topic.image} alt="" fill sizes="24px" className="object-cover" />
-                      ) : (
-                        <span className="grid h-full w-full place-items-center bg-accent/10 text-accent">
-                          <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M4 4h14a2 2 0 0 1 2 2v12.5a1.5 1.5 0 0 1-1.5 1.5H5a3 3 0 0 1-3-3V6a2 2 0 0 1 2-2Zm1 13a1 1 0 0 0 1 1h12V6H4v11a1 1 0 0 0 1 1Zm2-9h8v2H7V8Zm0 4h8v2H7v-2Z" />
-                          </svg>
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-xs font-medium text-muted group-hover:text-accent transition-colors whitespace-nowrap max-w-[140px] truncate">
-                      {language === "en" && topic.title_en ? topic.title_en : topic.title}
-                    </span>
-                    <span className="text-muted-foreground text-xs">·</span>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <span className="px-2 text-[11px] text-muted whitespace-nowrap">
-                {language === "en" ? "No trending stories" : "ट्रेन्डिङ समाचार उपलब्ध छैन"}
-              </span>
-            )}
-          </div>
-
-          {/* Inline search */}
+      {/* ══════════ TIER 4: Search ══════════ */}
+      <div className="hidden border-b border-border sm:block" style={{ background: "var(--surface-alt)" }}>
+        <div className="site-container flex min-h-[42px] items-center justify-end py-1.5">
           <form onSubmit={handleSearch} className="hidden sm:flex items-center shrink-0" role="search">
             <div className="relative">
               <input
@@ -749,15 +608,6 @@ export function Header() {
               </div>
             )}
 
-            {/* Language edition button */}
-            <div className="border-t border-border px-4 py-3 shrink-0">
-              <button
-                onClick={() => { setLanguage(language === "ne" ? "en" : "ne"); setSidebarOpen(false); }}
-                className="w-full py-2.5 text-sm font-bold text-white bg-[var(--solid-accent)] hover:bg-[var(--solid-accent-hover)] rounded-lg transition-colors"
-              >
-                {language === "ne" ? "ENGLISH EDITION" : "\u0928\u0947\u092A\u093E\u0932\u0940 \u0938\u0902\u0938\u094D\u0915\u0930\u0923"}
-              </button>
-            </div>
           </nav>
         </div>,
       document.body

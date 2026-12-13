@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Calendar, CheckCircle2 } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -33,11 +33,13 @@ export default function SportsPage() {
   const [activeTournament, setActiveTournament] = useState<string | null>(null);
   const [matches, setMatches] = useState<MatchData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isUpdatingMatches, setIsUpdatingMatches] = useState(false);
   const [tournamentsLoading, setTournamentsLoading] = useState(true);
   const [tournamentError, setTournamentError] = useState<string | null>(null);
   const [matchesError, setMatchesError] = useState<string | null>(null);
   const [tournamentReload, setTournamentReload] = useState(0);
   const [matchesReload, setMatchesReload] = useState(0);
+  const hasLoadedMatches = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -69,9 +71,10 @@ export default function SportsPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
+    const initialLoad = !hasLoadedMatches.current;
+    if (initialLoad) setLoading(true);
+    else setIsUpdatingMatches(true);
     setMatchesError(null);
-    setMatches([]);
     const url = activeTournament
       ? `/api/v1/sports/matches?tournament_id=${activeTournament}&pageSize=50`
       : "/api/v1/sports/matches?pageSize=50";
@@ -85,13 +88,17 @@ export default function SportsPage() {
         if (!json.success || !Array.isArray(json.data?.data)) {
           throw new Error(json.error || "खेलहरू लोड भएनन्। फेरि प्रयास गर्नुहोस्।");
         }
+        hasLoadedMatches.current = true;
         setMatches(json.data.data);
       } catch (cause) {
         if (controller.signal.aborted) return;
         setMatches([]);
         setMatchesError(cause instanceof Error ? cause.message : "खेलहरू लोड गर्दा त्रुटि भयो।");
       } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+          setIsUpdatingMatches(false);
+        }
       }
     }
 
@@ -135,6 +142,14 @@ export default function SportsPage() {
           </div>
         ) : (
           <>
+            <div
+              key={`${activeTournament ?? "all"}-${matches.length}-${matches[0]?.id ?? "empty"}`}
+              className="tab-panel-enter space-y-8"
+              aria-busy={isUpdatingMatches}
+            >
+            {isUpdatingMatches && matches.length > 0 && (
+              <p className="text-xs font-medium text-muted" role="status">खेल सूची अद्यावधिक हुँदैछ…</p>
+            )}
             {/* Live Matches */}
             {liveMatches.length > 0 && (
               <section className="space-y-3">
@@ -216,6 +231,7 @@ export default function SportsPage() {
             {matches.length === 0 && (
               <EditorialEmptyState title="कुनै खेल भेटिएन" description="यस प्रतियोगिताका लागि खेल विवरण उपलब्ध छैन।" action={{ label: "गृहपृष्ठमा फर्कनुहोस्", href: "/" }} />
             )}
+            </div>
           </>
         )}
       </main>

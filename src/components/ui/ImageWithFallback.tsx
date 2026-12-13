@@ -8,14 +8,6 @@ type ImageWithFallbackProps = ImageProps & {
   fallbackClassName?: string;
 };
 
-function DefaultImageFallback() {
-  return (
-    <svg className="h-8 w-8 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-      <path d="M4 16l4.6-4.6a2 2 0 0 1 2.8 0L16 16m-2-2 1.6-1.6a2 2 0 0 1 2.8 0L20 14m-6-6h.01M6 20h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z" />
-    </svg>
-  );
-}
-
 export function ImageWithFallback({
   alt,
   fallback,
@@ -25,18 +17,20 @@ export function ImageWithFallback({
   ...props
 }: ImageWithFallbackProps) {
   const [failedSrc, setFailedSrc] = useState<ImageProps["src"] | null>(null);
+  const isUnbrandedPlaceholder = typeof props.src === "string" && props.src.includes("picsum.photos");
 
-  if (failedSrc === props.src) {
+  if (failedSrc === props.src || isUnbrandedPlaceholder) {
     return (
       <div
         role="img"
-        aria-label={`${alt} unavailable`}
+        aria-label={alt}
         className={
           fallbackClassName ??
-          `${fill ? "absolute inset-0" : "h-full w-full"} flex items-center justify-center bg-surface-alt`
+          `${fill ? "absolute inset-0" : "relative h-full w-full"} overflow-hidden bg-surface-alt`
         }
+        style={{ backgroundImage: "url('/images/placeholder-news.svg')", backgroundPosition: "center", backgroundSize: "cover" }}
       >
-        {fallback ?? <DefaultImageFallback />}
+        {fallback}
       </div>
     );
   }

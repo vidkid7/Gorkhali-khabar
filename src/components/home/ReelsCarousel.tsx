@@ -48,7 +48,7 @@ export function ReelsCarousel({ reels }: { reels: Reel[] }) {
     };
   }, [reels.length]);
 
-  if (!reels.length) return null;
+  if (reels.length < 3) return null;
 
   const scroll = (dir: "left" | "right") => {
     const node = scrollRef.current;
@@ -63,7 +63,7 @@ export function ReelsCarousel({ reels }: { reels: Reel[] }) {
     <section
       className="overflow-hidden border border-border bg-surface text-foreground shadow-sm"
       style={{ borderRadius: "var(--radius-lg)" }}
-      aria-label={isNe ? "OK रिल्स खण्ड" : "OK Reels section"}
+      aria-label={isNe ? "गोर्खाली रिल्स खण्ड" : "Gorkhali Reels section"}
     >
       {/* Editorial header strip */}
       <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-6">
@@ -83,7 +83,7 @@ export function ReelsCarousel({ reels }: { reels: Reel[] }) {
               className="text-[1.05rem] font-black leading-tight"
               style={{ fontFamily: "var(--font-nepali-serif)" }}
             >
-              {isNe ? "OK रिल्स" : "OK Reels"}
+              {isNe ? "गोर्खाली रिल्स" : "Gorkhali Reels"}
             </h2>
           </div>
         </div>
@@ -123,7 +123,7 @@ export function ReelsCarousel({ reels }: { reels: Reel[] }) {
           className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-2 pb-1"
         >
           {reels.map((reel, index) => {
-            const title = isNe && reel.title_en ? reel.title_en : reel.title;
+            const title = !isNe && reel.title_en ? reel.title_en : reel.title;
             const viewCount = reel.view_count ?? 0;
             const isTopView = viewCount >= 10_000;
             const rank = isNe ? toNepaliDigits(index + 1) : index + 1;

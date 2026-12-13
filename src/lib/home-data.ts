@@ -66,6 +66,10 @@ type CategoryArticleRow = {
 const publicArticleWhere = {
   status: "PUBLISHED",
   published_at: { not: null },
+  NOT: [
+    { title: { contains: "नमुना समाचार" } },
+    { slug: { startsWith: "demo-" } },
+  ],
 } satisfies Prisma.ArticleWhereInput;
 
 function toHomeArticle(article: IncludedArticle): HomeArticle {
@@ -73,6 +77,10 @@ function toHomeArticle(article: IncludedArticle): HomeArticle {
     ...article,
     published_at: article.published_at?.toISOString() ?? null,
   };
+}
+
+function isDemoHomepageArticle(article: { slug: string; title: string }) {
+  return article.slug.startsWith("demo-") || article.title.includes("नमुना समाचार");
 }
 
 function toCategoryHomeArticle(article: CategoryArticleRow): HomeArticle {
@@ -134,6 +142,8 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
       INNER JOIN "users" u ON u."id" = a."author_id"
       WHERE a."status" = 'PUBLISHED'
         AND a."published_at" IS NOT NULL
+        AND a."title" NOT LIKE '%नमुना समाचार%'
+        AND a."slug" NOT LIKE 'demo-%'
         AND c."slug" IN (${Prisma.join(Object.keys(categoryLimits))})
     )
     SELECT * FROM ranked_articles
@@ -145,6 +155,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
     categoryRows,
     featured,
     trending,
+    mostRead,
     mostCommented,
     olderArticles,
     latestUpdates,
@@ -165,6 +176,12 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
       where: { ...publicArticleWhere, published_at: { gte: recentSince } },
       include: articleInclude,
       orderBy: { view_count: "desc" },
+      take: 5,
+    }),
+    prisma.article.findMany({
+      where: publicArticleWhere,
+      include: articleInclude,
+      orderBy: [{ view_count: "desc" }, { published_at: "desc" }],
       take: 5,
     }),
     prisma.article.findMany({
@@ -231,6 +248,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
     Object.keys(categoryLimits).map((slug) => [slug, []]),
   );
   for (const article of categoryRows) {
+    if (isDemoHomepageArticle(article)) continue;
     groupedCategoryArticles[article.category_slug]?.push(toCategoryHomeArticle(article));
   }
   const categoryGroups = Object.fromEntries(
@@ -244,22 +262,24 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
     Object.values(provinceSlugs).map((key) => [key, []]),
   );
   for (const article of provinceArticles) {
+    if (isDemoHomepageArticle(article)) continue;
     const key = provinceSlugs[article.category.slug];
     if (key) provinceGroups[key].push(toHomeArticle(article));
   }
 
   return {
-    breakingNews,
-    featured: featured.slice(0, 5).map(toHomeArticle),
+    breakingNews: breakingNews.filter((item) => !item.title.includes("नमुना समाचार")),
+    featured: featured.filter((article) => !isDemoHomepageArticle(article)).slice(0, 5).map(toHomeArticle),
     categoryGroups,
-    trending: trending.map(toHomeArticle),
-    mostCommented: mostCommented.map(toHomeArticle),
+    trending: trending.filter((article) => !isDemoHomepageArticle(article)).map(toHomeArticle),
+    mostRead: mostRead.filter((article) => !isDemoHomepageArticle(article)).map(toHomeArticle),
+    mostCommented: mostCommented.filter((article) => !isDemoHomepageArticle(article)).map(toHomeArticle),
     reels,
     matches,
-    olderArticles: olderArticles.map(toHomeArticle),
-    editorPicks: featured.slice(5).map(toHomeArticle),
+    olderArticles: olderArticles.filter((article) => !isDemoHomepageArticle(article)).map(toHomeArticle),
+    editorPicks: featured.filter((article) => !isDemoHomepageArticle(article)).slice(5).map(toHomeArticle),
     provinceGroups,
-    latestUpdates: latestUpdates.map(toHomeArticle),
+    latestUpdates: latestUpdates.filter((article) => !isDemoHomepageArticle(article)).map(toHomeArticle),
     opinion: groupedCategoryArticles.bichar.slice(0, 6),
     mediaHighlights: { reels: reels.slice(0, 6), galleries },
   };
@@ -267,7 +287,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
 
 const getCachedPublicHomePayload = unstable_cache(
   loadPublicHomePayload,
-  ["public-home-payload-v1"],
+  ["public-home-payload-v2"],
   { revalidate: 30, tags: ["public-home"] },
 );
 

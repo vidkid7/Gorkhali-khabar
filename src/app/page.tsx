@@ -8,11 +8,11 @@ import { Footer } from "@/components/layout/Footer";
 import { BreakingNewsTicker } from "@/components/ui/BreakingNewsTicker";
 import { CategorySection } from "@/components/home/CategorySection";
 import { HeroDeck } from "@/components/home/HeroDeck";
-import { DailyBrief } from "@/components/home/DailyBrief";
 import { ProvincialNews } from "@/components/home/ProvincialNews";
-import { LatestUpdatesRail } from "@/components/home/LatestUpdatesRail";
 import { EditorialFeatureStrip } from "@/components/home/EditorialFeatureStrip";
 import { MediaHighlights } from "@/components/home/MediaHighlights";
+import { PopularStoriesTabs } from "@/components/home/PopularStoriesTabs";
+import { RashifalStrip } from "@/components/home/RashifalStrip";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { shouldInsertSectionAd } from "@/components/ads/ad-placement";
 
@@ -31,18 +31,16 @@ export const metadata: Metadata = {
 };
 
 const categorySections = [
-  ["sections.latestNews", "samachar", "#c62828", "featured"],
   ["sections.feature", "feature", "#ad1457", "featured"],
   ["sections.coverStory", "cover-story", "#bf360c", "grid"],
-  ["sections.society", "samaj", "#2e7d32", "grid"],
+  ["sections.society", "samaj", "#2e7d32", "featured"],
   ["sections.entertainment", "manoranjan", "#6a1b9a", "grid"],
-  ["sections.world", "world", "#37474f", "grid"],
+  ["sections.world", "world", "#37474f", "list"],
   ["sections.health", "swasthya", "#c62828", "grid"],
-  ["sections.education", "shiksha", "#ad1457", "grid"],
-  ["sections.opinion", "bichar", "#4e342e", "list"],
-  ["sections.politics", "rajniti", "#c62828", "featured"],
+  ["sections.education", "shiksha", "#ad1457", "featured"],
+  ["sections.politics", "rajniti", "#c62828", "grid"],
   ["sections.economy", "arthatantra", "#2e7d32", "featured"],
-  ["sections.video", "video", "#d50000", "featured"],
+  ["sections.technology", "prabidhi", "#6a1b9a", "list"],
 ] as const;
 
 type NormalizedHomeArticle = HomeArticle & {
@@ -69,6 +67,7 @@ function section(
   title?: string,
   titleEn?: string | null,
 ) {
+  if (articles.length < 3) return null;
   return (
     <CategorySection
       sectionKey={titleKey}
@@ -97,6 +96,7 @@ export default async function HomePage() {
       featured: [],
       categoryGroups: {},
       trending: [],
+      mostRead: [],
       mostCommented: [],
       reels: [],
       matches: [],
@@ -131,25 +131,27 @@ export default async function HomePage() {
         sort_order,
         is_active: true,
       }));
+  const renderedCategorySlugs = new Set<string>();
 
   return (
     <>
       <Header />
       <BreakingNewsTicker items={data.breakingNews} />
       <main className="public-home public-page-shell mx-auto w-full max-w-7xl min-w-0 px-3 py-5 sm:px-4 sm:py-8">
-        <AdSlot position="HEADER" className="mx-auto mb-6 max-w-[728px] sm:mb-8" />
+        <AdSlot position="HEADER" format="leaderboard" className="mx-auto mb-7 sm:mb-10" />
         <section className="editorial-band editorial-band--lead">
-          <HeroDeck articles={data.featured.map(normalizeArticle)} />
+          <HeroDeck
+            articles={data.featured.map(normalizeArticle)}
+            latestUpdates={data.latestUpdates.map(normalizeArticle)}
+          />
         </section>
-        <section id="latest-news" className="editorial-band">
-          <DailyBrief articles={data.trending.slice(0, 5).map(normalizeArticle)} />
-        </section>
-        <LatestUpdatesRail articles={data.latestUpdates} />
         <div className="space-y-10 sm:space-y-14">
           {renderedSections.map((managed, index) => {
             const slug = managed.category_slug ?? "";
             const articles = data.categoryGroups[slug] ?? [];
             const color = articles[0]?.category?.color ?? "#07579B";
+            if (articles.length < 3 || renderedCategorySlugs.has(slug)) return null;
+            renderedCategorySlugs.add(slug);
             return (
               <Fragment key={managed.id}>
                 {section(
@@ -158,7 +160,7 @@ export default async function HomePage() {
                   color,
                   managed.layout,
                   articles,
-                  managed.title || undefined,
+                  slug === "samachar" ? (displaySectionTitle(managed.title, managed.section_key) || "समाचार") : managed.title || undefined,
                   managed.title_en,
                 )}
                 {shouldInsertSectionAd(index) && (
@@ -170,15 +172,24 @@ export default async function HomePage() {
               </Fragment>
             );
           })}
-          {section("article.trending", "", "#07579B", "list", data.trending)}
-          {section("article.mostCommented", "", "#7b1fa2", "list", data.mostCommented)}
+          <PopularStoriesTabs
+            trending={data.trending.map(normalizeArticle)}
+            mostRead={data.mostRead.map(normalizeArticle)}
+            mostCommented={data.mostCommented.map(normalizeArticle)}
+          />
           {section("sections.didYouMiss", "samachar", "#607d8b", "grid", data.olderArticles)}
           <ProvincialNews articlesByProvince={provinces} />
           <EditorialFeatureStrip editorPicks={data.editorPicks} opinion={data.opinion} />
+          <RashifalStrip />
           <MediaHighlights reels={data.mediaHighlights.reels} galleries={data.mediaHighlights.galleries} />
         </div>
       </main>
       <Footer />
+      <AdSlot position="FOOTER" format="mobile-sticky" dismissible />
     </>
   );
+}
+
+function displaySectionTitle(title: string, key: string) {
+  return key === "sections.latestNews" || title === "ताजा समाचार" ? "समाचार" : title;
 }

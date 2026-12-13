@@ -5,6 +5,7 @@ import "./editorial.css";
 import { Providers } from "@/components/layout/Providers";
 import { isDemoMode } from "@/lib/demo-mode";
 import { LoadingScreen } from "@/components/ui/LoadingScreen";
+import { RouteTransition } from "@/components/layout/RouteTransition";
 
 const notoSerifDevanagari = Noto_Serif_Devanagari({
   variable: "--font-nepali-serif",
@@ -113,6 +114,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <Providers>
           <LoadingScreen splash minDisplayMs={0} />
+          <RouteTransition />
           {isDemoMode(process.env.DEMO_MODE) && (
             <div className="bg-amber-100 px-4 py-2 text-center text-sm font-semibold text-amber-950" role="note">
               नमुना सामग्री · Demo content

@@ -17,9 +17,9 @@ describe("getPublicNavItems", () => {
     expect(items.find((item) => item.key === "home")).toEqual(
       expect.objectContaining({ group: "primary", label: "गृहपृष्ठ" }),
     );
-    expect(items.filter((item) => item.group === "primary")).toHaveLength(6);
+    expect(items.filter((item) => item.group === "primary")).toHaveLength(10);
     expect(items.filter((item) => item.group === "service").map((item) => item.href)).toEqual([
-      "/patro", "/rashifal", "/share-market", "/patro/forex", "/galleries",
+      "/patro", "/rashifal", "/patro/forex", "/galleries",
     ]);
   });
 
@@ -80,7 +80,8 @@ describe("getPublicNavItems", () => {
 
     expect(items.filter((item) => item.group === "primary").map((item) => item.href)).toEqual([
       "/", "/categories/samachar", "/categories/rajniti", "/categories/arthatantra",
-      "/categories/khelkud", "/categories/bichar",
+      "/categories/khelkud", "/categories/bichar", "/categories/prabidhi",
+      "/categories/samaj", "/categories/manoranjan", "/categories/world",
     ]);
     expect(items.find((item) => item.href === "/page/editorial-desk")).toEqual(
       expect.objectContaining({ label: "सम्पादकीय कक्ष", label_en: "Editorial desk" }),

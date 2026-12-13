@@ -10,7 +10,7 @@ import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "OK Reels - भिडियो",
+  title: "गोर्खाली रिल्स - भिडियो",
 };
 
 interface PageProps {
@@ -40,7 +40,7 @@ export default async function ReelsPage({ searchParams }: PageProps) {
     <>
       <Header />
       <main className="public-page-shell mx-auto max-w-6xl px-4 py-8">
-        <PublicPageHeader title="OK Reels" eyebrow="Short Video" description="छोटो भिडियो, रिपोर्ट र विशेष सामग्रीको संग्रह।" breadcrumbs={[{ label: "गृहपृष्ठ", href: "/" }, { label: "OK Reels" }]} />
+        <PublicPageHeader title="गोर्खाली रिल्स" eyebrow="छोटो भिडियो" description="छोटो भिडियो, रिपोर्ट र विशेष सामग्रीको संग्रह।" breadcrumbs={[{ label: "गृहपृष्ठ", href: "/" }, { label: "गोर्खाली रिल्स" }]} />
 
         {reels.length > 0 ? (
           <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">

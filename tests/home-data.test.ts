@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const prismaMocks = vi.hoisted(() => ({
+  queryRaw: vi.fn(),
   articleFindMany: vi.fn(),
   breakingNewsFindMany: vi.fn(),
   matchFindMany: vi.fn(),
@@ -12,6 +13,7 @@ const prismaMocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    $queryRaw: prismaMocks.queryRaw,
     article: { findMany: prismaMocks.articleFindMany },
     breakingNews: { findMany: prismaMocks.breakingNewsFindMany },
     match: { findMany: prismaMocks.matchFindMany },
@@ -21,11 +23,16 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+vi.mock("next/cache", () => ({
+  unstable_cache: <T extends (...args: never[]) => unknown>(callback: T) => callback,
+}));
+
 import { getActiveHomepageSections, getPublicHomePayload } from "@/lib/home-data";
 
 describe("direct homepage data queries", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    prismaMocks.queryRaw.mockResolvedValue([]);
     prismaMocks.articleFindMany.mockResolvedValue([]);
     prismaMocks.breakingNewsFindMany.mockResolvedValue([]);
     prismaMocks.matchFindMany.mockResolvedValue([]);
@@ -57,6 +64,26 @@ describe("direct homepage data queries", () => {
       slug: "province-story",
       category: { ...story.category, slug: "bagmati-pradesh" },
     };
+    const categoryStory = {
+      id: story.id,
+      title: story.title,
+      title_en: story.title_en,
+      slug: story.slug,
+      excerpt: story.excerpt,
+      excerpt_en: story.excerpt_en,
+      featured_image: story.featured_image,
+      reading_time: story.reading_time,
+      published_at: publishedAt,
+      view_count: story.view_count,
+      comment_count: story.comment_count,
+      category_slug: "samachar",
+      category_name: "समाचार",
+      category_name_en: "News",
+      category_color: "#c62828",
+      author_name: "Reporter",
+      category_rank: 1,
+    };
+    prismaMocks.queryRaw.mockResolvedValue([categoryStory]);
 
     prismaMocks.articleFindMany.mockImplementation((args: Prisma.ArticleFindManyArgs) => {
       const where = args.where as {

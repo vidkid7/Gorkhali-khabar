@@ -32,7 +32,12 @@ export function LoadingScreen({
   }, [splash, minDisplayMs]);
 
   const content = (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[var(--background)] px-6">
+    <div
+      className={`fixed inset-0 z-[9999] flex items-center justify-center bg-[var(--background)] px-6 ${
+        splash ? `transition-opacity duration-300 ease-out ${visible ? "opacity-100" : "pointer-events-none opacity-0"}` : ""
+      }`}
+      aria-hidden={splash ? !visible : undefined}
+    >
       <div className="flex w-full max-w-md flex-col items-center gap-6 text-center">
         <BrandWordmark compact priority className="w-full max-w-[420px]" />
 
@@ -52,16 +57,5 @@ export function LoadingScreen({
     </div>
   );
 
-  if (!splash) return content;
-
-  return (
-    <div
-      className={`transition-opacity duration-300 ease-out ${
-        visible ? "opacity-100" : "pointer-events-none opacity-0"
-      }`}
-      aria-hidden={!visible}
-    >
-      {content}
-    </div>
-  );
+  return content;
 }

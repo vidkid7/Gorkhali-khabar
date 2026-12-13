@@ -9,11 +9,16 @@ const breakingItem = {
   title_en: "Gorkhali Khabar Special Update",
   article: { slug: "seeded-editorial-lead" },
 };
+const breakingItems = [
+  breakingItem,
+  { ...breakingItem, id: "breaking-two", title: "दोस्रो विशेष अपडेट" },
+  { ...breakingItem, id: "breaking-three", title: "तेस्रो विशेष अपडेट" },
+];
 
 function renderTicker() {
   return render(
     <LanguageProvider>
-      <BreakingNewsTicker items={[breakingItem]} />
+      <BreakingNewsTicker items={breakingItems} />
     </LanguageProvider>,
   );
 }

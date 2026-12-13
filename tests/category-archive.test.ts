@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("next/cache", () => ({
+  unstable_cache: <T extends (...args: never[]) => unknown>(callback: T) => callback,
+}));
+
 const prismaMocks = vi.hoisted(() => ({ findCategories: vi.fn() }));
 
 vi.mock("@/lib/prisma", () => ({

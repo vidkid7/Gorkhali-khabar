@@ -39,6 +39,7 @@ export interface HomePayload {
   featured: HomeArticle[];
   categoryGroups: Record<string, HomeArticle[]>;
   trending: HomeArticle[];
+  mostRead: HomeArticle[];
   mostCommented: HomeArticle[];
   reels: HomeReel[];
   matches: unknown[];

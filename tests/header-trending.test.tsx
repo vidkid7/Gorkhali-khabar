@@ -25,7 +25,7 @@ vi.mock("@/contexts/LanguageContext", () => ({
   useLanguage: () => ({
     language: "en",
     setLanguage: vi.fn(),
-    t: (key: string) => key === "common.trending" ? "Trending" : key,
+    t: (key: string) => key,
   }),
   formatNepaliDate: () => "",
 }));
@@ -42,32 +42,14 @@ vi.mock("@/components/widgets/WeatherWidget", () => ({
   WeatherWidget: () => null,
 }));
 
-function jsonResponse(data: unknown) {
-  return Promise.resolve({ json: async () => ({ success: true, data }) });
-}
-
 afterEach(() => vi.unstubAllGlobals());
 
-describe("Header trending topics", () => {
-  it("replaces the loading skeleton with an empty state when there are no articles", async () => {
-    const fetchMock = vi.fn(() => jsonResponse([]));
-    vi.stubGlobal("fetch", fetchMock);
-
+describe("Header navigation", () => {
+  it("renders navigation without a separate trending feed", () => {
     render(<Header />);
 
-    expect(await screen.findByText("No trending stories")).toBeInTheDocument();
-    expect(screen.getByText("Trending")).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledWith(
-      "/api/v1/articles?pageSize=8",
-      expect.objectContaining({ signal: expect.any(AbortSignal) }),
-    );
-  });
-
-  it("shows the empty state when loading trending articles fails", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("network error"))));
-
-    render(<Header />);
-
-    expect(await screen.findByText("No trending stories")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "nav.home" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
+    expect(screen.queryByText("Trending")).not.toBeInTheDocument();
   });
 });

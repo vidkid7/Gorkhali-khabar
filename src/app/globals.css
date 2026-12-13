@@ -204,7 +204,7 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-nepali);
-  line-height: 1.6;
+  line-height: 1.7;
   transition: background-color 0.3s ease, color 0.3s ease;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -239,7 +239,7 @@ html, body {
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-nepali-serif);
   letter-spacing: 0;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 /* ─── Focus Styles (Accessibility) ─── */

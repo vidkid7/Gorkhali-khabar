@@ -1,0 +1,66 @@
+{
+  "contract": "Mobile-first Nepali news homepage. Preserve Next.js data fetching and dark mode, keep existing story content, use one latest-news heading and one popularity tab block, hide demo stories and Share Market links, reserve image and ad geometry, and keep category slugs consistent across navigation and footer.",
+  "targetViewports": [
+    "360x800",
+    "768x1024",
+    "1280x900",
+    "1440x900"
+  ],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "At 1280px, DOM inspection found no unnamed buttons and no img elements without alt text; primary navigation has ten labeled links. Article image fallbacks expose the story title. Existing focus-visible styles are retained. The theme toggle changed the page surface from light to dark and back."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "Rendered and measured at all four target viewports. documentElement.scrollWidth matched clientWidth at every width. Hero image boxes measured 332x187, 722x406, 791x445, and 897x505 (16:9); leaderboard measured 320x100 on mobile and 970x90 on desktop."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "pass",
+      "evidence": "Observed the initial splash on first navigation, then confirmed aria-hidden=true and computed opacity 0 after hydration. The fade is applied to the fixed splash itself, avoiding residual visible text."
+    },
+    "empty": {
+      "status": "pass",
+      "evidence": "Source review confirms article-driven blocks return null below three items (hero, category, trending tabs, province, editorial, media, and breaking ticker). Empty API data was not forced in the browser."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "Source review confirms homepage data failures fall back to empty collections without crashing the route. A forced server-side API failure was not simulated."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "The rendered page retained reserved ad placeholders while article content rendered. An AQI CSP block was found, fixed, and the Kathmandu weather/AQI request then succeeded with no console errors."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "All four viewport renders showed one h1, one latest-news heading, one trending tab, ten primary navigation links, zero Share Market links, zero public demo-title matches, and no horizontal overflow."
+    },
+    "permission": {
+      "status": "not-applicable",
+      "reason": "The public homepage does not require user permissions to read its content."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "360x800",
+      "artifact": "360x800.jpg",
+      "observation": "Mobile utility strip, compact header, reserved 320x100 leaderboard, two-line Nepali lead headline, 16:9 lead image, and bottom navigation fit without horizontal scrolling. Sidebar ads are hidden; the dismissible 320x50 mobile slot sits above the bottom bar."
+    },
+    {
+      "viewport": "768x1024",
+      "artifact": "768x1024.jpg",
+      "observation": "Tablet navigation wraps into a scrollable topic row; the reserved ad and full-width lead story remain aligned. The 16:9 image and text stay within the viewport width."
+    },
+    {
+      "viewport": "1280x900",
+      "artifact": "1280x900.jpg",
+      "observation": "Desktop shows ten primary Nepali topics, the 970x90 leaderboard, an eight-column lead story, a four-column latest-news rail, and reserved desktop sidebar ads."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "1440x900.jpg",
+      "observation": "Wide desktop preserves the 8/4 hero grid, headline hierarchy, fixed image ratio, aligned latest-news rail, and reserved ad geometry without overflow."
+    }
+  ],
+  "followUp": "A local preview at 127.0.0.1:3001 returned 404 for /api/v1/home and /api/v1/articles during a background-server check. Direct production checks of the homepage, /categories/samachar, /api/v1/home, and /api/v1/articles?page=1&pageSize=5&category=samachar all returned HTTP 200. Production category data is healthy; the local preview discrepancy remains unclassified."
+}

@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, Clock3, Eye, ImageIcon, MessageSquare, UserRound } from "lucide-react";
-import { useLanguage, toNepaliDigits } from "@/contexts/LanguageContext";
+import { Clock3, UserRound } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { timeAgo } from "@/lib/utils";
 import { getCategoryColorWithFallback } from "@/lib/utils";
 import { publicArticlePath } from "@/lib/public-articles";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
+import { AdSlot } from "@/components/ads/AdSlot";
 
 interface HeroArticle {
   id: string;
@@ -18,264 +19,118 @@ interface HeroArticle {
   excerpt_en?: string | null;
   featured_image?: string | null;
   published_at?: string | Date | null;
-  view_count?: number;
-  comment_count?: number;
-  category: { name: string; name_en?: string | null; slug: string; color: string };
   author: { name?: string | null };
+  category: { name: string; name_en?: string | null; slug: string; color: string };
 }
 
-function numberFor(value: number | undefined, language: "ne" | "en") {
-  const safeValue = value ?? 0;
-  return language === "ne" ? toNepaliDigits(safeValue) : safeValue.toLocaleString("en-US");
-}
-
-export function HeroDeck({ articles }: { articles: HeroArticle[] }) {
+export function HeroDeck({
+  articles,
+  latestUpdates,
+}: {
+  articles: HeroArticle[];
+  latestUpdates: HeroArticle[];
+}) {
   const { language } = useLanguage();
-  const [activeIndex, setActiveIndex] = useState(0);
-  const active = articles[activeIndex] ?? articles[0];
-  const remaining = useMemo(
-    () => articles.filter((_, index) => index !== activeIndex),
-    [articles, activeIndex],
+  const [activeId, setActiveId] = useState(articles[0]?.id);
+  const active = articles.find((article) => article.id === activeId) ?? articles[0];
+  const subHeadlines = useMemo(
+    () => articles.filter((article) => article.id !== active?.id).slice(0, 4),
+    [articles, active?.id],
   );
+  const updates = latestUpdates.filter((article) => article.id !== active?.id).slice(0, 6);
 
-  if (!active) return null;
+  if (!active || articles.length < 3) return null;
 
   const title = (article: HeroArticle) =>
     language === "en" && article.title_en ? article.title_en : article.title;
-  const excerpt =
-    language === "en" && active.excerpt_en ? active.excerpt_en : active.excerpt;
-  const category =
-    language === "en" && active.category.name_en
-      ? active.category.name_en
-      : active.category.name;
-  const supportStories = remaining.slice(0, 2);
-  const rankedStories = remaining.slice(2, 7);
-
-  const leadKicker = language === "ne" ? "मुख्य कथा" : "Lead Story";
-  const moreHeadlines = language === "ne" ? "थप समाचार" : "More Headlines";
+  const category = language === "en" && active.category.name_en
+    ? active.category.name_en
+    : active.category.name;
+  const excerpt = language === "en" && active.excerpt_en ? active.excerpt_en : active.excerpt;
 
   return (
-    <section className="grid w-full min-w-0 gap-7 lg:grid-cols-[minmax(0,1.7fr)_minmax(18rem,0.7fr)]">
-      <article className="hero-story group relative bg-surface-alt lg:aspect-[3/2]">
-        {active.featured_image ? (
-          <ImageWithFallback
-            src={active.featured_image}
-            alt={title(active)}
-            fill
-            priority
-            sizes="(max-width: 1024px) 100vw, 65vw"
-            className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-          />
-        ) : (
-          <div className="absolute inset-0 grid place-items-center bg-surface-alt">
-            <ImageIcon className="h-16 w-16 text-muted" aria-hidden="true" />
-          </div>
-        )}
-        {/* Soft, multi-stop editorial overlay. Top gradient gives breathing room for any future overlay UI;
-            the dominant lower gradient keeps white headline type fully legible. */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/0" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/70 to-transparent" />
-        <div className="hero-story-copy relative text-white">
-          <div className="flex items-center gap-3">
-            <span className="editorial-kicker rounded-sm bg-white !px-2 !py-0.5 !text-[#172230]">
-              {leadKicker}
-            </span>
-            <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-white/85">
-              <span
-                className="h-0.5 w-5"
-                style={{ backgroundColor: getCategoryColorWithFallback(active.category.slug, active.category.color) }}
-              />
+    <section className="hero-deck" aria-label={language === "ne" ? "मुख्य समाचार" : "Top stories"}>
+      <div className="hero-deck__main">
+        <article className="hero-lead">
+          <div className="hero-lead__copy">
+            <p className="hero-lead__category">
+              <span aria-hidden="true" style={{ backgroundColor: getCategoryColorWithFallback(active.category.slug, active.category.color) }} />
               {category}
-            </span>
-          </div>
-          <h1
-            className="hero-headline mt-3 max-w-3xl font-extrabold"
-            style={{ fontFamily: "var(--font-nepali-serif)" }}
-          >
-            <Link
-              href={publicArticlePath(active.slug)}
-              className="underline-offset-4 hover:underline"
-            >
-              {title(active)}
-            </Link>
-          </h1>
-          {excerpt && (
-            <p className="mt-3 max-w-2xl line-clamp-2 text-[0.95rem] leading-relaxed text-white/80 sm:text-base">
-              {excerpt}
             </p>
-          )}
-          <div className="mt-5 flex min-h-6 flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/15 pt-4 text-xs font-medium text-white/70">
-            {active.author.name && (
-              <span className="flex items-center gap-1.5">
-                <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
-                {active.author.name}
-              </span>
-            )}
-            {active.published_at && (
-              <span className="flex items-center gap-1.5">
-                <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
-                {timeAgo(new Date(active.published_at), language)}
-              </span>
-            )}
-            {active.view_count ? (
-              <span className="flex items-center gap-1.5">
-                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                {numberFor(active.view_count, language)}
-              </span>
-            ) : null}
-            {active.comment_count ? (
-              <span className="flex items-center gap-1.5">
-                <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-                {numberFor(active.comment_count, language)}
-              </span>
-            ) : null}
-          </div>
-        </div>
-      </article>
-
-      <div className="grid min-w-0 content-start gap-6">
-        <div className="grid min-w-0 grid-cols-2 gap-5 border-b border-border pb-5">
-          {supportStories.map((article) => {
-            const articleIndex = articles.findIndex(
-              (candidate) => candidate.id === article.id,
-            );
-            const articleCategory =
-              language === "en" && article.category.name_en
-                ? article.category.name_en
-                : article.category.name;
-
-            return (
-              <article
-                key={article.id}
-                className="group min-w-0 overflow-hidden"
-              >
-                <div className="relative aspect-[16/10] overflow-hidden rounded-[var(--media-radius)] bg-surface-alt">
-                  {article.featured_image ? (
-                    <ImageWithFallback
-                      src={article.featured_image}
-                      alt={title(article)}
-                      fill
-                      sizes="(max-width: 640px) 50vw, 18vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center">
-                      <ImageIcon className="h-8 w-8 text-muted" aria-hidden="true" />
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setActiveIndex(articleIndex)}
-                    aria-pressed={articleIndex === activeIndex}
-                    aria-label={`${language === "ne" ? "मुख्य समाचारमा देखाउनुहोस्" : "Show as lead story"}: ${title(article)}`}
-                    className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-[11px] font-bold text-white ring-1 ring-white/30 backdrop-blur-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  >
-                    {language === "ne"
-                      ? toNepaliDigits(articleIndex + 1)
-                      : articleIndex + 1}
-                  </button>
-                </div>
-                <div className="px-1 pt-3">
-                  <span className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                    <span
-                      className="h-0.5 w-5"
-                      style={{ backgroundColor: getCategoryColorWithFallback(article.category.slug, article.category.color) }}
-                    />
-                    {articleCategory}
-                  </span>
-                  <h2
-                    className="mt-1.5 line-clamp-3 text-sm font-bold leading-[1.55] transition-colors group-hover:text-accent"
-                    style={{ fontFamily: "var(--font-nepali-serif)" }}
-                  >
-                    <Link href={publicArticlePath(article.slug)}>
-                      {title(article)}
-                    </Link>
-                  </h2>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-
-        {rankedStories.length > 0 && (
-          <div>
-            <h3 className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-              <span className="h-px flex-1 bg-border" />
-              <span>{moreHeadlines}</span>
-              <span className="h-px flex-1 bg-border" />
-            </h3>
-            <ol className="divide-y divide-border border-y border-border">
-              {rankedStories.map((article, index) => (
-                <li key={article.id}>
-                  <Link
-                    href={publicArticlePath(article.slug)}
-                    className="group/row grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 py-3"
-                  >
-                    <span
-                      className="text-[0.95rem] font-black tabular-nums leading-none"
-                      style={{ color: index < 3 ? "var(--accent)" : "var(--primary)" }}
-                    >
-                      {language === "ne" ? toNepaliDigits(index + 1) : index + 1}
-                    </span>
-                    <span className="grid min-w-0 gap-1">
-                      <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                        <span
-                          className="h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: getCategoryColorWithFallback(article.category.slug, article.category.color) }}
-                        />
-                        <span className="truncate">
-                          {language === "en" && article.category.name_en
-                            ? article.category.name_en
-                            : article.category.name}
-                        </span>
-                      </span>
-                      <span
-                        className="line-clamp-2 text-sm font-semibold leading-[1.5] transition-colors group-hover/row:text-accent"
-                        style={{ fontFamily: "var(--font-nepali-serif)" }}
-                      >
-                        {title(article)}
-                      </span>
-                    </span>
-                    <ArrowRight
-                      className="h-4 w-4 text-muted transition-all group-hover/row:translate-x-0.5 group-hover/row:text-accent"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </div>
-        )}
-
-        {articles.length > 1 && (
-          <div
-            className="flex items-center gap-2"
-            aria-label={language === "ne" ? "मुख्य समाचार चयन" : "Lead story selection"}
-          >
-            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-              {language === "ne" ? "चयन" : "Pick"}
-            </span>
-            <div className="flex items-center gap-1.5">
-              {articles.slice(0, 7).map((article, index) => (
-                <button
-                  key={article.id}
-                  type="button"
-                  onClick={() => setActiveIndex(index)}
-                  aria-pressed={index === activeIndex}
-                  aria-label={`${language === "ne" ? "समाचार" : "Story"} ${index + 1}`}
-                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
-                >
-                  <span className={`block h-1.5 rounded-full bg-primary transition-[width,opacity] ${
-                    index === activeIndex
-                      ? "w-4 opacity-100"
-                      : "w-2 opacity-30"
-                  }`} />
-                </button>
-              ))}
+            <h1 className="hero-lead__title">
+              <Link href={publicArticlePath(active.slug)}>{title(active)}</Link>
+            </h1>
+            {excerpt && <p className="hero-lead__excerpt">{excerpt}</p>}
+            <div className="hero-lead__meta">
+              {active.author.name && (
+                <span><UserRound aria-hidden="true" />{active.author.name}</span>
+              )}
+              {active.published_at && (
+                <span><Clock3 aria-hidden="true" />{timeAgo(new Date(active.published_at), language)}</span>
+              )}
             </div>
           </div>
+          <div className="hero-lead__image">
+            <ImageWithFallback
+              src={active.featured_image || "/images/placeholder-news.svg"}
+              alt={title(active)}
+              fill
+              priority
+              sizes="(max-width: 1023px) 100vw, 66vw"
+              className="object-cover"
+              fallbackClassName="absolute inset-0 overflow-hidden bg-surface-alt"
+            />
+          </div>
+        </article>
+
+        {subHeadlines.length >= 3 && (
+          <ul className="hero-subheadlines" aria-label={language === "ne" ? "सम्बन्धित मुख्य समाचार" : "More top stories"}>
+            {subHeadlines.map((article, index) => (
+              <li key={article.id}>
+                <span className="hero-subheadlines__bullet" aria-hidden="true">{index + 1}</span>
+                <button
+                  type="button"
+                  onClick={() => setActiveId(article.id)}
+                  aria-label={`${language === "ne" ? "मुख्य समाचार बनाउनुहोस्" : "Make lead story"}: ${title(article)}`}
+                >
+                  {title(article)}
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
+
+      {updates.length >= 3 && (
+        <aside id="latest-news" className="hero-updates scroll-mt-28" aria-labelledby="hero-updates-title">
+          <div className="hero-updates__heading">
+            <span className="hero-updates__live" aria-hidden="true" />
+            <h2 id="hero-updates-title">{language === "ne" ? "ताजा समाचार" : "Latest news"}</h2>
+            <Link href="/categories/samachar" className="hero-updates__all">
+              {language === "ne" ? "सबै हेर्नुहोस्" : "See all"}
+            </Link>
+          </div>
+          <ol className="hero-updates__list">
+            {updates.map((article) => (
+              <li key={article.id}>
+                <Link href={publicArticlePath(article.slug)}>
+                  <span className="hero-updates__category">
+                    {language === "en" && article.category.name_en ? article.category.name_en : article.category.name}
+                  </span>
+                  <span className="hero-updates__title">{title(article)}</span>
+                  {article.published_at && (
+                    <time dateTime={new Date(article.published_at).toISOString()} className="hero-updates__time">
+                      {timeAgo(new Date(article.published_at), language)}
+                    </time>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ol>
+          <AdSlot position="SIDEBAR" format="sidebar" className="hero-sidebar-ad justify-self-center" />
+          <AdSlot position="SIDEBAR" format="sidebar-tall" className="hero-sidebar-ad justify-self-center" />
+        </aside>
+      )}
     </section>
   );
 }

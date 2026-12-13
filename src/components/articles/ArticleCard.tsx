@@ -6,7 +6,7 @@ import { toNepaliDigits } from "@/contexts/LanguageContext";
 import { publicArticlePath } from "@/lib/public-articles";
 import { timeAgo as sharedTimeAgo, getInitials } from "@/lib/utils";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
-import { Clock3, Eye, ImageIcon, MessageSquare } from "lucide-react";
+import { Clock3, Eye, MessageSquare } from "lucide-react";
 import { getCategoryColorWithFallback } from "@/lib/utils";
 
 interface ArticleCardProps {
@@ -71,14 +71,8 @@ export function ArticleCard({
         className="editorial-card group grid w-full grid-cols-[minmax(0,32%)_minmax(0,1fr)] items-start overflow-hidden"
       >
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-alt">
-          {featured_image ? (
-            <ImageWithFallback src={featured_image} alt={displayTitle} fill
-              className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" sizes="144px" />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center bg-surface-alt">
-              <ImageIcon className="h-8 w-8 text-muted" aria-hidden="true" />
-            </div>
-          )}
+          <ImageWithFallback src={featured_image || "/images/placeholder-news.svg"} alt={displayTitle} fill
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" sizes="144px" />
         </div>
         <div className="flex min-w-0 flex-col p-3">
           <CategoryLabel color={category.color} name={catName} slug={category.slug} />
@@ -107,15 +101,9 @@ export function ArticleCard({
   if (variant === "hero") {
     return (
       <Link href={publicArticlePath(slug)} className="media-card group relative block w-full min-w-0">
-        <div className="relative grid min-h-64 w-full items-end sm:min-h-72">
-          {featured_image ? (
-            <ImageWithFallback src={featured_image} alt={displayTitle} fill
-              className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 768px) 100vw, 50vw" priority />
-          ) : (
-            <div className="absolute inset-0 grid place-items-center bg-surface-alt">
-              <ImageIcon className="h-14 w-14 text-muted" aria-hidden="true" />
-            </div>
-          )}
+        <div className="relative aspect-[16/9] w-full items-end overflow-hidden rounded-[var(--media-radius)] bg-surface-alt">
+          <ImageWithFallback src={featured_image || "/images/placeholder-news.svg"} alt={displayTitle} fill
+            className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 768px) 100vw, 50vw" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
           <div className="relative p-4 text-white sm:p-6">
             <CategoryLabel color={category.color} name={catName} inverse slug={category.slug} />
@@ -159,16 +147,10 @@ export function ArticleCard({
 
   return (
     <Link href={publicArticlePath(slug)} className="editorial-card group flex h-full flex-col overflow-hidden">
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-alt">
-        {featured_image ? (
-          <ImageWithFallback src={featured_image} alt={displayTitle} fill
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center bg-surface-alt">
-            <ImageIcon className="h-12 w-12 text-muted" aria-hidden="true" />
-          </div>
-        )}
+      <div className="relative aspect-[3/2] w-full overflow-hidden bg-surface-alt">
+        <ImageWithFallback src={featured_image || "/images/placeholder-news.svg"} alt={displayTitle} fill
+          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" />
       </div>
       <div className="flex flex-1 flex-col p-4">
         <CategoryLabel color={category.color} name={catName} slug={category.slug} />

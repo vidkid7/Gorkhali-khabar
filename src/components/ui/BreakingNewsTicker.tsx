@@ -14,7 +14,7 @@ interface BreakingNewsItem {
 export function BreakingNewsTicker({ items, label = "ब्रेकिङ" }: { items: BreakingNewsItem[]; label?: string }) {
   const { language, t } = useLanguage();
 
-  if (!items.length) return null;
+  if (items.length < 3) return null;
 
   const renderItems = (sequence: number) =>
     items.map((item, index) => {

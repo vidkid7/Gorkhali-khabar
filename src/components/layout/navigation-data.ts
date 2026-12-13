@@ -15,17 +15,16 @@ export const PUBLIC_NAV_ITEMS: PublicNavItem[] = [
   { key: "business", href: "/categories/arthatantra", group: "primary" },
   { key: "khelkud", href: "/categories/khelkud", group: "primary" },
   { key: "bichar", href: "/categories/bichar", group: "primary" },
-  { key: "prabidhi", href: "/categories/prabidhi", group: "secondary" },
-  { key: "samaj", href: "/categories/samaj", group: "secondary" },
-  { key: "manoranjan", href: "/categories/manoranjan", group: "secondary" },
-  { key: "world", href: "/categories/world", group: "secondary" },
+  { key: "prabidhi", href: "/categories/prabidhi", group: "primary" },
+  { key: "samaj", href: "/categories/samaj", group: "primary" },
+  { key: "manoranjan", href: "/categories/manoranjan", group: "primary" },
+  { key: "world", href: "/categories/world", group: "primary" },
   { key: "swasthya", href: "/categories/swasthya", group: "secondary" },
   { key: "shiksha", href: "/categories/shiksha", group: "secondary" },
   { key: "antarrashtriya", href: "/categories/antarrashtriya", group: "secondary" },
   { key: "feature", href: "/categories/feature", group: "secondary" },
   { key: "video", href: "/categories/video", group: "secondary" },
   { key: "patro", href: "/patro", group: "service" },
-  { key: "shareMarket", href: "/share-market", group: "service" },
   { key: "horoscope", href: "/rashifal", group: "service" },
   { key: "exchangeRate", href: "/patro/forex", group: "service" },
   { key: "photoGallery", href: "/galleries", group: "service" },
@@ -55,7 +54,6 @@ interface EditorialMenu {
 const FIXED_SERVICE_ITEMS: PublicNavItem[] = [
   { key: "patro", href: "/patro", group: "service" },
   { key: "horoscope", href: "/rashifal", group: "service" },
-  { key: "shareMarket", href: "/share-market", group: "service" },
   { key: "exchangeRate", href: "/patro/forex", group: "service" },
   { key: "photoGallery", href: "/galleries", group: "service" },
 ];
@@ -66,7 +64,11 @@ const PRIMARY_MENU_HREFS = new Set([
   "/categories/rajniti",
   "/categories/arthatantra",
   "/categories/khelkud",
+  "/categories/prabidhi",
+  "/categories/samaj",
   "/categories/bichar",
+  "/categories/manoranjan",
+  "/categories/world",
 ]);
 
 export function mergePublicNavItems(
@@ -91,6 +93,7 @@ export async function getPublicNavItems(
   const managed: PublicNavItem[] = menus
     .filter((menu) => menu.location === location)
     .sort((a, b) => a.sort_order - b.sort_order)
+    .filter((menu) => menu.href !== "/share-market")
     .map((menu) => ({
       key: menu.id,
       href: menu.href,
@@ -99,7 +102,7 @@ export async function getPublicNavItems(
       label_en: menu.label_en,
     }));
 
-  const defaults = PUBLIC_NAV_ITEMS.filter((item) => item.group !== "service");
+  const defaults = PUBLIC_NAV_ITEMS.filter((item) => item.group !== "service" && item.href !== "/share-market");
   const managedHrefs = new Set(managed.map((item) => item.href));
   const missingDefaults = defaults.filter((item) => !managedHrefs.has(item.href));
 

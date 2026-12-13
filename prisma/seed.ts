@@ -5,6 +5,7 @@ import { seedDemoContent } from "./demo-content";
 import { isDemoDatabase, supabaseProjectRef } from "../src/lib/demo-mode";
 
 const prisma = new PrismaClient();
+const placeholderImage = "/images/placeholder-news.svg";
 
 function hoursAgo(h: number) { return new Date(Date.now() - h * 3600000); }
 function daysAgo(d: number) { return new Date(Date.now() - d * 86400000); }
@@ -207,6 +208,98 @@ async function main() {
     { title: "पोखराको फेवातालमा सूर्यास्त", title_en: "Sunset at Pokhara's Fewa Lake", slug: "pokhara-fewa-lake-sunset-gallery", excerpt: "पोखराको फेवातालबाट सूर्यास्तका मनमोहक तस्बिरहरू।", excerpt_en: "Stunning sunset photos from Pokhara's Fewa Lake.", content: "<p>पोखराको फेवातालमा सूर्यास्तका क्षणहरूमा खिचिएका मनमोहक तस्बिरहरूको संग्रह।</p>", cat: "photo-gallery", featured: false, hours: 36, views: 2800 },
   ];
 
+  // Current, source-linked preview stories. The wording below is original and
+  // the linked reports are provided for attribution and further reading.
+  const currentStories: ArticleSeed[] = [
+    {
+      title: "जग्गा र उद्योगसम्बन्धी कानुन संशोधन अध्यादेश राष्ट्रपति कार्यालयमा",
+      title_en: "Land and Industry Law Amendment Ordinance Sent for Review",
+      slug: "pm-new-development-policy",
+      excerpt: "लगानीमैत्री वातावरण बनाउने उद्देश्यसहित जग्गा व्यवस्थापन र औद्योगिक कानुन संशोधनको प्रस्ताव राष्ट्रपति कार्यालयमा पुगेको छ।",
+      excerpt_en: "A proposal to amend land management and industrial laws has been sent to the President’s Office, with investment facilitation among its stated aims.",
+      content: "<p>सरकारले जग्गा व्यवस्थापन र औद्योगिक उद्यमसम्बन्धी कानुनमा संशोधन प्रस्ताव राष्ट्रपति कार्यालयमा पठाएको छ। प्रस्तावमा उद्योगका लागि जग्गा उपयोग, धितो र वन स्रोतको व्यवस्थापनजस्ता विषय समेटिएका छन्।</p><p>राष्ट्रपति कार्यालयले अध्यादेश अध्ययन भइरहेको जनाएको छ। प्रस्तावबारे अन्तिम निर्णय हुनुअघि यसको अवस्था र प्रावधान सार्वजनिक रूपमा स्पष्ट हुन बाँकी छ।</p><p>स्रोत र थप विवरण: <a href=\"https://english.onlinekhabar.com/government-recommends-land-and-industrial-law-amendment-ordinance-to-ease-investment.html\" target=\"_blank\" rel=\"noopener noreferrer\">Onlinekhabar</a></p>",
+      cat: "samachar", featured: true, hours: 17, views: 4820,
+    },
+    {
+      title: "खोकना–बुङ्मती फास्ट ट्र्याक विवाद वार्ताबाट टुंग्याउन सर्वोच्चको आदेश",
+      title_en: "Court Calls for Talks on Khokana–Bungamati Fast Track Dispute",
+      slug: "kathmandu-air-pollution-high",
+      excerpt: "स्थानीय बासिन्दाको आवास र सांस्कृतिक अधिकारसम्बन्धी दाबीलाई ध्यानमा राख्दै विवादमा तीन महिनाभित्र सहमति खोज्न भनिएको छ।",
+      excerpt_en: "The court has asked the parties to seek a settlement within three months, following residents’ concerns about housing and cultural rights.",
+      content: "<p>खोकना र बुङ्मती क्षेत्रमा फास्ट ट्र्याकको अन्तिम बिन्दु तथा निर्माणसँग जोडिएको विवादलाई संवादबाट समाधान गर्न सर्वोच्च अदालतले सम्बन्धित पक्षलाई आदेश दिएको छ।</p><p>स्थानीय बासिन्दाले आवास र सांस्कृतिक अधिकारमा असर परेको भन्दै दायर गरेको रिटमाथिको प्रारम्भिक सुनुवाइपछि अदालतले तीन महिनाभित्र सहमति खोज्न भनेको हो। थप समय लागे प्रगति विवरण बुझाउनुपर्नेछ।</p><p>स्रोत र थप विवरण: <a href=\"https://english.onlinekhabar.com/supreme-court-orders-3-month-talks-to-resolve-khokana-bungamati-fast-track-dispute.html\" target=\"_blank\" rel=\"noopener noreferrer\">Onlinekhabar</a></p>",
+      cat: "samachar", featured: true, hours: 20, views: 3950,
+    },
+    {
+      title: "राइड–हेलिङ सेवामा मनपरी भाडा नलिन र अत्यावश्यक यात्रा नअस्वीकार्न निर्देशन",
+      title_en: "Ride-Hailing Firms Told to Avoid Excess Fares and Refused Essential Trips",
+      slug: "local-elections-prep",
+      excerpt: "वाणिज्य विभागले अस्पताल र विमानस्थलजस्ता गन्तव्यका यात्रा उपलब्ध गराउन तथा सरकारी भाडा मापदण्ड पालना गर्न सेवा प्रदायकलाई भनेको छ।",
+      excerpt_en: "The commerce department has directed service providers to keep essential trips available and follow government fare standards.",
+      content: "<p>वाणिज्य, आपूर्ति तथा उपभोक्ता संरक्षण विभागले राइड–हेलिङ सेवा प्रदायकलाई अस्पताल र विमानस्थलजस्ता अत्यावश्यक गन्तव्यका यात्रा अस्वीकार नगर्न निर्देशन दिएको छ।</p><p>विभागको निर्देशनमा अनुचित रूपमा भाडा बढाउने अभ्यास रोक्न र लागू सरकारी भाडा मापदण्ड पालना गर्न पनि भनिएको छ। सेवा प्रदायकको अनुगमन र नियम कार्यान्वयनबारे थप विवरण सम्बन्धित निकायबाट आउनेछ।</p><p>स्रोत र थप विवरण: <a href=\"https://english.onlinekhabar.com/govt-warns-ride-hailing-xcess-fare.html\" target=\"_blank\" rel=\"noopener noreferrer\">Onlinekhabar</a></p>",
+      cat: "samachar", featured: false, hours: 16, views: 2740,
+    },
+    {
+      title: "सोमबारसम्म संसद् नबोलाए संवैधानिक विकल्प अघि बढाउने विपक्षीको चेतावनी",
+      title_en: "Opposition Warns It May Invoke Constitutional Option if Parliament Is Not Convened",
+      slug: "parliament-budget-session",
+      excerpt: "विपक्षी दलहरूले राष्ट्रपति र सभामुखलाई भेटेर संसद् बैठक आह्वानका लागि संविधानको धारा ९३(३) प्रयोग गर्न सकिने बताएका छन्।",
+      excerpt_en: "Opposition parties have told the President and Speaker they may use Article 93(3) to seek a parliamentary session.",
+      content: "<p>सरकारले सोमबारसम्म संसद् बैठक आह्वान नगरे विपक्षी दलहरूले संविधानको धारा ९३(३) अनुसार राष्ट्रपतिसमक्ष अनुरोध गर्ने तयारी गरेका छन्। उनीहरूले राष्ट्रपति र सभामुखसँगको भेटमा यो विकल्पबारे जानकारी गराएका हुन्।</p><p>उक्त धाराले प्रतिनिधिसभाका कम्तीमा एक चौथाइ सदस्यले लिखित अनुरोध गरेमा राष्ट्रपतिले बैठकको मिति र समय तोक्न सक्ने व्यवस्था गर्छ। विपक्षी दलहरूले संसद्मा छलफल गर्नुपर्ने विषय बाँकी रहेको बताएका छन्।</p><p>स्रोत र थप विवरण: <a href=\"https://ekantipur.com/politics/2026/12/10/17968637871859624.html\" target=\"_blank\" rel=\"noopener noreferrer\">कान्तिपुर</a></p>",
+      cat: "rajniti", featured: true, hours: 18, views: 4100,
+    },
+    {
+      title: "बैंकर–व्यवसायीको स्वार्थ द्वन्द्व रोक्ने गरी ऐन संशोधन",
+      title_en: "Law Amended to Tighten Rules on Bankers’ Business Conflicts",
+      slug: "nrb-interest-rate-cut",
+      excerpt: "अध्यादेशले उल्लेख्य सेयर स्वामित्वको सीमा घटाएको र सम्बद्ध व्यवसायमा बैंक कर्जा प्रवाहलाई थप कडाइ गरेको छ।",
+      excerpt_en: "An ordinance lowers the threshold for significant share ownership and tightens lending rules for related businesses.",
+      content: "<p>अध्यादेशमार्फत बैंक तथा वित्तीय संस्थासम्बन्धी कानुन संशोधन गर्दै बैंकका ठूला सेयरधनी, सञ्चालक र उनीहरूसँग सम्बद्ध व्यवसायबीचको कर्जा सम्बन्धमा कडाइ गरिएको छ। उल्लेख्य स्वामित्वको सीमा दुई प्रतिशतबाट एक प्रतिशतमा झारिएको छ।</p><p>संशोधनले पुँजी बजारका लागि नयाँ लगानी उपकरणसम्बन्धी व्यवस्था पनि समेटेको छ। कार्यान्वयनका विवरण र नियामकीय निर्देशनले यसको प्रभाव निर्धारण गर्नेछन्।</p><p>स्रोत र थप विवरण: <a href=\"https://ekantipur.com/business/2026/12/10/amendment-of-the-act-through-ordinance-to-separate-bankers-and-businessmen-54-46.html\" target=\"_blank\" rel=\"noopener noreferrer\">कान्तिपुर</a></p>",
+      cat: "arthatantra", featured: true, hours: 19, views: 4380,
+    },
+    {
+      title: "पूर्वाधार सम्मेलनका २४ परियोजनामा ७३ कम्पनीको चासो",
+      title_en: "73 Companies Express Interest in 24 Infrastructure Projects",
+      slug: "foreign-investment-new-projects",
+      excerpt: "धौवादी फलाम खानी र रोल्वालिङ/मनाङ डाटा सेन्टरमा सबैभन्दा धेरै, छ–छ कम्पनीले लगानी प्रस्तावमा चासो देखाएका छन्।",
+      excerpt_en: "The Dhaubadi iron-ore project and Rolwaling/Manang data centre each attracted interest from six companies.",
+      content: "<p>काठमाडौंमा जारी नेपाल पूर्वाधार सम्मेलनमा २४ परियोजनाका लागि ७३ कम्पनीले लगानी, निर्माण, सञ्चालन वा प्राविधिक परामर्शमा चासो देखाएका छन्। सम्मेलन आयोजकका अनुसार केही परियोजनामा लगानी सम्झौतासमेत अघि बढाइएको छ।</p><p>धौवादी फलाम खानी तथा उद्योग परियोजना र रोल्वालिङ/मनाङ डाटा सेन्टरमा छ–छ कम्पनीले चासो देखाएका छन्। चासो देखाउनु लगानी सम्झौता भइसकेको अर्थ भने होइन।</p><p>स्रोत र थप विवरण: <a href=\"https://english.onlinekhabar.com/73-companies-show-interest.html\" target=\"_blank\" rel=\"noopener noreferrer\">Onlinekhabar</a></p>",
+      cat: "arthatantra", featured: true, hours: 21, views: 3610,
+    },
+    {
+      title: "नेपालले यूएईलाई ६४ रनले हरायो",
+      title_en: "Nepal Beat UAE by 64 Runs",
+      slug: "nepal-cricket-historic-victory",
+      excerpt: "विश्वकप छनोट प्लेअफमा नेपालले दिएको १४२ रनको लक्ष्य पछ्याएको यूएई ७७ रनमै समेटियो।",
+      excerpt_en: "Chasing 142 in the World Cup Qualifier Play-off, the UAE were bowled out for 77.",
+      content: "<p>आईसीसी क्रिकेट विश्वकप छनोट प्लेअफमा नेपालले यूएईलाई ६४ रनले पराजित गरेको छ। पहिले ब्याटिङ गरेको नेपाल १४१ रनमा समेटिएको थियो।</p><p>जवाफमा यूएई २५.३ ओभरमा ७७ रनमा अलआउट भयो। ललित राजवंशीले चार र अभिशेष गौतमले तीन विकेट लिए।</p><p>स्रोत र थप विवरण: <a href=\"https://english.onlinekhabar.com/world-cup-qualifier-nepal-thrash-uae.html\" target=\"_blank\" rel=\"noopener noreferrer\">Onlinekhabar</a></p>",
+      cat: "khelkud", featured: true, hours: 16, views: 7310,
+    },
+    {
+      title: "जय रानी थारूको एकै दिन दुई स्वर्ण, ४०० मिटरमा राष्ट्रिय कीर्तिमान",
+      title_en: "Jaya Rani Tharu Wins Two Golds and Sets a 400-Metre Record",
+      slug: "saff-championship-nepal-finals",
+      excerpt: "दशौँ राष्ट्रिय खेलकुदमा थारूले ४०० मिटर ५५.७५ सेकेन्डमा पूरा गर्दै आफ्नै नामको कीर्तिमान सुधारिन्।",
+      excerpt_en: "At the 10th National Games, Tharu improved her own 400-metre record with a time of 55.75 seconds.",
+      content: "<p>दशौँ राष्ट्रिय खेलकुदमा त्रिभुवन आर्मी क्लबकी जय रानी थारूले एथलेटिक्सका दुई स्पर्धामा स्वर्ण जितेकी छन्। उनले महिला ४०० मिटर र १०० मिटर हर्डल्समा पहिलो स्थान हासिल गरिन्।</p><p>४०० मिटर फाइनलमा ५५.७५ सेकेन्डको समय निकाल्दै उनले हिट्समा बनाएको राष्ट्रिय कीर्तिमानसमेत सुधारिन्।</p><p>स्रोत र थप विवरण: <a href=\"https://english.onlinekhabar.com/jaya-rani-tharu-wins-two-golds.html\" target=\"_blank\" rel=\"noopener noreferrer\">Onlinekhabar</a></p>",
+      cat: "khelkud", featured: true, hours: 18, views: 5290,
+    },
+    {
+      title: "सन्तोषी श्रेष्ठले राष्ट्रिय खेलकुदमा दोस्रो स्वर्ण जितिन्",
+      title_en: "Santoshi Shrestha Claims Her Second National Games Gold",
+      slug: "womens-football-gold",
+      excerpt: "बागमतीकी श्रेष्ठले महिला ५,००० मिटर दौड १६ मिनेट ४२.४० सेकेन्डमा पूरा गरिन्।",
+      excerpt_en: "Bagmati’s Shrestha won the women’s 5,000 metres in 16 minutes 42.40 seconds.",
+      content: "<p>दशौँ राष्ट्रिय खेलकुदमा बागमती प्रदेशकी सन्तोषी श्रेष्ठले महिला ५,००० मिटर दौडमा स्वर्ण जित्दै आफ्नो दोस्रो एथलेटिक्स स्वर्ण थपेकी छन्।</p><p>श्रेष्ठले दूरी १६ मिनेट ४२.४० सेकेन्डमा पूरा गरिन्। उनले यसअघि महिला १०,००० मिटरमा पनि स्वर्ण जितेकी थिइन्।</p><p>स्रोत र थप विवरण: <a href=\"https://english.onlinekhabar.com/santoshi-wins-second-gold.html\" target=\"_blank\" rel=\"noopener noreferrer\">Onlinekhabar</a></p>",
+      cat: "khelkud", featured: false, hours: 20, views: 3220,
+    },
+  ];
+  const currentStorySlugs = new Set(currentStories.map((story) => story.slug));
+  for (const story of currentStories) {
+    const index = articleSeed.findIndex((article) => article.slug === story.slug);
+    if (index === -1) articleSeed.unshift(story);
+    else articleSeed[index] = { ...articleSeed[index], ...story };
+  }
+
   // Add comments to top articles
   const topSlugs = ["pm-new-development-policy","nepal-cricket-historic-victory","kathmandu-air-pollution-high","saff-championship-nepal-finals","gold-price-new-high","5g-service-nepal","nepal-india-border-dispute","nrb-interest-rate-cut","see-exam-results-2082","dengue-fever-kathmandu-alert"];
   const commentsPerArticle = 8;
@@ -215,11 +308,24 @@ async function main() {
     const a = articleSeed[i];
     const auth = pick(authors);
     // Use seed-based picsum to avoid broken IDs
-    const img = `https://picsum.photos/seed/article-${a.slug.slice(0, 12)}/800/450`;
+    const img = placeholderImage;
     const wc = a.content.split(/\s+/).length;
     const created = await prisma.article.upsert({
       where: { slug: a.slug },
-      update: {},
+      update: {
+        title: a.title, title_en: a.title_en,
+        excerpt: a.excerpt, excerpt_en: a.excerpt_en,
+        content: a.content, content_en: a.content_en ?? null,
+        featured_image: img,
+        category_id: cats[a.cat]?.id ?? cats["samachar"].id,
+        status: "PUBLISHED",
+        is_featured: a.featured,
+        reading_time: Math.max(1, Math.ceil(wc / 200)),
+        word_count: wc,
+        published_at: hoursAgo(currentStorySlugs.has(a.slug) ? a.hours : a.hours + 24 * 30),
+        view_count: a.views,
+        comment_count: topSlugs.includes(a.slug) ? commentsPerArticle : 0,
+      },
       create: {
         title: a.title, title_en: a.title_en, slug: a.slug,
         excerpt: a.excerpt, excerpt_en: a.excerpt_en,
@@ -231,7 +337,7 @@ async function main() {
         is_featured: a.featured,
         reading_time: Math.max(1, Math.ceil(wc / 200)),
         word_count: wc,
-        published_at: hoursAgo(a.hours),
+        published_at: hoursAgo(currentStorySlugs.has(a.slug) ? a.hours : a.hours + 24 * 30),
         view_count: a.views,
         comment_count: topSlugs.includes(a.slug) ? commentsPerArticle : 0,
       },
@@ -316,17 +422,17 @@ async function main() {
 
   // ─── Breaking News ─────────────────────────────────
   const breakingItems = [
-    { id: "bn-1", title: "सुनको मूल्यले नयाँ रेकर्ड: तोला रु. १,४५,००० पुग्यो", title_en: "Gold price hits new record: Rs 1,45,000 per tola" },
-    { id: "bn-2", title: "प्रधानमन्त्रीले नयाँ विकास नीति सार्वजनिक गरे", title_en: "PM unveils new development policy" },
-    { id: "bn-3", title: "नेपाली क्रिकेट टोलीले ऐतिहासिक जित हात पार्यो", title_en: "Nepal cricket team secures historic victory" },
-    { id: "bn-4", title: "काठमाडौंमा AQI २५० नाघ्यो — मास्क लगाउन आग्रह", title_en: "Kathmandu AQI crosses 250 — mask advised" },
-    { id: "bn-5", title: "नेप्से आज ४५ अंकले वृद्धि भयो", title_en: "NEPSE rises by 45 points today" },
-    { id: "bn-6", title: "साफ च्याम्पियनसिप: नेपाल फाइनलमा प्रवेश", title_en: "SAFF: Nepal enters final" },
+    { id: "bn-1", title: "जग्गा र उद्योगसम्बन्धी कानुन संशोधन अध्यादेश राष्ट्रपति कार्यालयमा", title_en: "Land and industry law amendment ordinance sent for review" },
+    { id: "bn-2", title: "खोकना–बुङ्मती फास्ट ट्र्याक विवाद वार्ताबाट टुंग्याउन आदेश", title_en: "Court calls for talks on Khokana–Bungamati Fast Track dispute" },
+    { id: "bn-3", title: "नेपालले यूएईलाई ६४ रनले हरायो", title_en: "Nepal beat UAE by 64 runs" },
+    { id: "bn-4", title: "पूर्वाधार सम्मेलनका २४ परियोजनामा ७३ कम्पनीको चासो", title_en: "73 companies express interest in 24 infrastructure projects" },
+    { id: "bn-5", title: "बैंकर–व्यवसायीको स्वार्थ द्वन्द्व रोक्ने गरी ऐन संशोधन", title_en: "Law amended to tighten rules on bankers’ business conflicts" },
+    { id: "bn-6", title: "जय रानी थारूको एकै दिन दुई स्वर्ण, ४०० मिटरमा कीर्तिमान", title_en: "Jaya Rani Tharu wins two golds and sets a 400-metre record" },
   ];
   for (const bn of breakingItems) {
     await prisma.breakingNews.upsert({
       where: { id: bn.id },
-      update: {},
+      update: { title: bn.title, title_en: bn.title_en, is_active: true, expires_at: new Date(Date.now() + 24 * 3600000) },
       create: { id: bn.id, title: bn.title, title_en: bn.title_en, is_active: true, expires_at: new Date(Date.now() + 24 * 3600000) },
     });
   }
@@ -347,7 +453,7 @@ async function main() {
   ];
   for (let ri = 0; ri < reelData.length; ri++) {
     const r = reelData[ri];
-    await prisma.reel.upsert({ where: { slug: r.slug }, update: {}, create: { ...r, thumbnail: `https://picsum.photos/seed/reel-${r.slug.slice(0, 12)}/400/700`, is_active: true, view_count: rand(1000, 50000) } });
+    await prisma.reel.upsert({ where: { slug: r.slug }, update: {}, create: { ...r, thumbnail: placeholderImage, is_active: true, view_count: rand(1000, 50000) } });
   }
   await prisma.reel.updateMany({
     where: { slug: { in: reelData.map(reel => reel.slug) }, video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
@@ -368,14 +474,14 @@ async function main() {
     const gallery = await prisma.gallery.upsert({
       where: { slug: g.slug },
       update: {},
-      create: { id: g.id, title: g.title, title_en: g.title_en, slug: g.slug, description: g.description, cover_image: `https://picsum.photos/seed/gallery-${g.slug}/800/450`, is_active: true },
+      create: { id: g.id, title: g.title, title_en: g.title_en, slug: g.slug, description: g.description, cover_image: placeholderImage, is_active: true },
     });
     // Add images
     for (let ii = 0; ii < g.images.length; ii++) {
       await prisma.galleryImage.upsert({
         where: { id: `${g.id}-img-${ii}` },
         update: {},
-        create: { id: `${g.id}-img-${ii}`, gallery_id: gallery.id, url: `https://picsum.photos/seed/${g.id}-${g.images[ii]}/800/600`, sort_order: ii, caption: `तस्बिर ${ii + 1}`, caption_en: `Image ${ii + 1}` },
+        create: { id: `${g.id}-img-${ii}`, gallery_id: gallery.id, url: placeholderImage, sort_order: ii, caption: `तस्बिर ${ii + 1}`, caption_en: `Image ${ii + 1}` },
       });
     }
   }
@@ -424,7 +530,7 @@ async function main() {
   for (const pos of adPositions) {
     const sz = adSizes[pos] || { w: 728, h: 90 };
     const p = await prisma.adPosition.upsert({ where: { name: pos }, update: {}, create: { name: pos, type: pos.toUpperCase().replace("-","_") as "HEADER"|"SIDEBAR"|"IN_ARTICLE"|"FOOTER"|"BETWEEN_SECTIONS", width: sz.w, height: sz.h, is_active: true } });
-    await prisma.advertisement.upsert({ where: { id: `ad-${pos}` }, update: {}, create: { id: `ad-${pos}`, title: `${pos} Ad`, image_url: `https://picsum.photos/seed/ad-${pos}/${sz.w}/${sz.h}`, target_url: "https://example.com", position_id: p.id, is_active: true, start_date: new Date(), end_date: new Date(Date.now() + 90 * 86400000), impressions: rand(5000,50000), clicks: rand(100,2000) } });
+    await prisma.advertisement.upsert({ where: { id: `ad-${pos}` }, update: {}, create: { id: `ad-${pos}`, title: `${pos} Ad`, image_url: placeholderImage, target_url: "https://example.com", position_id: p.id, is_active: true, start_date: new Date(), end_date: new Date(Date.now() + 90 * 86400000), impressions: rand(5000,50000), clicks: rand(100,2000) } });
   }
 
   // ─── Holidays (BS 2082) ─────────────────────────────

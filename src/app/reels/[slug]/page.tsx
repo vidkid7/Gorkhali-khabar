@@ -73,11 +73,11 @@ export default async function ReelPage({ params }: Props) {
     <>
       <Header />
       <main className="public-page-shell mx-auto max-w-5xl px-3 py-6 sm:px-4 sm:py-10">
-        <PublicPageHeader title={reel.title} eyebrow={reel.title_en || "OK Reels"} breadcrumbs={[{ label: "OK Reels", href: "/reels" }, { label: reel.title }]} />
+        <PublicPageHeader title={reel.title} eyebrow="गोर्खाली रिल्स" breadcrumbs={[{ label: "गोर्खाली रिल्स", href: "/reels" }, { label: reel.title }]} />
         <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
-          <span className="rounded-full bg-accent/10 px-3 py-1 text-accent">OK Reels</span>
+          <span className="rounded-full bg-accent/10 px-3 py-1 text-accent">गोर्खाली रिल्स</span>
           <span>•</span>
-          <span>{(reel.view_count ?? 0).toLocaleString()} views</span>
+          <span>{(reel.view_count ?? 0).toLocaleString("ne-NP")} हेराइ</span>
         </div>
         <div className={`media-stage ${youtubeEmbedUrl ? "" : "media-stage--file"} mt-5 border border-border`}>
           {youtubeEmbedUrl ? (

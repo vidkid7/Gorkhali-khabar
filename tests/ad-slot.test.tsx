@@ -34,12 +34,12 @@ describe("AdSlot", () => {
 
     render(<AdSlot position="HEADER" />);
 
-    expect(await screen.findByText("विज्ञापन / Advertisement")).toBeVisible();
-    expect(screen.getByTestId("ad-HEADER")).toHaveAttribute("data-layout", "leaderboard");
+    expect(await screen.findByText("विज्ञापन")).toBeVisible();
+    expect(screen.getByRole("complementary", { name: "विज्ञापन" })).toHaveAttribute("data-format", "leaderboard");
     expect(screen.getByRole("link"))
       .toHaveAttribute("href", "https://www.aashatech.com/");
-    expect(screen.getByRole("link")).toHaveClass("max-w-[728px]");
-    expect(screen.getByRole("img")).toHaveClass("object-contain");
+    expect(screen.getByRole("img", { name: "AashaTech Digital Systems" })).toHaveAttribute("width", "728");
+    expect(screen.getByRole("img")).toHaveClass("ad-slot__image");
     expect(screen.getByRole("link")).toHaveAttribute(
       "rel",
       expect.stringContaining("sponsored"),
@@ -52,7 +52,7 @@ describe("AdSlot", () => {
     });
   });
 
-  it("collapses when the API has no active advertisement", async () => {
+  it("keeps a reserved placeholder when the API has no active advertisement", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
@@ -63,10 +63,12 @@ describe("AdSlot", () => {
       ),
     );
 
-    const { container } = render(<AdSlot position="HEADER" />);
+    render(<AdSlot position="HEADER" />);
 
     await waitFor(() => expect(fetch).toHaveBeenCalled());
-    expect(container).toBeEmptyDOMElement();
+    expect(screen.getByText("विज्ञापन")).toBeVisible();
+    expect(screen.getByLabelText("विज्ञापनका लागि आरक्षित स्थान")).toBeInTheDocument();
+    expect(screen.getByRole("complementary", { name: "विज्ञापन" })).toHaveAttribute("data-format", "leaderboard");
   });
 
   it("constrains sidebar advertisements to their intended creative width", async () => {
@@ -91,7 +93,7 @@ describe("AdSlot", () => {
 
     render(<AdSlot position="SIDEBAR" />);
 
-    expect(await screen.findByTestId("ad-SIDEBAR")).toHaveAttribute("data-layout", "sidebar");
-    expect(screen.getByRole("link")).toHaveClass("max-w-[300px]");
+    expect(await screen.findByRole("complementary", { name: "विज्ञापन" })).toHaveAttribute("data-format", "sidebar");
+    expect(screen.getByRole("img", { name: "AashaTech Digital Systems" })).toHaveAttribute("width", "300");
   });
 });

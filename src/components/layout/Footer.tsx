@@ -24,20 +24,19 @@ const FOOTER_SECTIONS = {
   ],
   business: [
     { key: "arthatantra", href: "/categories/arthatantra" },
-    { key: "shareMarket", href: "/share-market" },
     { key: "prabidhi", href: "/categories/prabidhi" },
     { key: "finance", href: "/finance" },
   ],
   lifestyle: [
     { key: "feature", href: "/categories/feature" },
-    { key: "entertainment", href: "/categories/bichitra" },
+    { key: "entertainment", href: "/categories/manoranjan" },
     { key: "sahitya", href: "/categories/sahitya" },
     { key: "khelkud", href: "/categories/khelkud" },
   ],
   special: [
     { key: "coverStory", href: "/categories/cover-story" },
     { key: "video", href: "/categories/video" },
-    { key: "photoGallery", href: "/categories/photo-gallery" },
+    { key: "photoGallery", href: "/galleries" },
     { key: "patro", href: "/patro" },
     { key: "horoscope", href: "/rashifal" },
   ],
@@ -229,10 +228,6 @@ export function Footer() {
   );
   const sectionTitle = (ne: string, en: string) => (isNe ? ne : en);
 
-  const hasContact =
-    Boolean(config.contact_phone) ||
-    Boolean(config.contact_email) ||
-    Boolean(address);
   const hasSocial = SOCIAL_LINKS.some((link) => Boolean(config[link.key]));
   const managedFooterGroups = footerMenus.length
     ? Array.from({ length: 4 }, (_, groupIndex) =>
@@ -450,29 +445,29 @@ export function Footer() {
                     {tagline}
                   </p>
                 )}
-                {config.registration_number && (
-                  <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-footer-text">
+                <p className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.04em] text-footer-text">
                     <span
                       className="inline-block h-0.5 w-3"
                       style={{ background: "var(--accent)" }}
                       aria-hidden="true"
                     />
-                    {isNe ? "दर्ता नं" : "Reg"} {config.registration_number}
-                  </p>
-                )}
+                    {isNe ? "दर्ता नं." : "Registration no."} {config.registration_number || (isNe ? "[नम्बर थप्नुहोस्]" : "[add number]")}
+                </p>
+                <p className="text-xs text-footer-text">
+                  {isNe ? "सम्पादक" : "Editor"}: {isNe ? "[नाम थप्नुहोस्]" : "[add name]"}
+                </p>
               </div>
 
-              {hasContact && (
-                <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2">
                   <ContactCard
                     icon={<Phone className="h-4 w-4" />}
                     label={isNe ? "फोन" : "Phone"}
-                    value={config.contact_phone ?? ""}
+                    value={config.contact_phone || (isNe ? "[फोन नम्बर थप्नुहोस्]" : "[add phone number]")}
                   />
                   <ContactCard
                     icon={<Mail className="h-4 w-4" />}
                     label={isNe ? "इमेल" : "Email"}
-                    value={config.contact_email ?? ""}
+                    value={config.contact_email || (isNe ? "[इमेल थप्नुहोस्]" : "[add email]")}
                   />
                   {address && (
                     <div className="flex min-w-0 items-start gap-3 rounded-lg border border-footer-border bg-footer-input-bg p-3 sm:col-span-2">
@@ -489,8 +484,17 @@ export function Footer() {
                       </div>
                     </div>
                   )}
-                </div>
+              </div>
+
+              {!hasSocial && (
+                <p className="text-xs text-footer-text">
+                  {isNe ? "सामाजिक सञ्जाल: [लिङ्कहरू थप्नुहोस्]" : "Social links: [add links]"}
+                </p>
               )}
+              <div className="flex flex-wrap gap-2" aria-label={isNe ? "मोबाइल एप ब्याजका लागि स्थान" : "Mobile app badge placeholders"}>
+                <span className="rounded-md border border-footer-border px-3 py-2 text-[11px] font-semibold text-footer-text">Google Play · {isNe ? "छिट्टै" : "Coming soon"}</span>
+                <span className="rounded-md border border-footer-border px-3 py-2 text-[11px] font-semibold text-footer-text">App Store · {isNe ? "छिट्टै" : "Coming soon"}</span>
+              </div>
 
               {hasSocial && (
                 <div className="flex items-center gap-2 pt-1">
@@ -527,7 +531,7 @@ export function Footer() {
                 isNe={isNe}
               />
               <FooterColumn
-                title={sectionTitle("बिजनेस", "Business")}
+                title={sectionTitle("अर्थतन्त्र", "Economy")}
                 items={managedFooterGroups?.[1] ?? FOOTER_SECTIONS.business}
                 translate={t}
                 isNe={isNe}
@@ -619,6 +623,15 @@ export function Footer() {
                         aria-hidden="true"
                       />
                     </Link>
+                  </li>
+                  <li>
+                    <a
+                      href={config.contact_email ? `mailto:${config.contact_email}?subject=${encodeURIComponent(isNe ? "विज्ञापन" : "Advertising")}` : "/about"}
+                      className="group inline-flex max-w-full items-center gap-2 text-sm text-footer-text transition-colors hover:text-footer-link-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      <span className="truncate">{isNe ? "विज्ञापन" : "Advertising"}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" aria-hidden="true" />
+                    </a>
                   </li>
                 </ul>
               </div>
