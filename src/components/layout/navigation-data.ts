@@ -91,7 +91,7 @@ export async function getPublicNavItems(
   const menus = await api.get<EditorialMenu[]>(`/api/v1/menus?location=${encodeURIComponent(location)}`);
 
   const managed: PublicNavItem[] = menus
-    .filter((menu) => menu.location === location)
+    .filter((menu) => menu.location === location && !/^\/share-market\/?(?:[?#]|$)/.test(menu.href))
     .sort((a, b) => a.sort_order - b.sort_order)
     .filter((menu) => menu.href !== "/share-market")
     .map((menu) => ({
