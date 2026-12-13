@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const links = await prisma.quickLink.findMany({
-      where: { is_active: true },
+      where: { is_active: true, href: { not: "/share-market" } },
       orderBy: [{ sort_order: "asc" }, { created_at: "asc" }],
       select: {
         slug: true,

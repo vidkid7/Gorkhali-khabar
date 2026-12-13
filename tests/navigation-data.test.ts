@@ -7,6 +7,7 @@ describe("getPublicNavItems", () => {
   it("maps active menu items into header navigation groups", async () => {
     const get = vi.fn().mockResolvedValue([
       { id: "home", location: "header", label: "गृहपृष्ठ", label_en: "Home", href: "/", sort_order: 0 },
+      { id: "legacy-stock-link", location: "header", label: "Share Markets", href: "/share-market/", sort_order: 1 },
       { id: "world", location: "mobile", label: "विश्व", label_en: "World", href: "/categories/world", sort_order: 1 },
       { id: "footer", location: "footer", label: "About", label_en: "About", href: "/page/about", sort_order: 2 },
     ]);
@@ -18,8 +19,9 @@ describe("getPublicNavItems", () => {
       expect.objectContaining({ group: "primary", label: "गृहपृष्ठ" }),
     );
     expect(items.filter((item) => item.group === "primary")).toHaveLength(6);
+    expect(items.some((item) => item.key === "legacy-stock-link")).toBe(false);
     expect(items.filter((item) => item.group === "service").map((item) => item.href)).toEqual([
-      "/patro", "/rashifal", "/share-market", "/patro/forex", "/galleries",
+      "/patro", "/rashifal", "/patro/forex", "/galleries",
     ]);
   });
 

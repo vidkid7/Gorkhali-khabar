@@ -24,7 +24,6 @@ const FOOTER_SECTIONS = {
   ],
   business: [
     { key: "arthatantra", href: "/categories/arthatantra" },
-    { key: "shareMarket", href: "/share-market" },
     { key: "prabidhi", href: "/categories/prabidhi" },
     { key: "finance", href: "/finance" },
   ],

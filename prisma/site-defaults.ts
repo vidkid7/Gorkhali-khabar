@@ -68,12 +68,6 @@ const quickLinks = [
     icon_key: "Sparkles", accent_color: "#6a1b9a", sort_order: 20,
   },
   {
-    slug: "share-market", href: "/share-market",
-    title_ne: "शेयर बजार", title_en: "Share Market",
-    description_ne: "नेप्से परिसूचक र शेयर भाव", description_en: "NEPSE index & quotes",
-    icon_key: "ChartNoAxesCombined", accent_color: "#07579b", sort_order: 30,
-  },
-  {
     slug: "finance", href: "/finance",
     title_ne: "वित्त", title_en: "Finance",
     description_ne: "विदेशी मुद्रा र दर", description_en: "Exchange rates & finance",

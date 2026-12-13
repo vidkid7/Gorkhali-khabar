@@ -25,7 +25,6 @@ export const PUBLIC_NAV_ITEMS: PublicNavItem[] = [
   { key: "feature", href: "/categories/feature", group: "secondary" },
   { key: "video", href: "/categories/video", group: "secondary" },
   { key: "patro", href: "/patro", group: "service" },
-  { key: "shareMarket", href: "/share-market", group: "service" },
   { key: "horoscope", href: "/rashifal", group: "service" },
   { key: "exchangeRate", href: "/patro/forex", group: "service" },
   { key: "photoGallery", href: "/galleries", group: "service" },
@@ -55,7 +54,6 @@ interface EditorialMenu {
 const FIXED_SERVICE_ITEMS: PublicNavItem[] = [
   { key: "patro", href: "/patro", group: "service" },
   { key: "horoscope", href: "/rashifal", group: "service" },
-  { key: "shareMarket", href: "/share-market", group: "service" },
   { key: "exchangeRate", href: "/patro/forex", group: "service" },
   { key: "photoGallery", href: "/galleries", group: "service" },
 ];
@@ -89,7 +87,7 @@ export async function getPublicNavItems(
   const menus = await api.get<EditorialMenu[]>(`/api/v1/menus?location=${encodeURIComponent(location)}`);
 
   const managed: PublicNavItem[] = menus
-    .filter((menu) => menu.location === location)
+    .filter((menu) => menu.location === location && !/^\/share-market\/?(?:[?#]|$)/.test(menu.href))
     .sort((a, b) => a.sort_order - b.sort_order)
     .map((menu) => ({
       key: menu.id,
