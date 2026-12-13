@@ -1,0 +1,91 @@
+import { render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import NewArticlePage from "@/app/admin/articles/new/page";
+import { EditArticleForm } from "@/app/admin/articles/[id]/EditArticleForm";
+
+const routerMocks = vi.hoisted(() => ({ push: vi.fn() }));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: routerMocks.push, refresh: vi.fn(), replace: vi.fn() }),
+}));
+
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    <a href={href as string} {...props}>{children}</a>
+  ),
+}));
+
+vi.mock("next/image", () => ({
+  default: "img",
+}));
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  routerMocks.push.mockReset();
+});
+
+describe("admin article form labels", () => {
+  it("associates labels with fields on the create form", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+      success: true,
+      data: [{ id: "category-1", name: "समाचार" }],
+    }), { status: 200, headers: { "Content-Type": "application/json" } })));
+
+    render(<NewArticlePage />);
+
+    expect(await screen.findByLabelText("Title (Nepali)")).toBeInTheDocument();
+    expect(screen.getByLabelText("Title (English)")).toBeInTheDocument();
+    expect(screen.getByLabelText("Slug")).toBeInTheDocument();
+    expect(screen.getByLabelText("Excerpt")).toBeInTheDocument();
+    expect(screen.getByLabelText("Content")).toBeInTheDocument();
+    expect(screen.getByLabelText("AI Summary")).toBeInTheDocument();
+    expect(screen.getByLabelText("Status")).toBeInTheDocument();
+    expect(screen.getByLabelText("Category")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Tags" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Featured Image")).toBeInTheDocument();
+  });
+
+  it("associates labels with fields on the edit form", () => {
+    render(
+      <EditArticleForm
+        article={{
+          id: "article-1",
+          title: "समाचार शीर्षक",
+          title_en: "News headline",
+          slug: "news-headline",
+          excerpt: "सारांश",
+          excerpt_en: "Summary",
+          content: "समाचार सामग्री",
+          content_en: "News content",
+          featured_image: null,
+          ai_summary: null,
+          status: "DRAFT",
+          is_featured: false,
+          view_count: 0,
+          comment_count: 0,
+          published_at: null,
+          created_at: new Date("2026-12-01T00:00:00.000Z"),
+          updated_at: new Date("2026-12-01T00:00:00.000Z"),
+          category: { id: "category-1", name: "समाचार" },
+          author: { id: "author-1", name: "Reporter" },
+          tags: [],
+        }}
+        categories={[{ id: "category-1", name: "समाचार" }]}
+        tags={[]}
+      />,
+    );
+
+    expect(screen.getByLabelText("शीर्षक (नेपाली) *")).toBeInTheDocument();
+    expect(screen.getByLabelText("Title (English)")).toBeInTheDocument();
+    expect(screen.getByLabelText("Slug")).toBeInTheDocument();
+    expect(screen.getByLabelText("सारांश (नेपाली)")).toBeInTheDocument();
+    expect(screen.getByLabelText("Excerpt (English)")).toBeInTheDocument();
+    expect(screen.getByLabelText("सामग्री (नेपाली) *")).toBeInTheDocument();
+    expect(screen.getByLabelText("Content (English)")).toBeInTheDocument();
+    expect(screen.getByLabelText("AI सारांश")).toBeInTheDocument();
+    expect(screen.getByLabelText("स्थिति")).toBeInTheDocument();
+    expect(screen.getByLabelText("वर्ग *")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "ट्यागहरू" })).toBeInTheDocument();
+    expect(screen.getByLabelText("मुख्य फोटो URL")).toBeInTheDocument();
+  });
+});

@@ -264,8 +264,9 @@ export function EditArticleForm({ article, categories, tags }: EditArticleFormPr
           <div className="lg:col-span-2 space-y-4">
             <div className="card p-5 space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1">शीर्षक (नेपाली) *</label>
+                <label htmlFor="article-edit-title-ne" className="block text-sm font-medium mb-1">शीर्षक (नेपाली) *</label>
                 <input
+                  id="article-edit-title-ne"
                   type="text"
                   value={form.title}
                   onChange={(e) => updateField("title", e.target.value)}
@@ -275,8 +276,9 @@ export function EditArticleForm({ article, categories, tags }: EditArticleFormPr
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Title (English)</label>
+                <label htmlFor="article-edit-title-en" className="block text-sm font-medium mb-1">Title (English)</label>
                 <input
+                  id="article-edit-title-en"
                   type="text"
                   value={form.title_en}
                   onChange={(e) => updateField("title_en", e.target.value)}
@@ -285,9 +287,10 @@ export function EditArticleForm({ article, categories, tags }: EditArticleFormPr
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Slug</label>
+                <label htmlFor="article-edit-slug" className="block text-sm font-medium mb-1">Slug</label>
                 <div className="flex gap-2">
                   <input
+                    id="article-edit-slug"
                     type="text"
                     value={form.slug}
                     onChange={(e) => updateField("slug", e.target.value)}
@@ -306,8 +309,9 @@ export function EditArticleForm({ article, categories, tags }: EditArticleFormPr
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">सारांश (नेपाली)</label>
+                <label htmlFor="article-edit-excerpt-ne" className="block text-sm font-medium mb-1">सारांश (नेपाली)</label>
                 <textarea
+                  id="article-edit-excerpt-ne"
                   value={form.excerpt}
                   onChange={(e) => updateField("excerpt", e.target.value)}
                   rows={2}
@@ -316,8 +320,9 @@ export function EditArticleForm({ article, categories, tags }: EditArticleFormPr
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Excerpt (English)</label>
+                <label htmlFor="article-edit-excerpt-en" className="block text-sm font-medium mb-1">Excerpt (English)</label>
                 <textarea
+                  id="article-edit-excerpt-en"
                   value={form.excerpt_en}
                   onChange={(e) => updateField("excerpt_en", e.target.value)}
                   rows={2}
@@ -326,8 +331,9 @@ export function EditArticleForm({ article, categories, tags }: EditArticleFormPr
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">सामग्री (नेपाली) *</label>
+                <label htmlFor="article-edit-content-ne" className="block text-sm font-medium mb-1">सामग्री (नेपाली) *</label>
                 <textarea
+                  id="article-edit-content-ne"
                   value={form.content}
                   onChange={(e) => updateField("content", e.target.value)}
                   rows={15}
@@ -340,8 +346,9 @@ export function EditArticleForm({ article, categories, tags }: EditArticleFormPr
                 </p>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Content (English)</label>
+                <label htmlFor="article-edit-content-en" className="block text-sm font-medium mb-1">Content (English)</label>
                 <textarea
+                  id="article-edit-content-en"
                   value={form.content_en}
                   onChange={(e) => updateField("content_en", e.target.value)}
                   rows={8}
@@ -350,8 +357,9 @@ export function EditArticleForm({ article, categories, tags }: EditArticleFormPr
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">AI सारांश</label>
+                <label htmlFor="article-edit-ai-summary" className="block text-sm font-medium mb-1">AI सारांश</label>
                 <textarea
+                  id="article-edit-ai-summary"
                   value={form.ai_summary}
                   onChange={(e) => updateField("ai_summary", e.target.value)}
                   rows={3}
@@ -367,8 +375,9 @@ export function EditArticleForm({ article, categories, tags }: EditArticleFormPr
             <div className="card p-5 space-y-4">
               {/* Status */}
               <div>
-                <label className="block text-sm font-medium mb-1">स्थिति</label>
+                <label htmlFor="article-edit-status" className="block text-sm font-medium mb-1">स्थिति</label>
                 <select
+                  id="article-edit-status"
                   value={form.status}
                   onChange={(e) => updateField("status", e.target.value as typeof form.status)}
                   className="w-full px-3 py-2 rounded-md text-sm"
@@ -382,8 +391,9 @@ export function EditArticleForm({ article, categories, tags }: EditArticleFormPr
 
               {/* Category */}
               <div>
-                <label className="block text-sm font-medium mb-1">वर्ग *</label>
+                <label htmlFor="article-edit-category" className="block text-sm font-medium mb-1">वर्ग *</label>
                 <select
+                  id="article-edit-category"
                   value={form.category_id}
                   onChange={(e) => updateField("category_id", e.target.value)}
                   className="w-full px-3 py-2 rounded-md text-sm"
@@ -401,8 +411,10 @@ export function EditArticleForm({ article, categories, tags }: EditArticleFormPr
 
               {/* Tags */}
               <div>
-                <label className="block text-sm font-medium mb-1">ट्यागहरू</label>
+                <span id="article-edit-tags-label" className="block text-sm font-medium mb-1">ट्यागहरू</span>
                 <div
+                  role="group"
+                  aria-labelledby="article-edit-tags-label"
                   className="max-h-40 overflow-y-auto p-2 rounded-md space-y-1"
                   style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
                 >
@@ -429,9 +441,10 @@ export function EditArticleForm({ article, categories, tags }: EditArticleFormPr
 
               {/* Featured image */}
               <div>
-                <label className="block text-sm font-medium mb-1">मुख्य फोटो URL</label>
+                <label htmlFor="article-edit-featured-image" className="block text-sm font-medium mb-1">मुख्य फोटो URL</label>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <input
+                    id="article-edit-featured-image"
                     type="text"
                     value={form.featured_image}
                     onChange={(e) => updateField("featured_image", e.target.value)}

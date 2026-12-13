@@ -148,8 +148,9 @@ export default function NewArticlePage() {
           <div className="lg:col-span-2 space-y-4">
             <div className="card p-5 space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Title (Nepali)</label>
+                <label htmlFor="article-title-ne" className="block text-sm font-medium mb-1">Title (Nepali)</label>
                 <input
+                  id="article-title-ne"
                   type="text"
                   value={form.title}
                   onChange={(e) => updateField("title", e.target.value)}
@@ -159,8 +160,9 @@ export default function NewArticlePage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Title (English)</label>
+                <label htmlFor="article-title-en" className="block text-sm font-medium mb-1">Title (English)</label>
                 <input
+                  id="article-title-en"
                   type="text"
                   value={form.title_en}
                   onChange={(e) => updateField("title_en", e.target.value)}
@@ -169,8 +171,9 @@ export default function NewArticlePage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Slug</label>
+                <label htmlFor="article-slug" className="block text-sm font-medium mb-1">Slug</label>
                 <input
+                  id="article-slug"
                   type="text"
                   value={form.slug}
                   onChange={(e) => updateField("slug", e.target.value)}
@@ -180,8 +183,9 @@ export default function NewArticlePage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Excerpt</label>
+                <label htmlFor="article-excerpt" className="block text-sm font-medium mb-1">Excerpt</label>
                 <textarea
+                  id="article-excerpt"
                   value={form.excerpt}
                   onChange={(e) => updateField("excerpt", e.target.value)}
                   rows={2}
@@ -190,8 +194,9 @@ export default function NewArticlePage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Content</label>
+                <label htmlFor="article-content" className="block text-sm font-medium mb-1">Content</label>
                 <textarea
+                  id="article-content"
                   value={form.content}
                   onChange={(e) => updateField("content", e.target.value)}
                   rows={15}
@@ -204,8 +209,9 @@ export default function NewArticlePage() {
                 </p>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">AI Summary</label>
+                <label htmlFor="article-ai-summary" className="block text-sm font-medium mb-1">AI Summary</label>
                 <textarea
+                  id="article-ai-summary"
                   value={form.ai_summary}
                   onChange={(e) => updateField("ai_summary", e.target.value)}
                   rows={3}
@@ -220,8 +226,9 @@ export default function NewArticlePage() {
           <div className="space-y-4">
             <div className="card p-5 space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Status</label>
+                <label htmlFor="article-status" className="block text-sm font-medium mb-1">Status</label>
                 <select
+                  id="article-status"
                   value={form.status}
                   onChange={(e) => updateField("status", e.target.value as typeof form.status)}
                   className="w-full px-3 py-2 rounded-md text-sm"
@@ -233,8 +240,9 @@ export default function NewArticlePage() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Category</label>
+                <label htmlFor="article-category" className="block text-sm font-medium mb-1">Category</label>
                 <select
+                  id="article-category"
                   value={form.category_id}
                   onChange={(e) => updateField("category_id", e.target.value)}
                   className="w-full px-3 py-2 rounded-md text-sm"
@@ -250,8 +258,10 @@ export default function NewArticlePage() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Tags</label>
+                <span id="article-tags-label" className="block text-sm font-medium mb-1">Tags</span>
                 <div
+                  role="group"
+                  aria-labelledby="article-tags-label"
                   className="max-h-40 overflow-y-auto p-2 rounded-md space-y-1"
                   style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
                 >
@@ -271,9 +281,10 @@ export default function NewArticlePage() {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Featured Image</label>
+                <label htmlFor="article-featured-image" className="block text-sm font-medium mb-1">Featured Image</label>
                 <div className="flex gap-2">
                   <input
+                    id="article-featured-image"
                     type="text"
                     value={form.featured_image}
                     onChange={(e) => updateField("featured_image", e.target.value)}
