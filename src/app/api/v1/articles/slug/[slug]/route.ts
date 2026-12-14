@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { notFoundResponse } from "@/lib/auth-helpers";
+import { buildPublicArticleWhere } from "@/lib/public-articles";
 import type { ApiResponse } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ export async function GET(
   const { slug } = await params;
   try {
     const article = await prisma.article.findFirst({
-      where: { slug: decodeURIComponent(slug), status: "PUBLISHED" },
+      where: { slug: decodeURIComponent(slug), ...buildPublicArticleWhere({}) },
       include: {
         category: {
           select: { id: true, name: true, name_en: true, slug: true, color: true },

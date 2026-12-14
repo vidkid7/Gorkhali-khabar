@@ -49,7 +49,7 @@ const getArticle = cache(unstable_cache(async (slug: string) => {
   } catch {
     return null;
   }
-}, ["public-article-detail-v1"], { revalidate: 30, tags: ["public-articles"] }));
+}, ["public-article-detail-v2"], { revalidate: 30, tags: ["public-articles"] }));
 
 const getRelatedArticles = unstable_cache(async (categorySlug: string, excludeId: string) => {
   try {

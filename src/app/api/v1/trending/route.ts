@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { buildPublicArticleWhere } from "@/lib/public-articles";
 import type { ApiResponse } from "@/types";
 
 export async function GET() {
@@ -31,7 +32,7 @@ export async function GET() {
     const articles = await prisma.article.findMany({
       where: {
         id: { in: articleIds },
-        status: "PUBLISHED",
+        ...buildPublicArticleWhere({}),
       },
       select: {
         id: true,

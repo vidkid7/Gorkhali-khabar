@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readPagination } from "@/lib/pagination";
 import { articleSchema, articleUpdateSchema } from "@/lib/validations";
-import { buildPublicArticleWhere } from "@/lib/public-articles";
+import { buildPublicArticleWhere, buildPublishedArticleByIdWhere } from "@/lib/public-articles";
 
 describe("article request handling", () => {
   it("uses default pagination for invalid inputs", () => {
@@ -33,7 +33,33 @@ describe("article request handling", () => {
   it("filters tag archives to published articles carrying the requested tag", () => {
     expect(buildPublicArticleWhere({ tag: "local-news" })).toEqual({
       status: "PUBLISHED",
+      NOT: [
+        { title: { contains: "नमुना समाचार" } },
+        { slug: { startsWith: "demo-" } },
+      ],
       tags: { some: { tag: { slug: "local-news" } } },
+    });
+  });
+
+  it("keeps demo articles out of every public article query", () => {
+    expect(buildPublicArticleWhere({})).toEqual({
+      status: "PUBLISHED",
+      NOT: [
+        { title: { contains: "नमुना समाचार" } },
+        { slug: { startsWith: "demo-" } },
+      ],
+    });
+    expect(buildPublicArticleWhere({ search: "नमुना समाचार" }).NOT).toEqual([
+      { title: { contains: "नमुना समाचार" } },
+      { slug: { startsWith: "demo-" } },
+    ]);
+    expect(buildPublishedArticleByIdWhere("article-1")).toMatchObject({
+      id: "article-1",
+      status: "PUBLISHED",
+      NOT: [
+        { title: { contains: "नमुना समाचार" } },
+        { slug: { startsWith: "demo-" } },
+      ],
     });
   });
 });

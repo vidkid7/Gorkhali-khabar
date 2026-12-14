@@ -19,6 +19,13 @@ type ActiveContentListInput = {
   canManage?: boolean;
 };
 
+const publicDemoArticleExclusions = {
+  NOT: [
+    { title: { contains: "नमुना समाचार" } },
+    { slug: { startsWith: "demo-" } },
+  ],
+} satisfies Prisma.ArticleWhereInput;
+
 export function publicArticlePath(slug: string) {
   return publicContentPath("/articles", slug);
 }
@@ -42,7 +49,10 @@ export function buildPublicArticleWhere({
   tag,
   search,
 }: PublicArticleFilterInput): Prisma.ArticleWhereInput {
-  const where: Prisma.ArticleWhereInput = { status: "PUBLISHED" };
+  const where: Prisma.ArticleWhereInput = {
+    status: "PUBLISHED",
+    ...publicDemoArticleExclusions,
+  };
 
   if (category) {
     where.category = { slug: category };
@@ -67,7 +77,7 @@ export function buildPublicArticleWhere({
 }
 
 export function buildPublishedArticleByIdWhere(id: string): Prisma.ArticleWhereUniqueInput {
-  return { id, status: "PUBLISHED" };
+  return { id, status: "PUBLISHED", ...publicDemoArticleExclusions };
 }
 
 export function buildActiveContentByIdWhere(id: string) {
