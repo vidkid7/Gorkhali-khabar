@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { adminPath } from "@/lib/admin-path";
+import { formatAdminDate } from "@/lib/admin-date";
 import { publicArticlePath } from "@/lib/public-articles";
 import {
   ArrowLeft,
@@ -223,7 +224,7 @@ export function EditArticleForm({ article, categories, tags }: EditArticleFormPr
         {[
           { label: "भ्युज", value: article.view_count.toLocaleString(), icon: <Eye className="h-5 w-5" /> },
           { label: "टिप्पणी", value: article.comment_count.toString(), icon: <MessageSquare className="h-5 w-5" /> },
-          { label: "सिर्जना", value: new Date(article.created_at).toLocaleDateString("ne-NP"), icon: <Calendar className="h-5 w-5" /> },
+          { label: "सिर्जना", value: formatAdminDate(article.created_at), icon: <Calendar className="h-5 w-5" /> },
           {
             label: "स्थिति",
             value: article.status,
@@ -525,17 +526,17 @@ export function EditArticleForm({ article, categories, tags }: EditArticleFormPr
                 <p><span className="font-medium">ID:</span> <code className="text-[10px]">{article.id}</code></p>
                 <p>
                   <span className="font-medium">सिर्जना:</span>{" "}
-                  {new Date(article.created_at).toLocaleDateString("ne-NP")}
+                  {formatAdminDate(article.created_at)}
                 </p>
                 {article.published_at && (
                   <p>
                     <span className="font-medium">प्रकाशित:</span>{" "}
-                    {new Date(article.published_at).toLocaleDateString("ne-NP")}
+                    {formatAdminDate(article.published_at)}
                   </p>
                 )}
                 <p>
                   <span className="font-medium">अन्तिम अपडेट:</span>{" "}
-                  {new Date(article.updated_at).toLocaleDateString("ne-NP")}
+                  {formatAdminDate(article.updated_at)}
                 </p>
               </div>
             </div>

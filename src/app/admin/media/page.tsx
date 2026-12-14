@@ -284,12 +284,15 @@ export default function AdminMediaPage() {
                       value={editAltText}
                       onChange={(e) => setEditAltText(e.target.value)}
                       placeholder="Alt text"
+                      aria-label="Alt text"
                       className="min-w-0 flex-1 rounded px-2 py-1 text-xs"
                       style={inputStyle}
                     />
                     <button onClick={() => updateAltText(file.id)}
+                      aria-label="Save alt text"
                       className="px-1 py-0.5 rounded text-xs" style={{ background: "#16a34a", color: "#fff" }}><Check className="h-3.5 w-3.5" /></button>
                     <button onClick={() => setEditingId(null)}
+                      aria-label="Cancel alt text editing"
                       className="px-1 py-0.5 rounded text-xs" style={{ background: "#6b7280", color: "#fff" }}><X className="h-3.5 w-3.5" /></button>
                   </div>
                 ) : (
