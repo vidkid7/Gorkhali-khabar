@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { buildPublishedArticleByIdWhere, publicArticlePath } from "@/lib/public-articles";
+import { buildPublicArticleByIdWhere, publicArticlePath } from "@/lib/public-articles";
 import { headers } from "next/headers";
 import type { ApiResponse } from "@/types";
 
@@ -19,7 +19,7 @@ export async function POST(
       );
     }
 
-    const article = await prisma.article.findUnique({ where: buildPublishedArticleByIdWhere(id) });
+    const article = await prisma.article.findUnique({ where: buildPublicArticleByIdWhere(id) });
     if (!article) {
       return NextResponse.json<ApiResponse>(
         { success: false, error: "लेख फेला परेन" },

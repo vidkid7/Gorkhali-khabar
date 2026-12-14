@@ -77,6 +77,10 @@ export function buildPublicArticleWhere({
 }
 
 export function buildPublishedArticleByIdWhere(id: string): Prisma.ArticleWhereUniqueInput {
+  return { id, status: "PUBLISHED" };
+}
+
+export function buildPublicArticleByIdWhere(id: string): Prisma.ArticleWhereUniqueInput {
   return { id, status: "PUBLISHED", ...publicDemoArticleExclusions };
 }
 

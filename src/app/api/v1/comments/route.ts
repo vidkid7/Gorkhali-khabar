@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { commentSchema } from "@/lib/validations";
 import { requireAuth, unauthorizedResponse } from "@/lib/auth-helpers";
 import { sanitizeCommentHtml } from "@/lib/html";
-import { buildPublishedArticleByIdWhere } from "@/lib/public-articles";
+import { buildPublicArticleByIdWhere } from "@/lib/public-articles";
 import type { ApiResponse, PaginatedResponse } from "@/types";
 import type { Comment } from "@prisma/client";
 
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     }
 
     const article = await prisma.article.findUnique({
-      where: buildPublishedArticleByIdWhere(articleId),
+      where: buildPublicArticleByIdWhere(articleId),
       select: { id: true },
     });
     if (!article) {
@@ -124,7 +124,7 @@ export async function POST(request: NextRequest) {
     }
 
     const article = await prisma.article.findUnique({
-      where: buildPublishedArticleByIdWhere(parsed.data.article_id),
+      where: buildPublicArticleByIdWhere(parsed.data.article_id),
     });
     if (!article) {
       return NextResponse.json<ApiResponse>(

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { readPagination } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 import { requireAuth, unauthorizedResponse } from "@/lib/auth-helpers";
-import { buildPublishedArticleByIdWhere } from "@/lib/public-articles";
+import { buildPublicArticleByIdWhere } from "@/lib/public-articles";
 import type { ApiResponse, PaginatedResponse } from "@/types";
 import type { Bookmark } from "@prisma/client";
 
@@ -84,7 +84,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const article = await prisma.article.findUnique({ where: buildPublishedArticleByIdWhere(articleId) });
+    const article = await prisma.article.findUnique({ where: buildPublicArticleByIdWhere(articleId) });
     if (!article) {
       return NextResponse.json<ApiResponse>(
         { success: false, error: "लेख फेला परेन" },

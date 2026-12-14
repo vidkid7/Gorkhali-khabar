@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { readPagination } from "@/lib/pagination";
 import { articleSchema, articleUpdateSchema } from "@/lib/validations";
-import { buildPublicArticleWhere, buildPublishedArticleByIdWhere } from "@/lib/public-articles";
+import {
+  buildPublicArticleByIdWhere,
+  buildPublicArticleWhere,
+  buildPublishedArticleByIdWhere,
+} from "@/lib/public-articles";
 
 describe("article request handling", () => {
   it("uses default pagination for invalid inputs", () => {
@@ -53,13 +57,17 @@ describe("article request handling", () => {
       { title: { contains: "नमुना समाचार" } },
       { slug: { startsWith: "demo-" } },
     ]);
-    expect(buildPublishedArticleByIdWhere("article-1")).toMatchObject({
+    expect(buildPublicArticleByIdWhere("article-1")).toMatchObject({
       id: "article-1",
       status: "PUBLISHED",
       NOT: [
         { title: { contains: "नमुना समाचार" } },
         { slug: { startsWith: "demo-" } },
       ],
+    });
+    expect(buildPublishedArticleByIdWhere("article-1")).toEqual({
+      id: "article-1",
+      status: "PUBLISHED",
     });
   });
 });

@@ -6,7 +6,7 @@ import { auditLog } from "@/lib/audit";
 import { sanitizeArticleHtml } from "@/lib/html";
 import {
   buildArticleVisibilityUpdateData,
-  buildPublishedArticleByIdWhere,
+  buildPublicArticleByIdWhere,
 } from "@/lib/public-articles";
 import { cacheDel } from "@/lib/redis";
 import type { ApiResponse } from "@/types";
@@ -19,7 +19,7 @@ export async function GET(
     const { id } = await params;
 
     const article = await prisma.article.findUnique({
-      where: buildPublishedArticleByIdWhere(id),
+      where: buildPublicArticleByIdWhere(id),
       include: {
         category: { select: { id: true, name: true, slug: true } },
         author: { select: { id: true, name: true, image: true } },
