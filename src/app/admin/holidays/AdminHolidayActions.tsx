@@ -7,6 +7,7 @@ export function AdminHolidayActions() {
   const router = useRouter();
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({
     title: "", title_en: "", bs_year: 2082, bs_month: 1, bs_day: 1,
     ad_date: "", type: "public", is_public: true, description: "", description_en: "",
@@ -15,13 +16,23 @@ export function AdminHolidayActions() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
+    setError("");
     try {
       const res = await fetch("/api/v1/admin/holidays", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      if (res.ok) { router.refresh(); setShow(false); setForm({ ...form, title: "", title_en: "", description: "", description_en: "" }); }
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || result.success !== true) {
+        setError(typeof result.error === "string" ? result.error : "बिदा सुरक्षित गर्न सकिएन।");
+        return;
+      }
+      router.refresh();
+      setShow(false);
+      setForm({ ...form, title: "", title_en: "", description: "", description_en: "" });
+    } catch {
+      setError("बिदा सुरक्षित गर्दा नेटवर्क त्रुटि भयो।");
     } finally { setLoading(false); }
   }
 
@@ -38,6 +49,7 @@ export function AdminHolidayActions() {
   return (
     <form onSubmit={handleSubmit} className="card p-4 space-y-3">
       <h2 className="text-sm font-bold">Add New Holiday</h2>
+      {error && <p role="alert" className="rounded-md bg-red-100 px-3 py-2 text-sm text-red-800">{error}</p>}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <input placeholder="Title (Nepali)" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })}
           className="text-sm px-3 py-2 rounded-lg" style={inputStyle} required />
@@ -96,6 +108,7 @@ export function AdminHolidayRow({ holiday }: { holiday: Holiday }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({
     title: holiday.title,
     title_en: holiday.title_en ?? "",
@@ -113,16 +126,22 @@ export function AdminHolidayRow({ holiday }: { holiday: Holiday }) {
 
   async function save() {
     setLoading(true);
+    setError("");
     try {
       const res = await fetch("/api/v1/admin/holidays", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: holiday.id, ...form }),
       });
-      if (res.ok) {
-        setEditing(false);
-        router.refresh();
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || result.success !== true) {
+        setError(typeof result.error === "string" ? result.error : "बिदा अद्यावधिक गर्न सकिएन।");
+        return;
       }
+      setEditing(false);
+      router.refresh();
+    } catch {
+      setError("बिदा अद्यावधिक गर्दा नेटवर्क त्रुटि भयो।");
     } finally {
       setLoading(false);
     }
@@ -131,9 +150,17 @@ export function AdminHolidayRow({ holiday }: { holiday: Holiday }) {
   async function remove() {
     if (!confirm("Delete this holiday?")) return;
     setLoading(true);
+    setError("");
     try {
       const res = await fetch(`/api/v1/admin/holidays?id=${holiday.id}`, { method: "DELETE" });
-      if (res.ok) router.refresh();
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || result.success !== true) {
+        setError(typeof result.error === "string" ? result.error : "बिदा हटाउन सकिएन।");
+        return;
+      }
+      router.refresh();
+    } catch {
+      setError("बिदा हटाउँदा नेटवर्क त्रुटि भयो।");
     } finally {
       setLoading(false);
     }
@@ -144,6 +171,7 @@ export function AdminHolidayRow({ holiday }: { holiday: Holiday }) {
       <tr style={{ borderBottom: "1px solid var(--border)" }}>
         <td className="p-3">
           <div className="space-y-2">
+            {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
             <input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className="text-sm px-2 py-1 rounded w-full" style={inputStyle} />
             <input value={form.title_en} onChange={e => setForm({ ...form, title_en: e.target.value })} className="text-sm px-2 py-1 rounded w-full" style={inputStyle} placeholder="English title" />
           </div>
@@ -178,6 +206,7 @@ export function AdminHolidayRow({ holiday }: { holiday: Holiday }) {
   return (
     <tr style={{ borderBottom: "1px solid var(--border)" }}>
       <td className="p-3">
+        {error && <p role="alert" className="mb-2 text-sm text-red-800">{error}</p>}
         <p className="font-medium">{holiday.title}</p>
         {holiday.title_en && <p className="text-xs" style={{ color: "var(--muted)" }}>{holiday.title_en}</p>}
       </td>

@@ -98,6 +98,21 @@ export const holidaySchema = z.object({
   description_en: z.string().optional(),
 });
 
+export const panchangSchema = z.object({
+  bs_year: z.coerce.number().int().min(1900).max(2200),
+  bs_month: z.coerce.number().int().min(1).max(12),
+  bs_day: z.coerce.number().int().min(1).max(32),
+  ad_date: z.string().date(),
+  tithi: z.string().max(255).nullable().optional(),
+  nakshatra: z.string().max(255).nullable().optional(),
+  yoga: z.string().max(255).nullable().optional(),
+  karana: z.string().max(255).nullable().optional(),
+  sunrise: z.string().max(255).nullable().optional(),
+  sunset: z.string().max(255).nullable().optional(),
+  moonrise: z.string().max(255).nullable().optional(),
+  rahukaal: z.string().max(255).nullable().optional(),
+});
+
 export const goldSilverSchema = z.object({
   date: z.string().min(1, "मिति आवश्यक छ"),
   fine_gold: z.number().positive().optional().nullable(),

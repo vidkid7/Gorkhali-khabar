@@ -35,10 +35,18 @@ export function PanchangManager() {
     try {
       const payload = { ...draft, bs_year: Number(draft.bs_year), bs_month: Number(draft.bs_month), bs_day: Number(draft.bs_day) };
       delete (payload as Partial<typeof payload>).id;
-      const response = await fetch("/api/v1/admin/panchang", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const editing = Boolean(draft.id);
+      const response = await fetch(
+        editing ? `/api/v1/admin/panchang/${encodeURIComponent(draft.id)}` : "/api/v1/admin/panchang",
+        {
+          method: editing ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+      );
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.error || "Unable to save panchang.");
-      setDraft({ ...empty, id: "" }); setMessage("Panchang saved."); await load();
+      setDraft({ ...empty, id: "" }); setMessage(editing ? "Panchang updated." : "Panchang saved."); await load();
     } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to save panchang."); }
     finally { setBusy(false); }
   }

@@ -1,24 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
+import { panchangSchema } from "@/lib/validations";
 import type { ApiResponse } from "@/types";
-
-const entrySchema = z.object({
-  bs_year: z.coerce.number().int().min(1900).max(2200),
-  bs_month: z.coerce.number().int().min(1).max(12),
-  bs_day: z.coerce.number().int().min(1).max(32),
-  ad_date: z.string().date(),
-  tithi: z.string().max(255).nullable().optional(),
-  nakshatra: z.string().max(255).nullable().optional(),
-  yoga: z.string().max(255).nullable().optional(),
-  karana: z.string().max(255).nullable().optional(),
-  sunrise: z.string().max(255).nullable().optional(),
-  sunset: z.string().max(255).nullable().optional(),
-  moonrise: z.string().max(255).nullable().optional(),
-  rahukaal: z.string().max(255).nullable().optional(),
-});
 
 export async function GET() {
   const auth = await requireRole(["ADMIN", "EDITOR"]);
@@ -36,7 +21,7 @@ export async function POST(request: NextRequest) {
   const auth = await requireRole(["ADMIN", "EDITOR"]);
   if (auth.error) return auth.error === "unauthorized" ? unauthorizedResponse() : forbiddenResponse();
   try {
-    const parsed = entrySchema.safeParse(await request.json());
+    const parsed = panchangSchema.safeParse(await request.json());
     if (!parsed.success) {
       return NextResponse.json<ApiResponse>(
         { success: false, error: parsed.error.issues.map((issue) => issue.message).join(", ") },

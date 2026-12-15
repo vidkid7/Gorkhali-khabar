@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { articleUpdateSchema } from "@/lib/validations";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
@@ -148,6 +149,7 @@ export async function PUT(
 
     await cacheDel("home:featured");
     await cacheDel("home:trending");
+    revalidateTag("public-articles", { expire: 0 });
 
     return NextResponse.json<ApiResponse>({ success: true, data: article });
   } catch (error) {
@@ -190,6 +192,7 @@ export async function DELETE(
 
     await cacheDel("home:featured");
     await cacheDel("home:trending");
+    revalidateTag("public-articles", { expire: 0 });
 
     return NextResponse.json<ApiResponse>({ success: true, data: { id } });
   } catch (error) {

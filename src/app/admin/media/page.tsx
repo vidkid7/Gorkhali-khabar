@@ -32,6 +32,7 @@ export default function AdminMediaPage() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
+  const [submittedSearch, setSubmittedSearch] = useState("");
   const [message, setMessage] = useState("");
   const [loadError, setLoadError] = useState("");
   const [loadingFiles, setLoadingFiles] = useState(true);
@@ -41,28 +42,32 @@ export default function AdminMediaPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editAltText, setEditAltText] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const loadRequestId = useRef(0);
   const pageSize = 20;
 
   const loadFiles = useCallback(async () => {
+    const requestId = ++loadRequestId.current;
     setLoadingFiles(true);
     const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
-    if (search) params.set("search", search);
+    if (submittedSearch) params.set("search", submittedSearch);
     try {
       const res = await fetch(`/api/v1/media?${params}`);
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.success && json.data) {
-        setFiles(json.data.data || []);
-        setTotal(json.data.total || 0);
-        setLoadError("");
-      } else {
+        if (requestId === loadRequestId.current) {
+          setFiles(json.data.data || []);
+          setTotal(json.data.total || 0);
+          setLoadError("");
+        }
+      } else if (requestId === loadRequestId.current) {
         setLoadError(json.error || "Unable to load media files.");
       }
     } catch {
-      setLoadError("Network error while loading media files.");
+      if (requestId === loadRequestId.current) setLoadError("Network error while loading media files.");
     } finally {
-      setLoadingFiles(false);
+      if (requestId === loadRequestId.current) setLoadingFiles(false);
     }
-  }, [page, search]);
+  }, [page, submittedSearch]);
 
   useEffect(() => {
     loadFiles();
@@ -230,7 +235,16 @@ export default function AdminMediaPage() {
 
       {/* Search */}
       <div className="p-4 rounded-lg" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
-        <form onSubmit={(e) => { e.preventDefault(); setPage(1); loadFiles(); }} className="flex flex-col gap-3 sm:flex-row">
+        <form onSubmit={(e) => {
+          e.preventDefault();
+          const nextSearch = search.trim();
+          if (page !== 1) setPage(1);
+          if (nextSearch === submittedSearch) {
+            if (page === 1) void loadFiles();
+          } else {
+            setSubmittedSearch(nextSearch);
+          }
+        }} className="flex flex-col gap-3 sm:flex-row">
           <input
             type="text"
             placeholder="Search files..."
