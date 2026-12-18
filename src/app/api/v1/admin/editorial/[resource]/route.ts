@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
@@ -166,6 +167,11 @@ export async function POST(
       entityId: record.id,
       newValue: body,
     });
+    if (resource === "homepage-sections") {
+      revalidateTag("homepage-sections", { expire: 0 });
+      revalidateTag("public-home", { expire: 0 });
+      revalidatePath("/");
+    }
     return NextResponse.json<ApiResponse>({ success: true, data: record }, { status: 201 });
   } catch (error) {
     console.error("Editorial create request failed:", error);

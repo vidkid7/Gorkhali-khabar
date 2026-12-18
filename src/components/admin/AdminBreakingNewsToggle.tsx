@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAdminRole } from "@/components/admin/AdminRoleProvider";
 
 interface Props {
   id: string;
@@ -13,6 +14,7 @@ interface Props {
 
 export function AdminBreakingNewsToggle({ id, isActive, title = "", articleId = null, expiresAt = null }: Props) {
   const router = useRouter();
+  const role = useAdminRole();
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [editing, setEditing] = useState(false);
@@ -138,9 +140,11 @@ export function AdminBreakingNewsToggle({ id, isActive, title = "", articleId = 
       <button type="button" onClick={() => setEditing(true)} className="btn-secondary btn-sm">
         Edit
       </button>
-      <button type="button" onClick={remove} disabled={loading} className="btn-danger btn-sm">
-        Delete
-      </button>
+      {role === "ADMIN" && (
+        <button type="button" onClick={remove} disabled={loading} className="btn-danger btn-sm">
+          Delete
+        </button>
+      )}
       </div>
     </div>
   );

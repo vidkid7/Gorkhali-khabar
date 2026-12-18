@@ -28,6 +28,7 @@ export const PUBLIC_NAV_ITEMS: PublicNavItem[] = [
   { key: "horoscope", href: "/rashifal", group: "service" },
   { key: "exchangeRate", href: "/patro/forex", group: "service" },
   { key: "photoGallery", href: "/galleries", group: "service" },
+  { key: "webStories", href: "/web-stories", group: "service", label: "वेब स्टोरी", label_en: "Web Stories" },
 ];
 
 export const MOBILE_NAV_ITEMS = [
@@ -56,6 +57,7 @@ const FIXED_SERVICE_ITEMS: PublicNavItem[] = [
   { key: "horoscope", href: "/rashifal", group: "service" },
   { key: "exchangeRate", href: "/patro/forex", group: "service" },
   { key: "photoGallery", href: "/galleries", group: "service" },
+  { key: "webStories", href: "/web-stories", group: "service", label: "वेब स्टोरी", label_en: "Web Stories" },
 ];
 
 const PRIMARY_MENU_HREFS = new Set([

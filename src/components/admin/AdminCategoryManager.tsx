@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAdminRole } from "@/components/admin/AdminRoleProvider";
 
 interface Category {
   id: string;
@@ -40,6 +41,7 @@ function slugify(text: string) {
 
 export function AdminCategoryManager({ categories }: AdminCategoryManagerProps) {
   const router = useRouter();
+  const role = useAdminRole();
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -234,9 +236,11 @@ export function AdminCategoryManager({ categories }: AdminCategoryManagerProps) 
                     <button type="button" onClick={() => startEdit(cat)} className="btn-secondary btn-sm">
                       Edit
                     </button>
-                    <button type="button" onClick={() => removeCategory(cat)} className="btn-danger btn-sm" disabled={cat._count.articles > 0}>
-                      Delete
-                    </button>
+                    {role === "ADMIN" && (
+                      <button type="button" onClick={() => removeCategory(cat)} className="btn-danger btn-sm" disabled={cat._count.articles > 0}>
+                        Delete
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>

@@ -55,6 +55,7 @@ interface EditArticleFormProps {
   article: Article;
   categories: Category[];
   tags: Tag[];
+  canDelete?: boolean;
 }
 
 function slugify(text: string): string {
@@ -66,7 +67,7 @@ function slugify(text: string): string {
     .replace(/^-|-$/g, "");
 }
 
-export function EditArticleForm({ article, categories, tags }: EditArticleFormProps) {
+export function EditArticleForm({ article, categories, tags, canDelete = false }: EditArticleFormProps) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -209,14 +210,16 @@ export function EditArticleForm({ article, categories, tags }: EditArticleFormPr
             {article.title.length > 60 ? article.title.substring(0, 60) + "…" : article.title}
           </h1>
         </div>
-        <button
-          type="button"
-          onClick={handleDelete}
-          disabled={deleting}
-          className="btn-danger btn-sm shrink-0"
-        >
-          {deleting ? "मेटाउँदै..." : <span className="inline-flex items-center gap-2"><Trash2 className="h-4 w-4" />लेख मेट्नुहोस्</span>}
-        </button>
+        {canDelete && (
+          <button
+            type="button"
+            onClick={handleDelete}
+            disabled={deleting}
+            className="btn-danger btn-sm shrink-0"
+          >
+            {deleting ? "मेटाउँदै..." : <span className="inline-flex items-center gap-2"><Trash2 className="h-4 w-4" />लेख मेट्नुहोस्</span>}
+          </button>
+        )}
       </div>
 
       {/* Article Stats */}

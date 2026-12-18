@@ -2,6 +2,8 @@ import { prisma } from "@/lib/prisma";
 import { AdminCommentActions } from "@/components/admin/AdminCommentActions";
 import { adminPath } from "@/lib/admin-path";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { requirePageRole } from "@/lib/auth-helpers";
+import type { Prisma } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
@@ -10,12 +12,16 @@ interface PageProps {
 }
 
 export default async function AdminCommentsPage({ searchParams }: PageProps) {
+  const { user } = await requirePageRole(["ADMIN", "EDITOR", "AUTHOR"]);
+  const canModerate = user.role === "ADMIN" || user.role === "EDITOR";
   const params = await searchParams;
   const status = typeof params.status === "string" ? params.status : "";
   const page = Math.max(1, parseInt(typeof params.page === "string" ? params.page : "1"));
   const pageSize = 20;
 
-  const where: Record<string, unknown> = {};
+  const where: Prisma.CommentWhereInput = user.role === "AUTHOR"
+    ? { article: { author_id: user.id } }
+    : {};
   if (status && ["PENDING", "APPROVED", "REJECTED", "SPAM"].includes(status)) {
     where.status = status;
   }
@@ -28,7 +34,7 @@ export default async function AdminCommentsPage({ searchParams }: PageProps) {
       orderBy: { created_at: "desc" },
       include: {
         article: { select: { title: true, slug: true } },
-        user: { select: { name: true, email: true } },
+        user: { select: { name: true, ...(canModerate ? { email: true } : {}) } },
       },
     }),
     prisma.comment.count({ where }),
@@ -69,7 +75,7 @@ export default async function AdminCommentsPage({ searchParams }: PageProps) {
               <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>User</th>
               <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Status</th>
               <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Date</th>
-              <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Actions</th>
+              {canModerate && <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Actions</th>}
             </tr>
           </thead>
           <tbody>
@@ -84,7 +90,7 @@ export default async function AdminCommentsPage({ searchParams }: PageProps) {
                     : comment.article.title}
                 </td>
                 <td className="p-3" style={{ color: "var(--muted)" }}>
-                  {comment.user.name || comment.user.email}
+                  {comment.user.name || (canModerate ? comment.user.email : "Reader")}
                 </td>
                 <td className="p-3">
                   <CommentStatusBadge status={comment.status} />
@@ -92,14 +98,16 @@ export default async function AdminCommentsPage({ searchParams }: PageProps) {
                 <td className="p-3" style={{ color: "var(--muted)" }}>
                   {comment.created_at.toLocaleDateString()}
                 </td>
-                <td className="p-3">
-                  <AdminCommentActions commentId={comment.id} currentStatus={comment.status} />
-                </td>
+                {canModerate && (
+                  <td className="p-3">
+                    <AdminCommentActions commentId={comment.id} currentStatus={comment.status} />
+                  </td>
+                )}
               </tr>
             ))}
             {comments.length === 0 && (
               <tr>
-                <td colSpan={6} className="p-8 text-center" style={{ color: "var(--muted)" }}>
+                <td colSpan={canModerate ? 6 : 5} className="p-8 text-center" style={{ color: "var(--muted)" }}>
                   No comments found
                 </td>
               </tr>

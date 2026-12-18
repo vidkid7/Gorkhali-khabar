@@ -39,6 +39,8 @@ interface AdPosition {
   name: string;
   type: string;
   is_active: boolean;
+  width?: number | null;
+  height?: number | null;
 }
 
 const AD_POSITION_TYPES = [
@@ -72,6 +74,8 @@ export default function AdminAdsPage() {
   const [posType, setPosType] = useState("HEADER");
   const [posWidth, setPosWidth] = useState("");
   const [posHeight, setPosHeight] = useState("");
+  const [editingPositionId, setEditingPositionId] = useState<string | null>(null);
+  const [editingAdId, setEditingAdId] = useState<string | null>(null);
 
   const showMessage = useCallback((msg: string, type: "success" | "error" = "success") => {
     setMessage(msg);
@@ -132,8 +136,8 @@ export default function AdminAdsPage() {
   async function createAd(e: React.FormEvent) {
     e.preventDefault();
     try {
-      const res = await fetch("/api/v1/ads", {
-        method: "POST",
+      const res = await fetch(editingAdId ? `/api/v1/ads/${editingAdId}` : "/api/v1/ads", {
+        method: editingAdId ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title, image_url: imageUrl || undefined, target_url: targetUrl,
@@ -142,7 +146,8 @@ export default function AdminAdsPage() {
       });
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.success) {
-        showMessage("Ad created successfully!");
+        showMessage(editingAdId ? "Ad updated successfully!" : "Ad created successfully!");
+        setEditingAdId(null);
         setTitle(""); setImageUrl(""); setTargetUrl(""); setPositionId(""); setStartDate(""); setEndDate("");
         void loadAds();
       } else {
@@ -156,18 +161,21 @@ export default function AdminAdsPage() {
   async function createPosition(e: React.FormEvent) {
     e.preventDefault();
     try {
-      const res = await fetch("/api/v1/ads/positions", {
-        method: "POST",
+      const res = await fetch(
+        editingPositionId ? `/api/v1/ads/positions/${editingPositionId}` : "/api/v1/ads/positions",
+        {
+        method: editingPositionId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: posName, type: posType,
-          width: posWidth ? parseInt(posWidth) : undefined,
-          height: posHeight ? parseInt(posHeight) : undefined,
+          width: posWidth || null,
+          height: posHeight || null,
         }),
       });
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.success) {
-        showMessage("Position created!");
+        showMessage(editingPositionId ? "Position updated!" : "Position created!");
+        setEditingPositionId(null);
         setPosName(""); setPosType("HEADER"); setPosWidth(""); setPosHeight("");
         void loadPositions();
       } else {
@@ -176,6 +184,68 @@ export default function AdminAdsPage() {
     } catch {
       showMessage("Network error while creating ad position.", "error");
     }
+  }
+
+  function editPosition(position: AdPosition) {
+    setEditingPositionId(position.id);
+    setPosName(position.name);
+    setPosType(position.type);
+    setPosWidth(position.width == null ? "" : String(position.width));
+    setPosHeight(position.height == null ? "" : String(position.height));
+    setActiveTab("positions");
+  }
+
+  function cancelPositionEdit() {
+    setEditingPositionId(null);
+    setPosName(""); setPosType("HEADER"); setPosWidth(""); setPosHeight("");
+  }
+
+  async function togglePositionActive(position: AdPosition) {
+    try {
+      const res = await fetch(`/api/v1/ads/positions/${position.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_active: !position.is_active }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) {
+        showMessage(position.is_active ? "Position deactivated." : "Position activated.");
+        void loadPositions();
+      } else showMessage(json.error || "Unable to update position status.", "error");
+    } catch {
+      showMessage("Network error while updating position status.", "error");
+    }
+  }
+
+  async function deletePosition(position: AdPosition) {
+    if (!confirm(`Delete ad position “${position.name}”?`)) return;
+    try {
+      const res = await fetch(`/api/v1/ads/positions/${position.id}`, { method: "DELETE" });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) {
+        showMessage("Position deleted.");
+        if (editingPositionId === position.id) cancelPositionEdit();
+        void loadPositions();
+      } else showMessage(json.error || "Unable to delete position.", "error");
+    } catch {
+      showMessage("Network error while deleting position.", "error");
+    }
+  }
+
+  function editAd(ad: Ad) {
+    setEditingAdId(ad.id);
+    setTitle(ad.title);
+    setImageUrl(ad.image_url || "");
+    setTargetUrl(ad.target_url);
+    setPositionId(ad.position.id);
+    setStartDate(ad.start_date ? ad.start_date.slice(0, 10) : "");
+    setEndDate(ad.end_date ? ad.end_date.slice(0, 10) : "");
+    setActiveTab("ads");
+  }
+
+  function cancelAdEdit() {
+    setEditingAdId(null);
+    setTitle(""); setImageUrl(""); setTargetUrl(""); setPositionId(""); setStartDate(""); setEndDate("");
   }
 
   async function toggleActive(id: string, currentActive: boolean) {
@@ -257,7 +327,7 @@ export default function AdminAdsPage() {
         <>
           {/* Create Ad Form */}
           <div className="p-5 rounded-xl space-y-4" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
-            <h2 className="text-lg font-bold" style={{ color: "var(--foreground)" }}>Create Advertisement</h2>
+            <h2 className="text-lg font-bold" style={{ color: "var(--foreground)" }}>{editingAdId ? "Edit Advertisement" : "Create Advertisement"}</h2>
             <form onSubmit={createAd} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <div>
                 <label htmlFor="ad-title" className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Title *</label>
@@ -297,10 +367,11 @@ export default function AdminAdsPage() {
                 <input id="ad-end-date" name="end_date" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={inputCls} style={inputStyle} />
               </div>
               <div className="flex items-end">
-                <button type="submit" className="w-full px-4 py-2.5 rounded-lg text-sm font-bold"
+                <button type="submit" className="flex-1 px-4 py-2.5 rounded-lg text-sm font-bold"
                   style={{ background: "var(--accent)", color: "#fff" }}>
-                  <span className="inline-flex items-center justify-center gap-2"><Sparkles className="h-4 w-4" />Create Ad</span>
+                  <span className="inline-flex items-center justify-center gap-2"><Sparkles className="h-4 w-4" />{editingAdId ? "Save Ad" : "Create Ad"}</span>
                 </button>
+                {editingAdId && <button type="button" onClick={cancelAdEdit} className="px-3 py-2.5 rounded-lg text-sm font-medium" style={{ border: "1px solid var(--border)", color: "var(--foreground)" }}>Cancel</button>}
               </div>
             </form>
           </div>
@@ -340,11 +411,14 @@ export default function AdminAdsPage() {
                         </button>
                       </td>
                       <td className="p-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                        <button type="button" onClick={() => editAd(ad)} className="px-3 py-1 rounded-lg text-xs font-medium" style={{ background: "var(--surface-alt)", color: "var(--foreground)", border: "1px solid var(--border)" }}>Edit</button>
                         <button onClick={() => deleteAd(ad.id)}
                           className="px-3 py-1 rounded-lg text-xs font-medium transition-all hover:opacity-80"
                           style={{ background: "rgba(220,38,38,0.1)", color: "#dc2626", border: "1px solid rgba(220,38,38,0.2)" }}>
                           Delete
                         </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -363,7 +437,7 @@ export default function AdminAdsPage() {
         <>
           {/* Create Position Form */}
           <div className="p-5 rounded-xl space-y-4" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
-            <h2 className="text-lg font-bold" style={{ color: "var(--foreground)" }}>Create Ad Position</h2>
+            <h2 className="text-lg font-bold" style={{ color: "var(--foreground)" }}>{editingPositionId ? "Edit Ad Position" : "Create Ad Position"}</h2>
             <form onSubmit={createPosition} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
                 <label htmlFor="ad-position-name" className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Position Name *</label>
@@ -388,9 +462,10 @@ export default function AdminAdsPage() {
                 </div>
                 <button type="submit" className="px-4 py-2.5 rounded-lg text-sm font-bold shrink-0 w-full sm:w-auto"
                   style={{ background: "var(--primary)", color: "#fff" }}>
-                  <span className="inline-flex items-center justify-center gap-2"><Plus className="h-4 w-4" />Add</span>
+                  <span className="inline-flex items-center justify-center gap-2"><Plus className="h-4 w-4" />{editingPositionId ? "Save" : "Add"}</span>
                 </button>
               </div>
+              {editingPositionId && <button type="button" onClick={cancelPositionEdit} className="px-4 py-2.5 rounded-lg text-sm font-medium sm:col-span-2 lg:col-span-4 justify-self-start" style={{ border: "1px solid var(--border)", color: "var(--foreground)" }}>Cancel edit</button>}
             </form>
           </div>
 
@@ -408,6 +483,16 @@ export default function AdminAdsPage() {
                 <p className="text-xs mt-1" style={{ color: "var(--muted)" }}>
                   {ads.filter(a => a.position.id === pos.id).length} ads assigned
                 </p>
+                {(pos.width || pos.height) && <p className="text-xs mt-1" style={{ color: "var(--muted)" }}>{pos.width ?? "Auto"} × {pos.height ?? "Auto"} px</p>}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button type="button" onClick={() => editPosition(pos)} className="px-3 py-1.5 rounded-lg text-xs font-medium" style={{ border: "1px solid var(--border)", color: "var(--foreground)" }}>Edit</button>
+                  <button type="button" onClick={() => void togglePositionActive(pos)} className="px-3 py-1.5 rounded-lg text-xs font-medium" style={{ border: "1px solid var(--border)", color: "var(--foreground)" }}>
+                    {pos.is_active ? "Deactivate" : "Activate"}
+                  </button>
+                  <button type="button" onClick={() => void deletePosition(pos)} disabled={ads.some((ad) => ad.position.id === pos.id)} title={ads.some((ad) => ad.position.id === pos.id) ? "Remove assigned ads before deleting this position" : "Delete position"} className="px-3 py-1.5 rounded-lg text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50" style={{ border: "1px solid rgba(220,38,38,0.25)", color: "#dc2626" }}>
+                    Delete
+                  </button>
+                </div>
               </div>
             ))}
             {positions.length === 0 && (

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { articleUpdateSchema } from "@/lib/validations";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
@@ -150,6 +150,9 @@ export async function PUT(
     await cacheDel("home:featured");
     await cacheDel("home:trending");
     revalidateTag("public-articles", { expire: 0 });
+    revalidateTag("public-tag-articles", { expire: 0 });
+    revalidateTag("public-home", { expire: 0 });
+    revalidatePath("/");
 
     return NextResponse.json<ApiResponse>({ success: true, data: article });
   } catch (error) {
@@ -180,7 +183,31 @@ export async function DELETE(
       );
     }
 
-    await prisma.article.delete({ where: { id } });
+    await prisma.$transaction(async (tx) => {
+      const comments = await tx.comment.findMany({
+        where: { article_id: id },
+        select: { id: true },
+      });
+      const commentIds = comments.map(({ id: commentId }) => commentId);
+
+      if (commentIds.length) {
+        await tx.commentVote.deleteMany({ where: { comment_id: { in: commentIds } } });
+        await tx.comment.updateMany({
+          where: { id: { in: commentIds } },
+          data: { parent_id: null },
+        });
+        await tx.comment.deleteMany({ where: { id: { in: commentIds } } });
+      }
+
+      await tx.articleTag.deleteMany({ where: { article_id: id } });
+      await tx.bookmark.deleteMany({ where: { article_id: id } });
+      await tx.breakingNews.updateMany({
+        where: { article_id: id },
+        data: { is_active: false, article_id: null },
+      });
+      await tx.pageView.updateMany({ where: { article_id: id }, data: { article_id: null } });
+      await tx.article.delete({ where: { id } });
+    });
 
     await auditLog({
       adminId: session!.user.id,
@@ -193,6 +220,9 @@ export async function DELETE(
     await cacheDel("home:featured");
     await cacheDel("home:trending");
     revalidateTag("public-articles", { expire: 0 });
+    revalidateTag("public-tag-articles", { expire: 0 });
+    revalidateTag("public-home", { expire: 0 });
+    revalidatePath("/");
 
     return NextResponse.json<ApiResponse>({ success: true, data: { id } });
   } catch (error) {

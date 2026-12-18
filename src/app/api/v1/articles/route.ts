@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { readPagination } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 import { articleSchema } from "@/lib/validations";
@@ -151,6 +151,9 @@ export async function POST(request: NextRequest) {
     await cacheDel("home:featured");
     await cacheDel("home:trending");
     revalidateTag("public-articles", { expire: 0 });
+    revalidateTag("public-tag-articles", { expire: 0 });
+    revalidateTag("public-home", { expire: 0 });
+    revalidatePath("/");
 
     return NextResponse.json<ApiResponse>(
       { success: true, data: article },

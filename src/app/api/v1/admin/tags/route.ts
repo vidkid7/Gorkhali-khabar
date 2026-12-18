@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { slugifyTagName } from "@/lib/tag-slug";
@@ -47,6 +48,8 @@ export async function POST(request: NextRequest) {
     const tag = await prisma.tag.create({
       data: { name: name.trim(), name_en: name_en?.trim() || null, slug },
     });
+    revalidateTag("public-tags", { expire: 0 });
+    revalidateTag("public-tag-articles", { expire: 0 });
 
     return NextResponse.json<ApiResponse>({ success: true, data: tag }, { status: 201 });
   } catch (error) {
@@ -116,6 +119,8 @@ export async function PUT(request: NextRequest) {
       where: { id },
       data: { name: name.trim(), name_en: name_en?.trim() || null, slug },
     });
+    revalidateTag("public-tags", { expire: 0 });
+    revalidateTag("public-tag-articles", { expire: 0 });
 
     return NextResponse.json<ApiResponse>({ success: true, data: tag });
   } catch (error) {
@@ -144,6 +149,8 @@ export async function DELETE(request: NextRequest) {
     }
 
     await prisma.tag.delete({ where: { id } });
+    revalidateTag("public-tags", { expire: 0 });
+    revalidateTag("public-tag-articles", { expire: 0 });
 
     return NextResponse.json<ApiResponse>({ success: true, data: null });
   } catch (error) {

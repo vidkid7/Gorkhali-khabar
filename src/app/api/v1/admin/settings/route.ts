@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
+import { validateAdminSettingsInput } from "@/lib/admin-settings-validation";
 import type { ApiResponse } from "@/types";
 
 export async function GET() {
@@ -45,20 +46,14 @@ export async function PUT(request: NextRequest) {
 
     const body = await request.json();
 
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
+    const validationError = validateAdminSettingsInput(body);
+    if (validationError) {
       return NextResponse.json<ApiResponse>(
-        { success: false, error: "अमान्य डाटा ढाँचा" },
-        { status: 400 }
+        { success: false, error: validationError },
+        { status: 400 },
       );
     }
-
     const entries = Object.entries(body) as [string, unknown][];
-    if (entries.length === 0) {
-      return NextResponse.json<ApiResponse>(
-        { success: false, error: "अपडेट गर्न कुनै सेटिङ प्रदान गरिएको छैन" },
-        { status: 400 }
-      );
-    }
 
     // Fetch old values for audit
     const existingSettings = await prisma.siteSettings.findMany({

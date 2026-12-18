@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
+import { useAdminRole } from "@/components/admin/AdminRoleProvider";
 import {
   Image as ImageIcon,
   Clapperboard,
@@ -28,6 +29,7 @@ interface MediaFile {
 }
 
 export default function AdminMediaPage() {
+  const role = useAdminRole();
   const [files, setFiles] = useState<MediaFile[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -315,10 +317,12 @@ export default function AdminMediaPage() {
                       className="px-1.5 py-0.5 rounded text-xs" style={{ background: "var(--border)", color: "var(--foreground)" }}>
                       Edit
                     </button>
-                    <button onClick={() => deleteFile(file.id)}
-                      className="px-1.5 py-0.5 rounded text-xs" style={{ background: "#dc2626", color: "#fff" }}>
-                      Del
-                    </button>
+                    {role === "ADMIN" && (
+                      <button onClick={() => deleteFile(file.id)}
+                        className="px-1.5 py-0.5 rounded text-xs" style={{ background: "#dc2626", color: "#fff" }}>
+                        Del
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

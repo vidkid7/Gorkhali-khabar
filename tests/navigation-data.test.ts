@@ -21,7 +21,7 @@ describe("getPublicNavItems", () => {
     expect(items.filter((item) => item.group === "primary")).toHaveLength(10);
     expect(items.some((item) => item.key === "legacy-stock-link")).toBe(false);
     expect(items.filter((item) => item.group === "service").map((item) => item.href)).toEqual([
-      "/patro", "/rashifal", "/patro/forex", "/galleries",
+      "/patro", "/rashifal", "/patro/forex", "/galleries", "/web-stories",
     ]);
   });
 

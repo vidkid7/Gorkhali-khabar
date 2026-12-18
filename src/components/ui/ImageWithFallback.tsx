@@ -8,6 +8,28 @@ type ImageWithFallbackProps = ImageProps & {
   fallbackClassName?: string;
 };
 
+const configuredRemoteHosts = new Set([
+  "res.cloudinary.com",
+  "picsum.photos",
+  "fastly.picsum.photos",
+]);
+
+function isSupportedImageSource(src: ImageProps["src"]) {
+  if (typeof src !== "string") return true;
+  if (src.startsWith("/") || src.startsWith("data:") || src.startsWith("blob:")) return true;
+
+  try {
+    const url = new URL(src);
+    return url.protocol === "https:"
+      && url.port === ""
+      && url.username === ""
+      && url.password === ""
+      && configuredRemoteHosts.has(url.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
 export function ImageWithFallback({
   alt,
   fallback,
@@ -18,8 +40,9 @@ export function ImageWithFallback({
 }: ImageWithFallbackProps) {
   const [failedSrc, setFailedSrc] = useState<ImageProps["src"] | null>(null);
   const isUnbrandedPlaceholder = typeof props.src === "string" && props.src.includes("picsum.photos");
+  const isUnsupportedSource = !isSupportedImageSource(props.src);
 
-  if (failedSrc === props.src || isUnbrandedPlaceholder) {
+  if (failedSrc === props.src || isUnbrandedPlaceholder || isUnsupportedSource) {
     return (
       <div
         role="img"

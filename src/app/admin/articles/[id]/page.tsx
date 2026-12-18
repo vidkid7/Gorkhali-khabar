@@ -36,6 +36,7 @@ export default async function EditArticlePage({ params }: PageProps) {
       article={article}
       categories={categories}
       tags={tags}
+      canDelete={session.user.role === "ADMIN"}
     />
   );
 }

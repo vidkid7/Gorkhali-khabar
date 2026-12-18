@@ -183,7 +183,7 @@ export default function AdminQuickLinksPage() {
     const a = link.sort_order;
     const b = next.sort_order;
     try {
-      await Promise.all([
+      const responses = await Promise.all([
         fetch(`/api/v1/admin/quick-links/${link.id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -195,6 +195,21 @@ export default function AdminQuickLinksPage() {
           body: JSON.stringify({ sort_order: a }),
         }),
       ]);
+
+      const results = await Promise.all(
+        responses.map(async (response) => ({
+          ok: response.ok,
+          data: (await response.json().catch(() => null)) as { error?: string; success?: boolean } | null,
+        })),
+      );
+      const failedResult = results.find((result) => !result.ok || !result.data?.success);
+      if (failedResult) {
+        setError(failedResult.data?.error || "क्रम परिवर्तन गर्न सकिएन");
+        await load();
+        return;
+      }
+
+      setMessage("लिंकहरूको क्रम परिवर्तन भयो।");
       await load();
     } catch {
       setError("क्रम परिवर्तन गर्दा त्रुटि भयो");
@@ -250,7 +265,7 @@ export default function AdminQuickLinksPage() {
             placeholder="patro"
             className={inputCls}
             required
-            pattern="[a-z0-9-]+"
+            pattern="[a-z0-9\-]+"
           />
         </label>
         <label className="grid gap-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">

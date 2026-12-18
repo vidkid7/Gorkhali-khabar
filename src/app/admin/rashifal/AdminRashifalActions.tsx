@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Sparkles, Star } from "lucide-react";
+import { useAdminRole } from "@/components/admin/AdminRoleProvider";
 
 export function AdminRashifalActions({ signs }: { signs: string[] }) {
   const router = useRouter();
@@ -85,6 +86,7 @@ interface RashifalEntry {
 
 export function AdminRashifalRow({ entry, signs }: { entry: RashifalEntry; signs: string[] }) {
   const router = useRouter();
+  const role = useAdminRole();
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
@@ -175,7 +177,7 @@ export function AdminRashifalRow({ entry, signs }: { entry: RashifalEntry; signs
       <td className="p-3">
         <div className="flex gap-2">
           <button type="button" onClick={() => setEditing(true)} className="btn-secondary btn-sm">Edit</button>
-          <button type="button" onClick={remove} disabled={loading} className="btn-danger btn-sm">Delete</button>
+          {role === "ADMIN" && <button type="button" onClick={remove} disabled={loading} className="btn-danger btn-sm">Delete</button>}
         </div>
       </td>
     </tr>

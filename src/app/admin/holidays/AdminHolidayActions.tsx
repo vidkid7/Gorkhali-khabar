@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAdminRole } from "@/components/admin/AdminRoleProvider";
 
 export function AdminHolidayActions() {
   const router = useRouter();
@@ -106,6 +107,7 @@ interface Holiday {
 
 export function AdminHolidayRow({ holiday }: { holiday: Holiday }) {
   const router = useRouter();
+  const role = useAdminRole();
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -225,7 +227,7 @@ export function AdminHolidayRow({ holiday }: { holiday: Holiday }) {
       <td className="p-3">
         <div className="flex gap-2">
           <button type="button" onClick={() => setEditing(true)} className="btn-secondary btn-sm">Edit</button>
-          <button type="button" onClick={remove} disabled={loading} className="btn-danger btn-sm">Delete</button>
+          {role === "ADMIN" && <button type="button" onClick={remove} disabled={loading} className="btn-danger btn-sm">Delete</button>}
         </div>
       </td>
     </tr>

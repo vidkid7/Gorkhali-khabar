@@ -6,6 +6,17 @@ import type { AdPositionType } from "@/lib/domain-types";
 
 const VALID_TYPES: AdPositionType[] = ["HEADER", "SIDEBAR", "IN_ARTICLE", "FOOTER", "BETWEEN_SECTIONS", "POPUP"];
 
+function parseDimension(value: unknown): { valid: boolean; value?: number | null } {
+  if (value === undefined || value === null || value === "") {
+    return { valid: true, value: null };
+  }
+  const parsed = typeof value === "number" ? value : Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > 10000) {
+    return { valid: false };
+  }
+  return { valid: true, value: parsed };
+}
+
 export async function GET() {
   try {
     const positions = await prisma.adPosition.findMany({
@@ -36,11 +47,21 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { name, type, width, height } = body;
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const { type } = body;
+    const width = parseDimension(body.width);
+    const height = parseDimension(body.height);
 
-    if (!name || !type) {
+    if (!name || name.length > 255 || !type) {
       return NextResponse.json<ApiResponse>(
-        { success: false, error: "Name and type are required" },
+        { success: false, error: "A position name (up to 255 characters) and type are required" },
+        { status: 400 }
+      );
+    }
+
+    if (!width.valid || !height.valid) {
+      return NextResponse.json<ApiResponse>(
+        { success: false, error: "Width and height must be whole numbers from 1 to 10000" },
         { status: 400 }
       );
     }
@@ -56,8 +77,8 @@ export async function POST(request: NextRequest) {
       data: {
         name,
         type: type as AdPositionType,
-        width: width ? parseInt(width) : null,
-        height: height ? parseInt(height) : null,
+        width: width.value ?? null,
+        height: height.value ?? null,
       },
     });
 

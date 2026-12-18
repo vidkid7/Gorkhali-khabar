@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { adminPath } from "@/lib/admin-path";
 import { STATUS_COLORS } from "@/lib/utils";
+import { requirePageRole } from "@/lib/auth-helpers";
 import {
   FileText,
   Eye,
@@ -118,6 +119,8 @@ function TrendBadge({ current, previous }: { current: number; previous: number }
 }
 
 export default async function AdminDashboard() {
+  const { user } = await requirePageRole(["ADMIN", "EDITOR", "AUTHOR"]);
+  const role = user.role;
   const [stats, recentArticles] = await Promise.all([
     getStats(),
     getRecentArticles(),
@@ -126,13 +129,19 @@ export default async function AdminDashboard() {
   const maxCat = Math.max(...stats.categoryBreakdown.map((c) => c._count.articles), 1);
 
   const statCards = [
-    { label: "कुल लेखहरू", value: stats.totalArticles, sub: `${stats.publishedArticles} प्रकाशित`, icon: <FileText className="h-5 w-5" />, color: "var(--primary)", href: adminPath("/articles") },
-    { label: "कुल भ्युज", value: stats.totalViews.toLocaleString(), sub: `आज: ${stats.pageViewsToday}`, icon: <Eye className="h-5 w-5" />, color: "var(--accent)", href: adminPath("/analytics") },
-    { label: "टिप्पणीहरू", value: stats.pendingComments, sub: `${stats.approvedComments} स्वीकृत`, icon: <MessageSquare className="h-5 w-5" />, color: "var(--warning)", href: adminPath("/comments") },
-    { label: "विज्ञापन", value: stats.activeAds, sub: "सक्रिय", icon: <Megaphone className="h-5 w-5" />, color: "var(--success)", href: adminPath("/ads") },
-    { label: "प्रयोगकर्ता", value: stats.recentUsers, sub: "७ दिनमा नया", icon: <Users className="h-5 w-5" />, color: "var(--info, var(--primary))", href: adminPath("/users") },
-    { label: "ट्यागहरू", value: stats.totalTags, sub: `${stats.totalCategories} वर्ग`, icon: <Tag className="h-5 w-5" />, color: "var(--muted)", href: adminPath("/tags") },
-  ];
+    { label: "कुल लेखहरू", value: stats.totalArticles, sub: `${stats.publishedArticles} प्रकाशित`, icon: <FileText className="h-5 w-5" />, color: "var(--primary)", href: adminPath("/articles"), roles: ["ADMIN", "EDITOR", "AUTHOR"] },
+    { label: "कुल भ्युज", value: stats.totalViews.toLocaleString(), sub: `आज: ${stats.pageViewsToday}`, icon: <Eye className="h-5 w-5" />, color: "var(--accent)", href: adminPath("/analytics"), roles: ["ADMIN", "EDITOR"] },
+    { label: "टिप्पणीहरू", value: stats.pendingComments, sub: `${stats.approvedComments} स्वीकृत`, icon: <MessageSquare className="h-5 w-5" />, color: "var(--warning)", href: adminPath("/comments"), roles: ["ADMIN", "EDITOR", "AUTHOR"] },
+    { label: "विज्ञापन", value: stats.activeAds, sub: "सक्रिय", icon: <Megaphone className="h-5 w-5" />, color: "var(--success)", href: adminPath("/ads"), roles: ["ADMIN"] },
+    { label: "प्रयोगकर्ता", value: stats.recentUsers, sub: "७ दिनमा नया", icon: <Users className="h-5 w-5" />, color: "var(--info, var(--primary))", href: adminPath("/users"), roles: ["ADMIN"] },
+    { label: "ट्यागहरू", value: stats.totalTags, sub: `${stats.totalCategories} वर्ग`, icon: <Tag className="h-5 w-5" />, color: "var(--muted)", href: adminPath("/tags"), roles: ["ADMIN", "EDITOR"] },
+  ].filter((card) => card.roles.includes(role));
+
+  const quickLinks = [
+    { label: "नयाँ लेख", href: adminPath("/articles/new"), icon: <Pencil className="h-4 w-4" />, color: "var(--primary)", roles: ["ADMIN", "EDITOR", "AUTHOR"] },
+    { label: "विश्लेषण", href: adminPath("/analytics"), icon: <TrendingUp className="h-4 w-4" />, color: "var(--accent)", roles: ["ADMIN", "EDITOR"] },
+    { label: "सेटिङ", href: adminPath("/settings"), icon: <Settings className="h-4 w-4" />, color: "var(--muted)", roles: ["ADMIN"] },
+  ].filter((link) => link.roles.includes(role));
 
   return (
     <div className="space-y-7">
@@ -227,9 +236,11 @@ export default async function AdminDashboard() {
         <div className="card p-5 lg:col-span-2">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-base font-semibold" style={{ fontFamily: "var(--font-nepali-serif)" }}>वर्ग अनुसार लेखहरू</h2>
-            <Link href={adminPath("/categories")} className="text-xs font-medium" style={{ color: "var(--accent)" }}>
-              व्यवस्थापन <ArrowRight className="inline h-3.5 w-3.5" />
-            </Link>
+            {role !== "AUTHOR" && (
+              <Link href={adminPath("/categories")} className="text-xs font-medium" style={{ color: "var(--accent)" }}>
+                व्यवस्थापन <ArrowRight className="inline h-3.5 w-3.5" />
+              </Link>
+            )}
           </div>
           <div className="space-y-2.5">
             {stats.categoryBreakdown.map((cat) => {
@@ -253,11 +264,7 @@ export default async function AdminDashboard() {
 
           {/* Quick links */}
           <div className="mt-5 pt-4 border-t grid grid-cols-1 sm:grid-cols-3 gap-2" style={{ borderColor: "var(--border)" }}>
-            {[
-              { label: "नयाँ लेख", href: adminPath("/articles/new"), icon: <Pencil className="h-4 w-4" />, color: "var(--primary)" },
-              { label: "विश्लेषण", href: adminPath("/analytics"), icon: <TrendingUp className="h-4 w-4" />, color: "var(--accent)" },
-              { label: "सेटिङ", href: adminPath("/settings"), icon: <Settings className="h-4 w-4" />, color: "var(--muted)" },
-            ].map((link) => (
+            {quickLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}

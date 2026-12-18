@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
@@ -50,6 +51,8 @@ export async function POST(request: NextRequest) {
       entityId: item.id,
       newValue: { title },
     });
+    revalidateTag("public-home", { expire: 0 });
+    revalidatePath("/");
 
     return NextResponse.json<ApiResponse>(
       { success: true, data: item },

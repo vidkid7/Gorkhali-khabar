@@ -71,13 +71,21 @@ export async function DELETE(
       );
     }
 
-    // Delete file from storage provider
-    const storage = getStorageProvider();
     const variants = existing.variants as Record<string, string> | null;
     const publicId = variants?.cloudinary_public_id;
     const resourceType = variants?.cloudinary_resource_type ??
       (existing.mime_type.startsWith("video/") ? "video" : "image");
-    await storage.delete(existing.url, publicId, resourceType as "image" | "video" | "raw");
+
+    // URL-registered media is a reference to a remote asset, not an upload owned
+    // by this app. Only call a storage provider for uploads we can identify.
+    const isLocalUpload = /^\/uploads\/[^/?#]+$/.test(existing.url);
+    if (publicId || isLocalUpload) {
+      await getStorageProvider().delete(
+        existing.url,
+        publicId,
+        resourceType as "image" | "video" | "raw",
+      );
+    }
 
     await prisma.mediaFile.delete({ where: { id } });
 

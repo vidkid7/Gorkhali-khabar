@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse, notFoundResponse } from "@/lib/auth-helpers";
@@ -128,6 +129,11 @@ export async function PUT(
       entityId: id,
       newValue: body,
     });
+    if (resource === "homepage-sections") {
+      revalidateTag("homepage-sections", { expire: 0 });
+      revalidateTag("public-home", { expire: 0 });
+      revalidatePath("/");
+    }
     return NextResponse.json<ApiResponse>({ success: true, data: record });
   } catch (error) {
     console.error("Editorial update request failed:", error);
@@ -163,6 +169,11 @@ export async function DELETE(
       );
     }
     await auditLog({ adminId: auth.session!.user.id, action: "DELETE", entity: `Editorial:${resource}`, entityId: id });
+    if (resource === "homepage-sections") {
+      revalidateTag("homepage-sections", { expire: 0 });
+      revalidateTag("public-home", { expire: 0 });
+      revalidatePath("/");
+    }
     return NextResponse.json<ApiResponse>({ success: true });
   } catch (error) {
     console.error("Editorial delete request failed:", error);

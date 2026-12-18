@@ -13,7 +13,8 @@ export function getSupabasePublicConfig(): SupabasePublicConfig | null {
 
   try {
     const parsed = new URL(url);
-    if (parsed.protocol !== "https:" && parsed.hostname !== "localhost") return null;
+    const isLoopback = ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
+    if (parsed.protocol !== "https:" && !isLoopback) return null;
     return { url: parsed.origin, key };
   } catch {
     return null;

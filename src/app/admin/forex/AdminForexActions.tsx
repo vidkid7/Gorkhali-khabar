@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAdminRole } from "@/components/admin/AdminRoleProvider";
 
 export function AdminForexActions() {
   const router = useRouter();
@@ -76,6 +77,7 @@ interface ForexRate {
 
 export function AdminForexRow({ rate }: { rate: ForexRate }) {
   const router = useRouter();
+  const role = useAdminRole();
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
@@ -152,7 +154,7 @@ export function AdminForexRow({ rate }: { rate: ForexRate }) {
       <td className="p-3">
         <div className="flex gap-2">
           <button type="button" onClick={() => setEditing(true)} className="btn-secondary btn-sm">Edit</button>
-          <button type="button" onClick={remove} disabled={loading} className="btn-danger btn-sm">Delete</button>
+          {role === "ADMIN" && <button type="button" onClick={remove} disabled={loading} className="btn-danger btn-sm">Delete</button>}
         </div>
       </td>
     </tr>

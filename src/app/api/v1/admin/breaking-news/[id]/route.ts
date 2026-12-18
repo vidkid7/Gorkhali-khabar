@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
@@ -74,6 +75,8 @@ export async function PATCH(
       oldValue: { title: item.title, is_active: item.is_active },
       newValue: { title: updated.title, is_active: updated.is_active },
     });
+    revalidateTag("public-home", { expire: 0 });
+    revalidatePath("/");
 
     return NextResponse.json<ApiResponse>({ success: true, data: updated });
   } catch (error) {
@@ -113,6 +116,8 @@ export async function DELETE(
       entityId: id,
       oldValue: { title: item.title },
     });
+    revalidateTag("public-home", { expire: 0 });
+    revalidatePath("/");
 
     return NextResponse.json<ApiResponse>({ success: true, data: { id } });
   } catch (error) {

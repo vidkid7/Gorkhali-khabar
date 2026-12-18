@@ -88,4 +88,71 @@ describe("admin article form labels", () => {
     expect(screen.getByRole("group", { name: "ट्यागहरू" })).toBeInTheDocument();
     expect(screen.getByLabelText("मुख्य फोटो URL")).toBeInTheDocument();
   });
+
+  it("does not show the admin-only delete action by default", () => {
+    render(
+      <EditArticleForm
+        article={{
+          id: "article-1",
+          title: "समाचार शीर्षक",
+          title_en: "News headline",
+          slug: "news-headline",
+          excerpt: "सारांश",
+          excerpt_en: "Summary",
+          content: "समाचार सामग्री",
+          content_en: "News content",
+          featured_image: null,
+          ai_summary: null,
+          status: "DRAFT",
+          is_featured: false,
+          view_count: 0,
+          comment_count: 0,
+          published_at: null,
+          created_at: new Date("2026-12-01T00:00:00.000Z"),
+          updated_at: new Date("2026-12-01T00:00:00.000Z"),
+          category: { id: "category-1", name: "समाचार" },
+          author: { id: "author-1", name: "Reporter" },
+          tags: [],
+        }}
+        categories={[]}
+        tags={[]}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: "लेख मेट्नुहोस्" })).not.toBeInTheDocument();
+  });
+
+  it("shows the delete action when the server grants Admin permission", () => {
+    render(
+      <EditArticleForm
+        article={{
+          id: "article-1",
+          title: "समाचार शीर्षक",
+          title_en: "News headline",
+          slug: "news-headline",
+          excerpt: "सारांश",
+          excerpt_en: "Summary",
+          content: "समाचार सामग्री",
+          content_en: "News content",
+          featured_image: null,
+          ai_summary: null,
+          status: "DRAFT",
+          is_featured: false,
+          view_count: 0,
+          comment_count: 0,
+          published_at: null,
+          created_at: new Date("2026-12-01T00:00:00.000Z"),
+          updated_at: new Date("2026-12-01T00:00:00.000Z"),
+          category: { id: "category-1", name: "समाचार" },
+          author: { id: "author-1", name: "Reporter" },
+          tags: [],
+        }}
+        categories={[]}
+        tags={[]}
+        canDelete
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "लेख मेट्नुहोस्" })).toBeInTheDocument();
+  });
 });

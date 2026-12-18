@@ -37,11 +37,13 @@ export default function AdminSportsPage() {
   const [matches, setMatches] = useState<MatchData[]>([]);
   const [activeTab, setActiveTab] = useState<"tournaments" | "matches">("tournaments");
   const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
 
   // Tournament form
   const [tName, setTName] = useState("");
   const [tSlug, setTSlug] = useState("");
   const [tSport, setTSport] = useState("");
+  const [editingTournament, setEditingTournament] = useState<string | null>(null);
 
   // Match form
   const [mTournament, setMTournament] = useState("");
@@ -84,21 +86,57 @@ export default function AdminSportsPage() {
     }
   }
 
-  async function createTournament(e: React.FormEvent) {
+  function resetTournamentForm() {
+    setEditingTournament(null);
+    setTName(""); setTSlug(""); setTSport("");
+  }
+
+  function editTournament(tournament: Tournament) {
+    setEditingTournament(tournament.id);
+    setTName(tournament.name);
+    setTSlug(tournament.slug);
+    setTSport(tournament.sport_type);
+    setMessage("");
+  }
+
+  async function saveTournament(e: React.FormEvent) {
     e.preventDefault();
     setMessage("");
-    const res = await fetch("/api/v1/sports/tournaments", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: tName, slug: tSlug, sport_type: tSport }),
-    });
-    const json = await res.json();
-    if (json.success) {
-      setMessage("Tournament created!");
-      setTName(""); setTSlug(""); setTSport("");
-      loadTournaments();
-    } else {
-      setMessage(json.error || "Error");
+    setBusy(true);
+    try {
+      const editing = Boolean(editingTournament);
+      const res = await fetch(`/api/v1/sports/tournaments${editing ? `/${editingTournament}` : ""}`, {
+        method: editing ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: tName, slug: tSlug, sport_type: tSport }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.error || "Unable to save tournament");
+      setMessage(editing ? "Tournament updated." : "Tournament created.");
+      resetTournamentForm();
+      await loadTournaments();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to save tournament");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteTournament(tournament: Tournament) {
+    if (!window.confirm(`Delete tournament “${tournament.name}”?`)) return;
+    setMessage("");
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/v1/sports/tournaments/${tournament.id}`, { method: "DELETE" });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.error || "Unable to delete tournament");
+      setMessage("Tournament deleted.");
+      if (editingTournament === tournament.id) resetTournamentForm();
+      await loadTournaments();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to delete tournament");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -128,6 +166,7 @@ export default function AdminSportsPage() {
 
   async function updateMatch(matchId: string) {
     setMessage("");
+    setBusy(true);
     const body: Record<string, unknown> = {};
     if (editHomeScore !== "") body.home_score = parseInt(editHomeScore);
     if (editAwayScore !== "") body.away_score = parseInt(editAwayScore);
@@ -139,12 +178,31 @@ export default function AdminSportsPage() {
       body: JSON.stringify(body),
     });
     const json = await res.json();
-    if (json.success) {
+    if (res.ok && json.success) {
       setMessage("Match updated!");
       setEditingMatch(null);
-      loadMatches();
+      await loadMatches();
     } else {
       setMessage(json.error || "Error");
+    }
+    setBusy(false);
+  }
+
+  async function deleteMatch(match: MatchData) {
+    if (!window.confirm(`Delete ${match.home_team.name} vs ${match.away_team.name}?`)) return;
+    setMessage("");
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/v1/sports/matches/${match.id}`, { method: "DELETE" });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.error || "Unable to delete match");
+      setMessage("Match deleted.");
+      if (editingMatch === match.id) setEditingMatch(null);
+      await loadMatches();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to delete match");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -192,24 +250,25 @@ export default function AdminSportsPage() {
         <div className="space-y-6">
           {/* Create Tournament Form */}
           <div className="card p-4 space-y-4" style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "0.5rem" }}>
-            <h2 className="text-lg font-semibold">Create Tournament</h2>
-            <form onSubmit={createTournament} className="flex flex-col sm:flex-row gap-3">
+            <h2 className="text-lg font-semibold">{editingTournament ? "Edit Tournament" : "Create Tournament"}</h2>
+            <form onSubmit={saveTournament} className="flex flex-col sm:flex-row gap-3">
               <input
-                type="text" placeholder="Name" value={tName} onChange={(e) => setTName(e.target.value)}
+                type="text" aria-label="Tournament name" placeholder="Name" value={tName} onChange={(e) => setTName(e.target.value)}
                 className="flex-1 px-3 py-2 rounded-md text-sm" style={inputStyle} required
               />
               <input
-                type="text" placeholder="Slug" value={tSlug} onChange={(e) => setTSlug(e.target.value)}
+                type="text" aria-label="Tournament slug" placeholder="Slug" value={tSlug} onChange={(e) => setTSlug(e.target.value)}
                 className="flex-1 px-3 py-2 rounded-md text-sm" style={inputStyle} required
               />
               <input
-                type="text" placeholder="Sport (football, cricket...)" value={tSport} onChange={(e) => setTSport(e.target.value)}
+                type="text" aria-label="Sport type" placeholder="Sport (football, cricket...)" value={tSport} onChange={(e) => setTSport(e.target.value)}
                 className="flex-1 px-3 py-2 rounded-md text-sm" style={inputStyle} required
               />
-              <button type="submit" className="btn-primary px-4 py-2 rounded-md text-sm font-medium"
+              <button type="submit" disabled={busy} className="btn-primary px-4 py-2 rounded-md text-sm font-medium disabled:opacity-50"
                 style={{ background: "var(--accent)", color: "#fff" }}>
-                Create
+                {busy ? "Saving…" : editingTournament ? "Save" : "Create"}
               </button>
+              {editingTournament && <button type="button" disabled={busy} onClick={resetTournamentForm} className="px-4 py-2 rounded-md text-sm font-medium disabled:opacity-50" style={{ background: "var(--border)", color: "var(--foreground)" }}>Cancel</button>}
             </form>
           </div>
 
@@ -222,6 +281,7 @@ export default function AdminSportsPage() {
                   <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Sport</th>
                   <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Matches</th>
                   <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Status</th>
+                  <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -236,10 +296,14 @@ export default function AdminSportsPage() {
                         {t.is_active ? "Active" : "Inactive"}
                       </span>
                     </td>
+                    <td className="p-3"><div className="flex gap-2">
+                      <button type="button" disabled={busy} onClick={() => editTournament(t)} className="px-2 py-1 rounded text-xs font-medium disabled:opacity-50" style={{ background: "var(--accent)", color: "#fff" }}>Edit</button>
+                      <button type="button" disabled={busy || (t._count?.matches ?? 0) > 0} title={(t._count?.matches ?? 0) > 0 ? "Remove its matches first" : undefined} onClick={() => void deleteTournament(t)} className="px-2 py-1 rounded text-xs font-medium disabled:opacity-50" style={{ background: "#b91c1c", color: "#fff" }}>Delete</button>
+                    </div></td>
                   </tr>
                 ))}
                 {tournaments.length === 0 && (
-                  <tr><td colSpan={4} className="p-8 text-center" style={{ color: "var(--muted)" }}>No tournaments yet</td></tr>
+                  <tr><td colSpan={5} className="p-8 text-center" style={{ color: "var(--muted)" }}>No tournaments yet</td></tr>
                 )}
               </tbody>
             </table>
@@ -331,12 +395,12 @@ export default function AdminSportsPage() {
                     <td className="p-3">
                       {editingMatch === m.id ? (
                         <div className="flex gap-1">
-                          <button onClick={() => updateMatch(m.id)}
+                          <button disabled={busy} onClick={() => updateMatch(m.id)}
                             className="px-2 py-1 rounded text-xs font-medium"
                             style={{ background: "#16a34a", color: "#fff" }}>
                             Save
                           </button>
-                          <button onClick={() => setEditingMatch(null)}
+                          <button disabled={busy} onClick={() => setEditingMatch(null)}
                             className="px-2 py-1 rounded text-xs font-medium"
                             style={{ background: "#6b7280", color: "#fff" }}>
                             Cancel
@@ -349,11 +413,12 @@ export default function AdminSportsPage() {
                           setEditAwayScore(m.away_score?.toString() || "");
                           setEditStatus(m.status);
                         }}
-                          className="px-2 py-1 rounded text-xs font-medium"
+                          disabled={busy} className="px-2 py-1 rounded text-xs font-medium disabled:opacity-50"
                           style={{ background: "var(--accent)", color: "#fff" }}>
                           Edit
                         </button>
                       )}
+                      {editingMatch !== m.id && <button type="button" disabled={busy} onClick={() => void deleteMatch(m)} className="ml-2 px-2 py-1 rounded text-xs font-medium disabled:opacity-50" style={{ background: "#b91c1c", color: "#fff" }}>Delete</button>}
                     </td>
                   </tr>
                 ))}

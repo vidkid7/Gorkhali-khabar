@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import AdminMediaPage from "@/app/admin/media/page";
+import { AdminRoleProvider } from "@/components/admin/AdminRoleProvider";
 
 vi.mock("@/components/ui/ImageWithFallback", () => ({
   ImageWithFallback: ({ alt }: { alt: string }) => <div role="img" aria-label={alt} />,
@@ -68,5 +69,19 @@ describe("admin media alt-text actions", () => {
 
     expect(screen.queryByRole("textbox", { name: "Alt text" })).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not render the ADMIN-only delete action for an AUTHOR", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(mediaListResponse()));
+
+    render(
+      <AdminRoleProvider role="AUTHOR">
+        <AdminMediaPage />
+      </AdminRoleProvider>,
+    );
+
+    expect(await screen.findByText("sample.png")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Del" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument();
   });
 });

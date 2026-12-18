@@ -54,25 +54,27 @@ export async function auth(): Promise<AppSession | null> {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
-  const { data, error } = await supabase.auth.getClaims();
-  const claims = data?.claims;
-  if (error || typeof claims?.sub !== "string" || typeof claims.email !== "string") {
+  // Email verification is not a standard top-level JWT claim in Supabase.
+  // Read the authenticated user from Auth so legacy app accounts are linked
+  // only after Supabase confirms their email address.
+  const { data, error } = await supabase.auth.getUser();
+  const supabaseUser = data?.user;
+  if (error || !supabaseUser?.id || typeof supabaseUser.email !== "string") {
     return null;
   }
 
-  const email = normalizeEmail(claims.email);
+  const email = normalizeEmail(supabaseUser.email);
   if (!email) return null;
 
-  const claimData = claims as Record<string, unknown>;
-  const metadata = claimData.user_metadata;
+  const metadata = supabaseUser.user_metadata;
   const name =
     metadata && typeof metadata === "object" &&
     typeof (metadata as Record<string, unknown>).name === "string"
       ? String((metadata as Record<string, unknown>).name).slice(0, 120)
       : null;
-  const emailVerified = claimData.email_verified === true;
+  const emailVerified = Boolean(supabaseUser.email_confirmed_at);
 
-  const user = await resolveAppUser(claims.sub, email, emailVerified, name);
+  const user = await resolveAppUser(supabaseUser.id, email, emailVerified, name);
   if (!user?.is_active || !userRoles.has(user.role as UserRole)) return null;
 
   if (emailVerified && !user.emailVerified) {

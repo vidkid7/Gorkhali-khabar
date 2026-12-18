@@ -38,7 +38,7 @@ export async function GET() {
       },
       timestamp: new Date().toISOString(),
     }, {
-      headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=7200" }
+      headers: { "Cache-Control": "no-store" }
     });
   } catch {
     return NextResponse.json({ success: false, error: "Failed to fetch prices" }, { status: 500 });

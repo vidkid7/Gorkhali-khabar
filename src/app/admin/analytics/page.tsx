@@ -216,7 +216,7 @@ export default async function AdminAnalyticsPage() {
             sub: `आज: ${data.views.today.toLocaleString()}`,
             icon: <Eye className="h-6 w-6" />, color: "var(--accent)",
             trend: <TrendBadge current={data.views.thisMonth} previous={data.views.lastMonth} />,
-            href: "#",
+            href: null,
           },
           {
             label: "प्रयोगकर्ताहरू", labelEn: "Users",
@@ -234,27 +234,39 @@ export default async function AdminAnalyticsPage() {
             trend: <TrendBadge current={data.comments.today} previous={0} />,
             href: adminPath("/comments"),
           },
-        ].map((card) => (
-          <Link key={card.label} href={card.href} className="card p-5 hover:scale-[1.02] transition-transform">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium truncate" style={{ color: "var(--muted)" }}>
-                  {card.label}
-                  <span className="hidden sm:inline text-[10px] ml-1 opacity-60">/ {card.labelEn}</span>
-                </p>
-                <p className="text-2xl font-bold mt-0.5 tabular-nums">{card.value}</p>
-                <p className="text-xs mt-0.5 truncate" style={{ color: "var(--muted)" }}>{card.sub}</p>
+        ].map((card) => {
+          const content = (
+            <>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-medium truncate" style={{ color: "var(--muted)" }}>
+                    {card.label}
+                    <span className="hidden sm:inline text-[10px] ml-1 opacity-60">/ {card.labelEn}</span>
+                  </p>
+                  <p className="text-2xl font-bold mt-0.5 tabular-nums">{card.value}</p>
+                  <p className="text-xs mt-0.5 truncate" style={{ color: "var(--muted)" }}>{card.sub}</p>
+                </div>
+                <div className="flex flex-col items-end gap-1 shrink-0">
+                  <span className="text-2xl">{card.icon}</span>
+                  {card.trend}
+                </div>
               </div>
-              <div className="flex flex-col items-end gap-1 shrink-0">
-                <span className="text-2xl">{card.icon}</span>
-                {card.trend}
+              <div className="mt-3 h-1 rounded-full" style={{ background: "var(--surface-alt)" }}>
+                <div className="h-1 rounded-full w-2/3 transition-all" style={{ background: card.color }} />
               </div>
+            </>
+          );
+
+          return card.href ? (
+            <Link key={card.label} href={card.href} className="card p-5 hover:scale-[1.02] transition-transform">
+              {content}
+            </Link>
+          ) : (
+            <div key={card.label} className="card p-5">
+              {content}
             </div>
-            <div className="mt-3 h-1 rounded-full" style={{ background: "var(--surface-alt)" }}>
-              <div className="h-1 rounded-full w-2/3 transition-all" style={{ background: card.color }} />
-            </div>
-          </Link>
-        ))}
+          );
+        })}
       </div>
 
       {/* Page Views Chart + Monthly Stats */}

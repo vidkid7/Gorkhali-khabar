@@ -39,7 +39,8 @@ export async function GET() {
       date: latestDate.date,
       timestamp: new Date().toISOString(),
     }, {
-      headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=7200" }
+      // Admin edits and deletes must be visible to readers immediately.
+      headers: { "Cache-Control": "no-store" }
     });
   } catch {
     return NextResponse.json({ success: false, error: "Failed to fetch exchange rates" }, { status: 500 });

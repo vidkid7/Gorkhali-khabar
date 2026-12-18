@@ -1,8 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
 import type { ApiResponse } from "@/types";
+
+const tournamentCreateSchema = z.object({
+  name: z.string().trim().min(1).max(255),
+  name_en: z.string().trim().max(255).nullable().optional(),
+  slug: z.string().trim().min(1).max(255).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  sport_type: z.string().trim().min(1).max(80),
+  start_date: z.string().datetime().nullable().optional(),
+  end_date: z.string().datetime().nullable().optional(),
+  is_active: z.boolean().optional(),
+});
 
 export async function GET(request: NextRequest) {
   try {
@@ -37,12 +48,17 @@ export async function POST(request: NextRequest) {
     if (error === "unauthorized") return unauthorizedResponse();
     if (error === "forbidden") return forbiddenResponse();
 
-    const body = await request.json();
-    const { name, name_en, slug, sport_type, start_date, end_date } = body;
-
-    if (!name || !slug || !sport_type) {
+    const parsed = tournamentCreateSchema.safeParse(await request.json());
+    if (!parsed.success) {
       return NextResponse.json<ApiResponse>(
-        { success: false, error: "नाम, स्लग र खेल प्रकार आवश्यक छ" },
+        { success: false, error: parsed.error.issues[0].message },
+        { status: 400 }
+      );
+    }
+    const { name, name_en, slug, sport_type, start_date, end_date, is_active } = parsed.data;
+    if (start_date && end_date && new Date(end_date) < new Date(start_date)) {
+      return NextResponse.json<ApiResponse>(
+        { success: false, error: "समाप्ति मिति सुरु मितिभन्दा अगाडि हुन सक्दैन" },
         { status: 400 }
       );
     }
@@ -63,6 +79,7 @@ export async function POST(request: NextRequest) {
         sport_type,
         start_date: start_date ? new Date(start_date) : null,
         end_date: end_date ? new Date(end_date) : null,
+        ...(is_active !== undefined ? { is_active } : {}),
       },
     });
 
@@ -79,6 +96,12 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === "P2002") {
+      return NextResponse.json<ApiResponse>(
+        { success: false, error: "यो स्लग पहिले नै प्रयोग भइसकेको छ" },
+        { status: 409 }
+      );
+    }
     console.error("Tournament POST error:", error);
     return NextResponse.json<ApiResponse>(
       { success: false, error: "टुर्नामेन्ट सिर्जना गर्दा त्रुटि भयो" },
