@@ -62,11 +62,14 @@ function ResetPasswordForm() {
     <div className="mt-5 space-y-4">
       <p className="border border-error/30 bg-error-light p-3 text-sm text-error" role="alert">
         {error || (language === "ne"
-          ? "रिसेट लिंक खोल्न सकिएन। नयाँ लिंक माग्नुहोस् र अनुरोध गरेकै ब्राउजरमा खोल्नुहोस्।"
-          : "This reset link could not be opened. Request a new link and open it in the browser you used to request it.")}
+          ? "यो रिसेट लिंक खोल्न सकिएन। नयाँ लिंक माग्नुहोस् वा इमेलबाट नखोलेको लिंक कपी गर्नुहोस्।"
+          : "This reset link could not be opened. Request a new link or copy an unopened link from your email.")}
       </p>
       <Link href="/auth/forgot-password" className="btn-primary block text-center">
         {language === "ne" ? "नयाँ लिंक माग्नुहोस्" : "Request a new link"}
+      </Link>
+      <Link href="/auth/recover" className="block text-center text-sm text-primary hover:underline">
+        {language === "ne" ? "इमेलको लिंक टाँस्नुहोस्" : "Paste a link from email"}
       </Link>
     </div>
   );
@@ -75,7 +78,12 @@ function ResetPasswordForm() {
     <form onSubmit={handleSubmit} className="mt-6 space-y-4">
       <div>
         <label htmlFor="new-password" className="block text-sm font-medium">{t("auth.newPassword")}</label>
-        <input id="new-password" type="password" required minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} className="input mt-1 w-full" autoComplete="new-password" />
+        <input id="new-password" type="password" required minLength={8} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} className="input mt-1 w-full" autoComplete="new-password" aria-describedby="reset-password-rules" />
+        <p id="reset-password-rules" className="mt-1 text-sm text-muted">
+          {language === "ne"
+            ? "८–१२८ अक्षर राख्नुहोस्। ठूला र साना अक्षर, अंक र विशेष चिन्ह समावेश गर्नुहोस्।"
+            : "Use 8–128 characters, including an uppercase letter, a lowercase letter, a number, and a symbol."}
+        </p>
       </div>
       <div>
         <label htmlFor="confirm-password" className="block text-sm font-medium">{t("auth.confirmPassword")}</label>

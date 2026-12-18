@@ -3,7 +3,9 @@ import { createHash } from "node:crypto";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/v1/auth/forgot-password/route";
+import { POST as confirmRecovery } from "@/app/api/v1/auth/confirm-recovery/route";
 import { GET } from "@/app/auth/callback/route";
+import { readSupabaseRecoveryLink } from "@/lib/supabase/recovery-link";
 
 const { cookies } = vi.hoisted(() => ({ cookies: new Map<string, string>() }));
 vi.mock("next/headers", () => ({
@@ -88,5 +90,53 @@ describe("password recovery callback", () => {
   it("keeps the generic login error for other failed callbacks", async () => {
     const response = await GET(new NextRequest(`${origin}/auth/callback?next=%2Fprofile`));
     expect(response.headers.get("location")).toBe(`${origin}/auth/login?error=auth_callback`);
+  });
+});
+
+describe("email link recovery without a browser verifier", () => {
+  const tokenHash = `pkce_${"a".repeat(56)}`;
+
+  it("reads only recovery links issued by this Supabase project", () => {
+    const url = `${authOrigin}/auth/v1/verify?token=${tokenHash}&type=recovery`;
+    expect(readSupabaseRecoveryLink(url, authOrigin)).toBe(tokenHash);
+    expect(readSupabaseRecoveryLink(url.replace("recovery", "signup"), authOrigin)).toBeNull();
+    expect(readSupabaseRecoveryLink(url.replace(authOrigin, "https://other.example.test"), authOrigin)).toBeNull();
+  });
+
+  it("stores a session when Supabase verifies the recovery hash in a fresh browser", async () => {
+    const fetchMock = vi.fn(async (input: URL | RequestInfo, init?: RequestInit) => {
+      expect(String(input)).toBe(`${authOrigin}/auth/v1/verify`);
+      expect(JSON.parse(String(init?.body))).toMatchObject({ type: "recovery", token_hash: tokenHash });
+      return Response.json({
+        access_token: "test-access-token",
+        refresh_token: "test-refresh-token",
+        expires_in: 3600,
+        user: { id: "disposable-user" },
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await confirmRecovery(new NextRequest(`${origin}/api/v1/auth/confirm-recovery`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tokenHash }),
+    }));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(cookies.has("sb-supabase-auth-token")).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects malformed hashes before contacting Supabase", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const response = await confirmRecovery(new NextRequest(`${origin}/api/v1/auth/confirm-recovery`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tokenHash: "not-a-token" }),
+    }));
+    expect(response.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

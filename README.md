@@ -68,6 +68,8 @@ npx prisma migrate diff --from-url "$DIRECT_URL" --to-schema-datamodel prisma/sc
 
 Do not run `prisma migrate reset` or `prisma db push --accept-data-loss` against a database containing content. Configure the Supabase Auth Site URL and allow `${NEXT_PUBLIC_SITE_URL}/auth/callback` as a redirect URL. Enable the Google provider in Supabase Auth before setting `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true`.
 
+For recovery emails that work across browsers and remain usable when a mail scanner opens the link, set the link in the Supabase **Reset password** template to `{{ .SiteURL }}/auth/recover#token_hash={{ .TokenHash }}`. The site's confirmation page verifies the token only when the user clicks Continue. The existing Supabase confirmation link can also be copied unopened into `/auth/recover`.
+
 The database migrations enable row level security on the app's tables and remove direct access for Supabase's browser roles. Prisma uses the private server connection. The cPanel deployment scripts build and start the same Next.js app. Configure both database URLs, Supabase Auth URL and publishable key, site URL, SMTP, Cloudinary cloud name/key/secret, and optional provider settings in the private app environment before deploying.
 
 ## Vercel frontend and Render API
