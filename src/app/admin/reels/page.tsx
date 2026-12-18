@@ -1,5 +1,7 @@
 "use client";
 
+import { mediaUploadError, uploadMediaFile } from "@/lib/upload-media-client";
+
 import { useRef, useState, useEffect } from "react";
 import { Clapperboard } from "lucide-react";
 
@@ -103,37 +105,16 @@ export default function AdminReelsPage() {
     setUploadingThumbnail(true);
     setMessage("");
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("alt_text", title || "reel thumbnail");
-
     try {
-      const res = await fetch("/api/v1/media", { method: "POST", body: formData });
-      const json = await res.json();
-      if (json.success) {
-        setThumbnail(json.data.url);
-        setMessage("Thumbnail uploaded!");
-      } else {
-        setMessage(json.error || "Upload failed");
-      }
-    } catch {
-      setMessage("Upload error");
+      const media = await uploadMediaFile(file, title || "reel thumbnail");
+      setThumbnail(media.url);
+      setMessage("Thumbnail uploaded!");
+    } catch (error) {
+      setMessage(mediaUploadError(error, "Upload error"));
     } finally {
       setUploadingThumbnail(false);
       if (thumbnailInputRef.current) thumbnailInputRef.current.value = "";
     }
-  }
-
-  // Uploads a video file to Cloudinary (via the media endpoint) and returns its URL.
-  async function uploadVideoFile(file: File): Promise<string | null> {
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("alt_text", title || "reel video");
-    const res = await fetch("/api/v1/media", { method: "POST", body: formData });
-    const json = await res.json();
-    if (json.success) return json.data.url as string;
-    setMessage(json.error || "Video upload failed");
-    return null;
   }
 
   async function uploadVideo(e: React.ChangeEvent<HTMLInputElement>) {
@@ -142,13 +123,11 @@ export default function AdminReelsPage() {
     setUploadingVideo(true);
     setMessage("Uploading video, please wait...");
     try {
-      const url = await uploadVideoFile(file);
-      if (url) {
-        setVideoUrl(url);
-        setMessage("Video uploaded!");
-      }
-    } catch {
-      setMessage("Upload error");
+      const media = await uploadMediaFile(file, title || "reel video");
+      setVideoUrl(media.url);
+      setMessage("Video uploaded!");
+    } catch (error) {
+      setMessage(mediaUploadError(error, "Video upload failed"));
     } finally {
       setUploadingVideo(false);
       if (videoInputRef.current) videoInputRef.current.value = "";
@@ -161,13 +140,11 @@ export default function AdminReelsPage() {
     setEditUploadingVideo(true);
     setMessage("Uploading video, please wait...");
     try {
-      const url = await uploadVideoFile(file);
-      if (url) {
-        setEditVideoUrl(url);
-        setMessage("Video uploaded!");
-      }
-    } catch {
-      setMessage("Upload error");
+      const media = await uploadMediaFile(file, editTitle || "reel video");
+      setEditVideoUrl(media.url);
+      setMessage("Video uploaded!");
+    } catch (error) {
+      setMessage(mediaUploadError(error, "Video upload failed"));
     } finally {
       setEditUploadingVideo(false);
       if (editVideoInputRef.current) editVideoInputRef.current.value = "";

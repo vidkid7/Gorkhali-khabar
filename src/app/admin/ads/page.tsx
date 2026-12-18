@@ -1,5 +1,7 @@
 "use client";
 
+import { mediaUploadError, uploadMediaFile } from "@/lib/upload-media-client";
+
 import { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import {
@@ -115,18 +117,11 @@ export default function AdminAdsPage() {
     if (!file) return;
     setUploading(true);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/v1/media", { method: "POST", body: formData });
-      const json = await res.json().catch(() => ({}));
-      if (res.ok && json.success && json.data?.url) {
-        setImageUrl(json.data.url);
-        showMessage("Image uploaded!");
-      } else {
-        showMessage(json.error || "Upload failed", "error");
-      }
-    } catch {
-      showMessage("Upload failed", "error");
+      const media = await uploadMediaFile(file);
+      setImageUrl(media.url);
+      showMessage("Image uploaded!");
+    } catch (error) {
+      showMessage(mediaUploadError(error, "Upload failed"), "error");
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";

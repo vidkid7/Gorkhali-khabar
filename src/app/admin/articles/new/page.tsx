@@ -1,5 +1,7 @@
 "use client";
 
+import { mediaUploadError, uploadMediaFile } from "@/lib/upload-media-client";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { adminPath } from "@/lib/admin-path";
@@ -301,20 +303,15 @@ export default function NewArticlePage() {
                       onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (!file) return;
-                        const formData = new FormData();
-                        formData.append("file", file);
-                        formData.append("alt_text", "featured image");
+                        setUploadMessage("Uploading featured image…");
                         try {
-                          const res = await fetch("/api/v1/media", { method: "POST", body: formData });
-                          const data = await res.json().catch(() => ({}));
-                          if (res.ok && data.success && data.data?.url) {
-                            updateField("featured_image", data.data.url);
-                            setUploadMessage("Featured image uploaded successfully.");
-                          } else {
-                            setUploadMessage(data.error || "Featured image upload failed.");
-                          }
-                        } catch {
-                          setUploadMessage("Network error while uploading featured image.");
+                          const media = await uploadMediaFile(file, "featured image");
+                          updateField("featured_image", media.url);
+                          setUploadMessage("Featured image uploaded successfully.");
+                        } catch (error) {
+                          setUploadMessage(mediaUploadError(error, "Network error while uploading featured image."));
+                        } finally {
+                          e.target.value = "";
                         }
                       }}
                     />

@@ -1,5 +1,7 @@
 "use client";
 
+import { mediaUploadError, uploadMediaFile } from "@/lib/upload-media-client";
+
 import { useState, useEffect, useRef, useCallback } from "react";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { useAdminRole } from "@/components/admin/AdminRoleProvider";
@@ -82,20 +84,12 @@ export default function AdminMediaPage() {
     setUploading(true);
     setMessage("");
 
-    const formData = new FormData();
-    formData.append("file", file);
-
     try {
-      const res = await fetch("/api/v1/media", { method: "POST", body: formData });
-      const json = await res.json();
-      if (res.ok && json.success) {
-        setMessage("File uploaded!");
-        loadFiles();
-      } else {
-        setMessage(json.error || "Upload failed");
-      }
-    } catch {
-      setMessage("Upload error");
+      await uploadMediaFile(file);
+      setMessage("File uploaded!");
+      loadFiles();
+    } catch (error) {
+      setMessage(mediaUploadError(error, "Upload error"));
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";

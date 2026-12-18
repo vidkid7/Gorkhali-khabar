@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
 import { getStorageProvider } from "@/lib/storage";
+import { mediaUploadPolicy } from "@/lib/media-upload-policy";
 import { isPrivateHostname } from "@/lib/security";
 import type { ApiResponse, PaginatedResponse } from "@/types";
 import type { MediaFile } from "@prisma/client";
@@ -162,8 +163,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/webp", "image/avif", "video/mp4", "video/webm", "application/pdf"];
-    if (!allowedTypes.includes(file.type)) {
+    const policy = mediaUploadPolicy(file.type);
+    if (!policy) {
       return NextResponse.json<ApiResponse>(
         { success: false, error: "यो फाइल प्रकार समर्थित छैन" },
         { status: 400 }
@@ -171,10 +172,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Videos are allowed a larger limit than images/PDFs.
-    const isVideoFile = file.type.startsWith("video/");
-    const maxSize = isVideoFile ? 100 * 1024 * 1024 : 10 * 1024 * 1024; // 100MB video, 10MB other
-    const maxSizeLabel = isVideoFile ? "१०० MB" : "१० MB";
-    if (file.size > maxSize) {
+    const maxSizeLabel = policy.resourceType === "video" ? "१०० MB" : "१० MB";
+    if (file.size > policy.maxBytes) {
       return NextResponse.json<ApiResponse>(
         { success: false, error: `फाइल साइज ${maxSizeLabel} भन्दा बढी हुनु हुँदैन` },
         { status: 400 }
@@ -205,7 +204,7 @@ export async function POST(request: NextRequest) {
         height: uploadResult.height || null,
         variants: uploadResult.publicId ? {
           cloudinary_public_id: uploadResult.publicId,
-          cloudinary_resource_type: uploadResult.resourceType ?? (isVideoFile ? "video" : "image"),
+          cloudinary_resource_type: uploadResult.resourceType ?? policy.resourceType,
         } : undefined,
       },
     });

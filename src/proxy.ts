@@ -166,6 +166,7 @@ function handleRequest(
     "https://accounts.google.com",
     "https://wttr.in",
     "https://air-quality-api.open-meteo.com",
+    "https://api.cloudinary.com",
     "https://*.railway.app",
   ];
   const supabaseUrl = getSupabasePublicConfig()?.url;

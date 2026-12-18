@@ -49,7 +49,9 @@ export default async function AdminCommentsPage({ searchParams }: PageProps) {
       {/* Filter */}
       <div className="card p-4">
         <form className="flex flex-col gap-3 sm:flex-row">
+          <label htmlFor="comment-status-filter" className="sr-only">Comment status</label>
           <select
+            id="comment-status-filter"
             name="status"
             defaultValue={status}
             className="w-full px-3 py-2 rounded-md text-sm sm:w-auto"

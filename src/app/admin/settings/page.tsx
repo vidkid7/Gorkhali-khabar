@@ -1,5 +1,7 @@
 "use client";
 
+import { mediaUploadError, uploadMediaFile } from "@/lib/upload-media-client";
+
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 
@@ -247,21 +249,15 @@ export default function AdminSettingsPage() {
                     onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (!file) return;
-                      const formData = new FormData();
-                      formData.append("file", file);
-                      formData.append("alt_text", "site logo");
-                      setMessage("");
+                      setMessage("Uploading site logo…");
                       try {
-                        const res = await fetch("/api/v1/media", { method: "POST", body: formData });
-                        const data = await res.json().catch(() => ({}));
-                        if (res.ok && data.success && data.data?.url) {
-                          updateSetting("site_logo", data.data.url);
-                          setMessage("Logo uploaded successfully");
-                        } else {
-                          setMessage(data.error || "Logo upload failed.");
-                        }
-                      } catch {
-                        setMessage("Network error while uploading site logo.");
+                        const media = await uploadMediaFile(file, "site logo");
+                        updateSetting("site_logo", media.url);
+                        setMessage("Logo uploaded successfully");
+                      } catch (error) {
+                        setMessage(mediaUploadError(error, "Network error while uploading site logo."));
+                      } finally {
+                        e.target.value = "";
                       }
                     }}
                   />

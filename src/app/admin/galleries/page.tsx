@@ -1,5 +1,7 @@
 "use client";
 
+import { mediaUploadError, uploadMediaFile } from "@/lib/upload-media-client";
+
 import { useRef, useState, useEffect } from "react";
 import { Image as ImageIcon } from "lucide-react";
 
@@ -101,21 +103,12 @@ export default function AdminGalleriesPage() {
     setUploadingCover(true);
     setMessage("");
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("alt_text", title || "gallery cover");
-
     try {
-      const res = await fetch("/api/v1/media", { method: "POST", body: formData });
-      const json = await res.json();
-      if (json.success) {
-        setCoverImage(json.data.url);
-        setMessage("Cover image uploaded!");
-      } else {
-        setMessage(json.error || "Upload failed");
-      }
-    } catch {
-      setMessage("Upload error");
+      const media = await uploadMediaFile(file, title || "gallery cover");
+      setCoverImage(media.url);
+      setMessage("Cover image uploaded!");
+    } catch (error) {
+      setMessage(mediaUploadError(error, "Upload error"));
     } finally {
       setUploadingCover(false);
       if (coverInputRef.current) coverInputRef.current.value = "";

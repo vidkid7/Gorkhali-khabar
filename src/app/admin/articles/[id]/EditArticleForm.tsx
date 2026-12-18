@@ -1,5 +1,7 @@
 "use client";
 
+import { mediaUploadError, uploadMediaFile } from "@/lib/upload-media-client";
+
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -161,21 +163,12 @@ export function EditArticleForm({ article, categories, tags, canDelete = false }
     setError("");
     setSuccess("");
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("alt_text", article.title);
-
     try {
-      const res = await fetch("/api/v1/media", { method: "POST", body: formData });
-      const data = await res.json();
-      if (data.success) {
-        updateField("featured_image", data.data.url);
-        setSuccess("फोटो अपलोड भयो। परिवर्तन सेभ गर्नुहोस्।");
-      } else {
-        setError(data.error || "फोटो अपलोड गर्न सकिएन");
-      }
-    } catch {
-      setError("फोटो अपलोड गर्दा नेटवर्क त्रुटि भयो");
+      const media = await uploadMediaFile(file, article.title);
+      updateField("featured_image", media.url);
+      setSuccess("फोटो अपलोड भयो। परिवर्तन सेभ गर्नुहोस्।");
+    } catch (error) {
+      setError(mediaUploadError(error, "फोटो अपलोड गर्दा नेटवर्क त्रुटि भयो"));
     } finally {
       setUploadingImage(false);
       if (imageInputRef.current) imageInputRef.current.value = "";
