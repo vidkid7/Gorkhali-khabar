@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: "इमेल आवश्यक छ" }, { status: 400 });
     }
 
-    const supabase = await createSupabaseServerClient();
+    const supabase = await createSupabaseServerClient({ appendPkceFlowIdToRedirects: true });
     if (!supabase) {
       return NextResponse.json(
         { success: false, error: "Supabase Auth is not configured on this server." },

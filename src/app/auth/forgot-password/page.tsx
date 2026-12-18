@@ -18,7 +18,9 @@ export default function ForgotPasswordPage() {
     setLoading(true); setError(null); setMessage(null);
     try {
       await apiClient.post("/api/v1/auth/forgot-password", { email });
-      setMessage(language === "ne" ? "यदि इमेल दर्ता छ भने, लिंक पठाइनेछ" : "If the email is registered, a reset link will be sent.");
+      setMessage(language === "ne"
+        ? "यदि इमेल दर्ता छ भने, रिसेट लिंक पठाइनेछ। लिंक यही ब्राउजरमा खोल्नुहोस्।"
+        : "If the email is registered, you’ll receive a reset link. Open it in this same browser.");
     } catch (forgotError) {
       setError(forgotError instanceof ApiError ? forgotError.message : t("common.error"));
     } finally { setLoading(false); }
