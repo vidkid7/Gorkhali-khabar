@@ -92,15 +92,21 @@ export function EditorialResourceManager({ resource }: { resource: Resource }) {
   const [draft, setDraft] = useState<Row>(config.defaults);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError("");
     try {
       const response = await fetch(`/api/v1/admin/editorial/${resource}`, { cache: "no-store" });
       const payload = await response.json();
       if (!response.ok || payload.success !== true) throw new Error(responseError(payload));
       setRows(payload.data as Row[]);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to load content");
+      setLoadError(error instanceof Error ? error.message : "Unable to load content");
+    } finally {
+      setLoading(false);
     }
   }, [resource]);
 
@@ -121,16 +127,28 @@ export function EditorialResourceManager({ resource }: { resource: Resource }) {
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    setBusy(true);
     setMessage("");
     const payload = Object.fromEntries(
       Object.entries(draft).filter(([key]) => key !== "id" && key !== "posts"),
     ) as Record<string, unknown>;
+    if (resource === "live-blogs") {
+      const title = String(payload.title ?? "").trim();
+      const slug = String(payload.slug ?? "").trim();
+      if (!title || title.length > 255) {
+        setMessage("Enter a title between 1 and 255 characters.");
+        return;
+      }
+      if (slug.length > 255 || !/^[a-z0-9-]+$/.test(slug)) {
+        setMessage("Enter a slug of up to 255 characters using lowercase letters, numbers, and hyphens.");
+        return;
+      }
+      payload.title = title;
+      payload.slug = slug;
+    }
     if (resource === "web-stories") {
       try {
         payload.slides = JSON.parse(String(payload.slides || "[]"));
       } catch {
-        setBusy(false);
         setMessage("Slides must be valid JSON.");
         return;
       }
@@ -138,6 +156,7 @@ export function EditorialResourceManager({ resource }: { resource: Resource }) {
     for (const key of ["title_en", "body_en", "parent_id", "category_slug", "summary", "summary_en", "label_en"]) {
       if (payload[key] === "") payload[key] = null;
     }
+    setBusy(true);
     try {
       const editing = Boolean(draft.id);
       const response = await fetch(
@@ -184,6 +203,15 @@ export function EditorialResourceManager({ resource }: { resource: Resource }) {
         <table className="w-full text-sm">
           <thead><tr className="border-b border-border text-left text-muted"><th className="p-2">Name</th><th className="p-2">Status</th><th className="p-2">Actions</th></tr></thead>
           <tbody>
+            {loadError && (
+              <tr>
+                <td className="p-6 text-center text-error" colSpan={3} role="alert">
+                  {loadError} <button type="button" className="ml-2 underline" disabled={loading} onClick={() => void load()}>Retry loading entries</button>
+                </td>
+              </tr>
+            )}
+            {!loadError && loading && rows.length === 0 && <tr><td className="p-6 text-center text-muted" colSpan={3} role="status">Loading entries…</td></tr>}
+            {!loadError && !loading && rows.length === 0 && <tr><td className="p-6 text-center text-muted" colSpan={3}>No entries yet.</td></tr>}
             {rows.map((row) => (
               <tr key={row.id} className="border-b border-border/60">
                 <td className="max-w-[300px] truncate p-2">{displayName(row)}</td>
@@ -191,7 +219,6 @@ export function EditorialResourceManager({ resource }: { resource: Resource }) {
                 <td className="p-2"><div className="flex gap-2"><button className="btn-secondary" onClick={() => edit(row)}>Edit</button><button className="text-error" disabled={busy} onClick={() => void remove(row)}>Delete</button></div></td>
               </tr>
             ))}
-            {rows.length === 0 && <tr><td className="p-6 text-center text-muted" colSpan={3}>No entries yet.</td></tr>}
           </tbody>
         </table>
       </section>
@@ -234,12 +261,17 @@ function LiveBlogPostEditor({ blog, onChanged }: { blog: Row; onChanged(): Promi
 
   async function addPost(event: FormEvent) {
     event.preventDefault();
+    if (!body.trim()) {
+      setMessage("Enter the update body.");
+      return;
+    }
     setBusy(true);
+    setMessage("");
     try {
       const response = await fetch(`/api/v1/admin/editorial/live-blogs/${encodeURIComponent(blog.id)}/posts`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: title || null, body }),
+        body: JSON.stringify({ title: title.trim() || null, body }),
       });
       const payload = await response.json();
       if (!response.ok || payload.success !== true) throw new Error(responseError(payload));
@@ -274,8 +306,14 @@ function LiveBlogPostEditor({ blog, onChanged }: { blog: Row; onChanged(): Promi
     <section className="card space-y-3 p-4 xl:col-span-2">
       <h3 className="font-semibold">Updates: {displayName(blog)}</h3>
       <form className="grid gap-3 md:grid-cols-[1fr_2fr_auto]" onSubmit={addPost}>
-        <input className="input" placeholder="Update title (optional)" value={title} onChange={(event) => setTitle(event.target.value)} />
-        <textarea className="input min-h-20" placeholder="Update body" required value={body} onChange={(event) => setBody(event.target.value)} />
+        <label className="grid gap-1 text-sm">
+          Update title (optional)
+          <input className="input" maxLength={255} value={title} onChange={(event) => setTitle(event.target.value)} />
+        </label>
+        <label className="grid gap-1 text-sm">
+          Update body
+          <textarea className="input min-h-20" required value={body} onChange={(event) => setBody(event.target.value)} />
+        </label>
         <button className="btn-primary self-start" disabled={busy}>Add update</button>
       </form>
       {message && <p className="text-sm text-muted" role="status">{message}</p>}

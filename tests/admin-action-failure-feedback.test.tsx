@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AdminUserRoleSelect } from "@/components/admin/AdminUserRoleSelect";
 import { AdminCommentActions } from "@/components/admin/AdminCommentActions";
@@ -54,5 +54,34 @@ describe("admin action failure feedback", () => {
     expect(screen.queryByRole("button", { name: "Save Settings" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retry loading settings" })).toBeInTheDocument();
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a retryable timeout when the initial settings request stalls", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_input: RequestInfo | URL, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener(
+            "abort",
+            () => reject(new DOMException("Aborted", "AbortError")),
+            { once: true },
+          );
+        }),
+      ),
+    );
+
+    try {
+      render(<AdminSettingsPage />);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(15_000);
+      });
+
+      expect(screen.getByRole("alert")).toHaveTextContent("Settings request timed out. Please retry.");
+      expect(screen.getByRole("button", { name: "Retry loading settings" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Save Settings" })).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

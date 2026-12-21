@@ -7,6 +7,8 @@ import Image from "next/image";
 
 export const dynamic = "force-dynamic";
 
+const SETTINGS_LOAD_TIMEOUT_MS = 15_000;
+
 interface SiteSettings {
   site_name?: { ne: string; en: string };
   site_tagline?: { ne: string; en: string };
@@ -38,8 +40,10 @@ export default function AdminSettingsPage() {
   const loadSettings = useCallback(async () => {
     setLoading(true);
     setLoadError("");
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), SETTINGS_LOAD_TIMEOUT_MS);
     try {
-      const res = await fetch("/api/v1/admin/settings");
+      const res = await fetch("/api/v1/admin/settings", { signal: controller.signal });
       const data = await res.json().catch(() => ({}));
       if (
         !res.ok ||
@@ -59,8 +63,13 @@ export default function AdminSettingsPage() {
     } catch {
       setSettings({});
       setSettingsLoaded(false);
-      setLoadError("Network error while loading settings.");
+      setLoadError(
+        controller.signal.aborted
+          ? "Settings request timed out. Please retry."
+          : "Network error while loading settings.",
+      );
     } finally {
+      window.clearTimeout(timeoutId);
       setLoading(false);
     }
   }, []);
@@ -125,6 +134,9 @@ export default function AdminSettingsPage() {
     return (
       <div className="space-y-4">
         <h1 className="text-2xl font-bold">Settings</h1>
+        <p role="status" aria-live="polite" className="text-sm" style={{ color: "var(--muted)" }}>
+          Loading settings…
+        </p>
         <div className="skeleton h-64 w-full" />
       </div>
     );
