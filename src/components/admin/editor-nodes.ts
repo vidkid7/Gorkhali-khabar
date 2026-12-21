@@ -1,6 +1,6 @@
 import { Node } from "@tiptap/core";
 import type { DOMOutputSpec } from "@tiptap/pm/model";
-import { editorialImageAlignments, editorialImageDimension, editorialImageSizes, isEditorialUrl, type EditorialImage } from "@/lib/editor-media";
+import { cloudinaryMediaCors, editorialImageAlignments, editorialImageDimension, editorialImageSizes, isEditorialUrl, type EditorialImage } from "@/lib/editor-media";
 
 function sourceImage(element: HTMLElement): EditorialImage | false {
   const img = element.matches("img") ? element : element.querySelector("img");
@@ -43,6 +43,7 @@ export const EditorialFigure = Node.create({
   renderHTML({ node }) {
     const { src, alt, caption, align, size, width, height } = node.attrs as EditorialImage;
     const image: DOMOutputSpec = ["img", {
+      crossorigin: cloudinaryMediaCors(src),
       src: isEditorialUrl(src) ? src : null,
       alt,
       width: editorialImageDimension(width),

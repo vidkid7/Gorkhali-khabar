@@ -23,6 +23,10 @@ export function isEditorialUrl(value: string, allowMail = false): boolean {
   }
 }
 
+export function cloudinaryMediaCors(src: string): "anonymous" | undefined {
+  return src.startsWith("https://res.cloudinary.com/") ? "anonymous" : undefined;
+}
+
 export function editorialImageDimension(value: unknown): number | null {
   if (!/^\d{1,4}$/.test(String(value))) return null;
   const dimension = Number(value);

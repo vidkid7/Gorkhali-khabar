@@ -48,4 +48,12 @@ describe("single-source rich article content", () => {
     expect(hasArticleBody(sanitizeArticleHtml("<p> &nbsp; </p>"))).toBe(false);
     expect(hasArticleBody(sanitizeArticleHtml('<img src="/images/photo.webp">'))).toBe(true);
   });
+
+  it("loads Cloudinary photos with CORS in the editor and on public pages", () => {
+    const storedImage = '<img src="https://res.cloudinary.com/demo/image/upload/photo.png">';
+    const documentEditor = createEditor(storedImage);
+    expect(documentEditor.view.dom.querySelector("img")?.crossOrigin).toBe("anonymous");
+    expect(sanitizeArticleHtml(storedImage)).toContain('crossorigin="anonymous"');
+    expect(sanitizeArticleHtml('<img src="https://example.test/photo.png" crossorigin="use-credentials">')).not.toContain("crossorigin");
+  });
 });

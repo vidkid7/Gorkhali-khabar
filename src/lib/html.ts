@@ -1,5 +1,5 @@
 import sanitizeHtml from "sanitize-html";
-import { editorialImageAlignments, editorialImageDimension, editorialImageSizes, isEditorialUrl } from "@/lib/editor-media";
+import { cloudinaryMediaCors, editorialImageAlignments, editorialImageDimension, editorialImageSizes, isEditorialUrl } from "@/lib/editor-media";
 
 const articleSanitizeConfig: sanitizeHtml.IOptions = {
   allowedTags: [
@@ -40,7 +40,7 @@ const articleSanitizeConfig: sanitizeHtml.IOptions = {
   ],
   allowedAttributes: {
     a: ["href", "title", "target", "rel"],
-    img: ["src", "alt", "title", "width", "height", "loading"],
+    img: ["src", "alt", "title", "width", "height", "loading", "crossorigin"],
     figure: [
       { name: "data-align", values: [...editorialImageAlignments] },
       { name: "data-size", values: editorialImageSizes.map(String) },
@@ -75,6 +75,9 @@ const articleSanitizeConfig: sanitizeHtml.IOptions = {
       const height = editorialImageDimension(attribs.height);
       const next = { ...attribs };
       if (!isEditorialUrl(next.src ?? "")) delete next.src;
+      const cors = cloudinaryMediaCors(next.src ?? "");
+      if (cors) next.crossorigin = cors;
+      else delete next.crossorigin;
       if (!width) delete next.width;
       if (!height) delete next.height;
       return { tagName: "img", attribs: next };
