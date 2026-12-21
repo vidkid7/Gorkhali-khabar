@@ -9,7 +9,7 @@ export async function GET() {
   try {
     const links = await prisma.quickLink.findMany({
       where: { is_active: true, href: { not: "/share-market" } },
-      orderBy: [{ sort_order: "asc" }, { created_at: "asc" }],
+      orderBy: [{ sort_order: "asc" }, { created_at: "asc" }, { id: "asc" }],
       select: {
         slug: true,
         href: true,

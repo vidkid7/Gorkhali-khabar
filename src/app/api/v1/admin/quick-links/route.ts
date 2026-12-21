@@ -28,7 +28,7 @@ export async function GET() {
 
   try {
     const links = await prisma.quickLink.findMany({
-      orderBy: [{ sort_order: "asc" }, { created_at: "asc" }],
+      orderBy: [{ sort_order: "asc" }, { created_at: "asc" }, { id: "asc" }],
     });
     return NextResponse.json<ApiResponse<typeof links>>({ success: true, data: links });
   } catch (error) {

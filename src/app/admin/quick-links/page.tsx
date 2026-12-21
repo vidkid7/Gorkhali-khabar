@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp, Pencil, Plus, ToggleLeft, ToggleRight, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 interface QuickLink {
   id: string;
@@ -49,6 +49,7 @@ export default function AdminQuickLinksPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [reordering, setReordering] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const empty = {
@@ -104,10 +105,14 @@ export default function AdminQuickLinksPage() {
   }
 
   function cancelEdit() {
-    setEditingId(null);
-    setForm(empty);
+    resetForm();
     setMessage("");
     setError("");
+  }
+
+  function resetForm() {
+    setEditingId(null);
+    setForm(empty);
   }
 
   async function submitForm(event: React.FormEvent<HTMLFormElement>) {
@@ -135,7 +140,7 @@ export default function AdminQuickLinksPage() {
         return;
       }
       setMessage(editingId ? "लिंक अपडेट भयो।" : "नयाँ लिंक थपियो।");
-      cancelEdit();
+      resetForm();
       await load();
     } catch {
       setError("लिंक बचत गर्दा त्रुटि भयो");
@@ -176,47 +181,32 @@ export default function AdminQuickLinksPage() {
   }
 
   async function moveOrder(link: QuickLink, direction: -1 | 1) {
-    const sorted = [...links].sort((a, b) => a.sort_order - b.sort_order);
-    const idx = sorted.findIndex((l) => l.id === link.id);
-    const next = sorted[idx + direction];
-    if (!next) return;
-    const a = link.sort_order;
-    const b = next.sort_order;
+    if (reordering) return;
+    const idx = links.findIndex((item) => item.id === link.id);
+    const neighbor = links[idx + direction];
+    if (idx === -1 || !neighbor) return;
+    setReordering(true);
+    setError("");
+    setMessage("");
     try {
-      const responses = await Promise.all([
-        fetch(`/api/v1/admin/quick-links/${link.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ sort_order: b }),
-        }),
-        fetch(`/api/v1/admin/quick-links/${next.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ sort_order: a }),
-        }),
-      ]);
-
-      const results = await Promise.all(
-        responses.map(async (response) => ({
-          ok: response.ok,
-          data: (await response.json().catch(() => null)) as { error?: string; success?: boolean } | null,
-        })),
-      );
-      const failedResult = results.find((result) => !result.ok || !result.data?.success);
-      if (failedResult) {
-        setError(failedResult.data?.error || "क्रम परिवर्तन गर्न सकिएन");
-        await load();
-        return;
+      const response = await fetch("/api/v1/admin/quick-links/reorder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: link.id, neighborId: neighbor.id, direction: direction === -1 ? "up" : "down" }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.success) {
+        setError(result?.error || "क्रम परिवर्तन गर्न सकिएन");
+      } else {
+        setMessage("लिंकहरूको क्रम परिवर्तन भयो।");
       }
-
-      setMessage("लिंकहरूको क्रम परिवर्तन भयो।");
-      await load();
     } catch {
       setError("क्रम परिवर्तन गर्दा त्रुटि भयो");
+    } finally {
+      await load();
+      setReordering(false);
     }
   }
-
-  const sortedLinks = useMemo(() => [...links].sort((a, b) => a.sort_order - b.sort_order), [links]);
 
   const inputCls =
     "w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
@@ -237,7 +227,7 @@ export default function AdminQuickLinksPage() {
           onClick={() => {
             cancelEdit();
             setEditingId(null);
-            setForm({ ...empty, sort_order: (sortedLinks.at(-1)?.sort_order ?? 0) + 10 });
+            setForm({ ...empty, sort_order: (links.at(-1)?.sort_order ?? 0) + 10 });
           }}
           className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
         >
@@ -401,13 +391,13 @@ export default function AdminQuickLinksPage() {
 
       {loading ? (
         <p className="text-sm text-muted-foreground">लोड हुँदैछ…</p>
-      ) : sortedLinks.length === 0 ? (
+      ) : links.length === 0 ? (
         <p className="rounded-md border border-dashed border-border bg-surface p-6 text-center text-sm text-muted-foreground">
           कुनै लिंक छैन। माथिको फारमबाट नयाँ थप्नुहोस्।
         </p>
       ) : (
         <div className="grid gap-3">
-          {sortedLinks.map((link, idx) => (
+          {links.map((link, idx) => (
             <article
               key={link.id}
               className="flex items-start gap-3 rounded-lg border border-border bg-surface p-4 shadow-sm"
@@ -443,7 +433,7 @@ export default function AdminQuickLinksPage() {
                 <button
                   type="button"
                   onClick={() => moveOrder(link, -1)}
-                  disabled={idx === 0}
+                  disabled={reordering || idx === 0}
                   className="grid h-8 w-8 place-items-center rounded-md border border-border bg-surface text-foreground transition-colors hover:bg-surface-alt disabled:opacity-40"
                   aria-label="Move up"
                 >
@@ -452,7 +442,7 @@ export default function AdminQuickLinksPage() {
                 <button
                   type="button"
                   onClick={() => moveOrder(link, 1)}
-                  disabled={idx === sortedLinks.length - 1}
+                  disabled={reordering || idx === links.length - 1}
                   className="grid h-8 w-8 place-items-center rounded-md border border-border bg-surface text-foreground transition-colors hover:bg-surface-alt disabled:opacity-40"
                   aria-label="Move down"
                 >
