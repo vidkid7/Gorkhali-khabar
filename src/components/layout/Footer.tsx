@@ -348,13 +348,13 @@ export function Footer() {
               eyebrow={isNe ? "समाचार अलर्ट" : "News alerts"}
               title={
                 isNe
-                  ? "ताजा समाचार इमेलमा पाउनुहोस्"
-                  : "Get the latest news by email"
+                  ? "समाचार इमेलका लागि नाम दर्ता गर्नुहोस्"
+                  : "Sign up for future news emails"
               }
               description={
                 isNe
-                  ? "मुख्य खबर, अपडेट र विशेष सामग्री सिधै आफ्नो इमेलमा। बिहानै दैनिक ब्रीफिङ इमेलमा।"
-                  : "Top stories, updates, and selected features delivered to your inbox each morning."
+                  ? "इमेल अपडेट सुरु भएपछि पाउन आफ्नो इमेल ठेगाना दर्ता गर्नुहोस्।"
+                  : "Leave your email to receive updates when the newsletter starts."
               }
             />
 
@@ -445,30 +445,30 @@ export function Footer() {
                     {tagline}
                   </p>
                 )}
-                <p className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.04em] text-footer-text">
+                {config.registration_number && <p className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.04em] text-footer-text">
                     <span
                       className="inline-block h-0.5 w-3"
                       style={{ background: "var(--accent)" }}
                       aria-hidden="true"
                     />
-                    {isNe ? "दर्ता नं." : "Registration no."} {config.registration_number || (isNe ? "[नम्बर थप्नुहोस्]" : "[add number]")}
-                </p>
-                <p className="text-xs text-footer-text">
-                  {isNe ? "सम्पादक" : "Editor"}: {isNe ? "[नाम थप्नुहोस्]" : "[add name]"}
-                </p>
+                    {isNe ? "दर्ता नं." : "Registration no."} {config.registration_number}
+                </p>}
+                {config.editor_name && <p className="text-xs text-footer-text">
+                  {isNe ? "सम्पादक" : "Editor"}: {config.editor_name}
+                </p>}
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                  <ContactCard
+              {(config.contact_phone || config.contact_email || address) && <div className="grid gap-3 sm:grid-cols-2">
+                  {config.contact_phone && <ContactCard
                     icon={<Phone className="h-4 w-4" />}
                     label={isNe ? "फोन" : "Phone"}
-                    value={config.contact_phone || (isNe ? "[फोन नम्बर थप्नुहोस्]" : "[add phone number]")}
-                  />
-                  <ContactCard
+                    value={config.contact_phone}
+                  />}
+                  {config.contact_email && <ContactCard
                     icon={<Mail className="h-4 w-4" />}
                     label={isNe ? "इमेल" : "Email"}
-                    value={config.contact_email || (isNe ? "[इमेल थप्नुहोस्]" : "[add email]")}
-                  />
+                    value={config.contact_email}
+                  />}
                   {address && (
                     <div className="flex min-w-0 items-start gap-3 rounded-lg border border-footer-border bg-footer-input-bg p-3 sm:col-span-2">
                       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-footer-icon-bg text-accent">
@@ -484,13 +484,8 @@ export function Footer() {
                       </div>
                     </div>
                   )}
-              </div>
+              </div>}
 
-              {!hasSocial && (
-                <p className="text-xs text-footer-text">
-                  {isNe ? "सामाजिक सञ्जाल: [लिङ्कहरू थप्नुहोस्]" : "Social links: [add links]"}
-                </p>
-              )}
               <div className="flex flex-wrap gap-2" aria-label={isNe ? "मोबाइल एप ब्याजका लागि स्थान" : "Mobile app badge placeholders"}>
                 <span className="rounded-md border border-footer-border px-3 py-2 text-[11px] font-semibold text-footer-text">Google Play · {isNe ? "छिट्टै" : "Coming soon"}</span>
                 <span className="rounded-md border border-footer-border px-3 py-2 text-[11px] font-semibold text-footer-text">App Store · {isNe ? "छिट्टै" : "Coming soon"}</span>

@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { notFoundResponse } from "@/lib/auth-helpers";
-import { buildPublicArticleWhere } from "@/lib/public-articles";
+import { findPublicArticle } from "@/lib/public-detail-data";
 import type { ApiResponse } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -12,27 +11,9 @@ export async function GET(
 ) {
   const { slug } = await params;
   try {
-    const article = await prisma.article.findFirst({
-      where: { slug: decodeURIComponent(slug), ...buildPublicArticleWhere({}) },
-      include: {
-        category: {
-          select: { id: true, name: true, name_en: true, slug: true, color: true },
-        },
-        author: { select: { id: true, name: true, image: true } },
-        tags: {
-          include: {
-            tag: { select: { id: true, name: true, name_en: true, slug: true } },
-          },
-        },
-      },
-    });
+    const article = await findPublicArticle(slug);
     if (!article) return notFoundResponse("लेख फेला परेन");
-
-    const { tags, ...articleData } = article;
-    return NextResponse.json<ApiResponse>({
-      success: true,
-      data: { ...articleData, tags: tags.map(({ tag }) => tag) },
-    });
+    return NextResponse.json<ApiResponse>({ success: true, data: article });
   } catch (error) {
     console.error("Article slug request failed:", error);
     return NextResponse.json<ApiResponse>(

@@ -7,27 +7,10 @@ import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth
 import { auditLog } from "@/lib/audit";
 import { sanitizeArticleHtml } from "@/lib/html";
 import { buildPublicArticleWhere } from "@/lib/public-articles";
+import { publicArticleListSelect } from "@/lib/public-detail-data";
 import { cacheDel } from "@/lib/redis";
 import type { ApiResponse, PaginatedResponse } from "@/types";
 import type { Prisma } from "@prisma/client";
-
-const publicArticleListSelect = {
-  id: true,
-  slug: true,
-  title: true,
-  title_en: true,
-  excerpt: true,
-  excerpt_en: true,
-  featured_image: true,
-  reading_time: true,
-  view_count: true,
-  comment_count: true,
-  published_at: true,
-  category: {
-    select: { id: true, name: true, name_en: true, slug: true, color: true },
-  },
-  author: { select: { name: true } },
-} satisfies Prisma.ArticleSelect;
 
 type PublicArticleListItem = Prisma.ArticleGetPayload<{
   select: typeof publicArticleListSelect;

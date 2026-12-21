@@ -1,25 +1,15 @@
 import { notFound } from "next/navigation";
-import { apiClient } from "@/lib/api/client";
+import { findPublicLiveBlog } from "@/lib/public-detail-data";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { PublicPageHeader } from "@/components/ui/PublicPageHeader";
 
 export const dynamic = "force-dynamic";
 
-interface LiveBlog {
-  title: string;
-  summary?: string | null;
-  posts: Array<{ id: string; title?: string | null; body: string; published_at?: string | null }>;
-}
-
 export default async function LiveBlogPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  let blog: LiveBlog;
-  try {
-    blog = await apiClient.get<LiveBlog>(`/api/v1/live-blogs/${encodeURIComponent(slug)}`);
-  } catch {
-    notFound();
-  }
+  const blog = await findPublicLiveBlog(slug);
+  if (!blog) notFound();
 
   return (
     <>

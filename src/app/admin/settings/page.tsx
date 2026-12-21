@@ -293,6 +293,22 @@ export default function AdminSettingsPage() {
       <section className="card p-5 space-y-4">
         <h2 className="text-lg font-semibold">Contact Information</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {[
+            { key: "editor_name", label: "Editor Name" },
+            { key: "registration_number", label: "Registration Number" },
+          ].map(({ key, label }) => (
+            <label key={key} className="block text-sm font-medium">
+              {label}
+              <input
+                type="text"
+                maxLength={255}
+                value={(settings[key] as string) ?? ""}
+                onChange={(e) => updateSetting(key, e.target.value)}
+                className="mt-1 w-full px-3 py-2 rounded-md text-sm"
+                style={inputStyle}
+              />
+            </label>
+          ))}
           <div>
             <label className="block text-sm font-medium mb-1">Phone</label>
             <input

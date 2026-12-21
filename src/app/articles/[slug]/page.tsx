@@ -1,9 +1,9 @@
-import { Suspense } from "react";
-import { cache } from "react";
+import { cache, Suspense } from "react";
 import { notFound } from "next/navigation";
 import { unstable_cache } from "next/cache";
 import type { Metadata } from "next";
-import { ApiError, apiClient } from "@/lib/api/client";
+import { prisma } from "@/lib/prisma";
+import { findPublicArticle, publicArticleListSelect } from "@/lib/public-detail-data";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ArticleCard } from "@/components/articles/ArticleCard";
@@ -11,7 +11,7 @@ import { ArticleContent } from "@/components/articles/ArticleContent";
 import { ArticleCardSkeleton } from "@/components/ui/SkeletonLoader";
 import { sanitizeArticleHtml } from "@/lib/html";
 import { canonicalUrl, defaultOpenGraphImage } from "@/lib/seo";
-import { decodeArticleSlugParam, publicArticlePath } from "@/lib/public-articles";
+import { buildPublicArticleWhere, publicArticlePath } from "@/lib/public-articles";
 import { AdSlot } from "@/components/ads/AdSlot";
 
 export const dynamic = "force-dynamic";
@@ -20,54 +20,25 @@ type Props = {
   params: Promise<{ slug: string }>;
 };
 
-type ArticleDetail = {
-  id: string;
-  title: string;
-  title_en?: string | null;
-  slug: string;
-  excerpt?: string | null;
-  excerpt_en?: string | null;
-  content: string;
-  content_en?: string | null;
-  featured_image?: string | null;
-  ai_summary?: string | null;
-  reading_time?: number | null;
-  word_count?: number | null;
-  view_count: number;
-  comment_count?: number;
-  published_at?: string | null;
-  updated_at?: string | null;
-  category_id: string;
-  category: { name: string; name_en?: string | null; slug: string; color?: string | null };
-  author: { name?: string | null; image?: string | null };
-  tags: { name: string; name_en?: string | null; slug: string }[];
-};
-
-// Admin writes can run on a different host from this page. Check the article's
-// current visibility on each request and share it only within this render.
-const getArticle = cache(async (slug: string) => {
-  try {
-    return await apiClient.get<ArticleDetail>(`/api/v1/articles/slug/${encodeURIComponent(slug)}`, { cache: "no-store" });
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) return null;
-    throw error;
-  }
-});
+// Share the fresh visibility check between the page and its metadata.
+const getArticle = cache(findPublicArticle);
 
 const getRelatedArticles = unstable_cache(async (categorySlug: string, excludeId: string) => {
   try {
-    const response = await apiClient.get<{ data: ArticleDetail[] }>(
-      `/api/v1/articles?category=${encodeURIComponent(categorySlug)}&pageSize=5`,
-    );
-    return (response.data ?? []).filter((article) => article.id !== excludeId).slice(0, 4);
+    return await prisma.article.findMany({
+      where: { ...buildPublicArticleWhere({ category: categorySlug }), id: { not: excludeId } },
+      orderBy: { published_at: "desc" },
+      take: 4,
+      select: publicArticleListSelect,
+    });
   } catch {
     return [];
   }
-}, ["public-related-articles-v1"], { revalidate: 30, tags: ["public-articles"] });
+}, ["public-related-articles-v2"], { revalidate: 30, tags: ["public-articles"] });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const article = await getArticle(decodeArticleSlugParam(slug));
+  const article = await getArticle(slug);
   if (!article) return { title: "Not Found" };
 
   const url = canonicalUrl(publicArticlePath(article.slug));
@@ -122,7 +93,7 @@ async function RelatedArticles({
 
 export default async function ArticlePage({ params }: Props) {
   const { slug } = await params;
-  const article = await getArticle(decodeArticleSlugParam(slug));
+  const article = await getArticle(slug);
 
   if (!article) notFound();
 
@@ -141,7 +112,7 @@ export default async function ArticlePage({ params }: Props) {
               image: article.featured_image,
               datePublished: article.published_at ?? undefined,
               dateModified: article.updated_at ?? undefined,
-              author: { "@type": "Person", name: article.author.name },
+              author: { "@type": "Person", name: article.author?.name },
               publisher: {
                 "@type": "Organization",
                 name: "Gorkhali Khabar",
@@ -166,7 +137,7 @@ export default async function ArticlePage({ params }: Props) {
             featured_image={article.featured_image}
             ai_summary={article.ai_summary}
             category={{ ...article.category, color: article.category.color ?? "#07579B" }}
-            author={article.author}
+            author={article.author ?? {}}
             tags={article.tags}
             reading_time={article.reading_time}
             word_count={article.word_count}
@@ -191,7 +162,7 @@ export default async function ArticlePage({ params }: Props) {
             }
           >
             <RelatedArticles
-        categorySlug={article.category.slug}
+              categorySlug={article.category.slug}
               excludeId={article.id}
             />
           </Suspense>

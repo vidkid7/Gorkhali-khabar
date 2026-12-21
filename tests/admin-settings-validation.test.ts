@@ -9,6 +9,8 @@ describe("admin settings validation", () => {
   it("accepts a blank contact email and valid settings values", () => {
     expect(validateAdminSettingsInput({
       contact_email: "",
+      editor_name: "Example Editor",
+      registration_number: "1234",
       primary_color: "#07579B",
       features_bookmarks: true,
       homepage_section_order: ["latest", "popular"],
@@ -29,5 +31,10 @@ describe("admin settings validation", () => {
     expect(validateAdminSettingsInput({})).toBeTruthy();
     expect(validateAdminSettingsInput([])).toBeTruthy();
     expect(validateAdminSettingsInput(null)).toBeTruthy();
+  });
+
+  it("rejects invalid publisher details", () => {
+    expect(validateAdminSettingsInput({ editor_name: ["Invalid"] })).toBeTruthy();
+    expect(validateAdminSettingsInput({ registration_number: "a".repeat(256) })).toBeTruthy();
   });
 });

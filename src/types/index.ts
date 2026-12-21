@@ -14,6 +14,7 @@ export interface SiteConfig {
   contact_email: string;
   contact_address: { ne: string; en: string };
   registration_number: string;
+  editor_name: string;
   social_facebook: string;
   social_twitter: string;
   social_youtube: string;

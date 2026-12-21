@@ -10,6 +10,7 @@ export const defaultSiteConfig: SiteConfig = {
   contact_email: "",
   contact_address: { ne: "", en: "" },
   registration_number: "",
+  editor_name: "",
   social_facebook: "",
   social_twitter: "",
   social_youtube: "",

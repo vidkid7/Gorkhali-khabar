@@ -1,6 +1,7 @@
 const STRING_SETTINGS = new Set([
   "contact_phone",
   "registration_number",
+  "editor_name",
 ]);
 const URL_SETTINGS = new Set([
   "social_facebook",

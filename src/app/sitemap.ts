@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import prisma from "@/lib/prisma";
-import { publicArticlePath } from "@/lib/public-articles";
+import { buildPublicArticleWhere, publicArticlePath } from "@/lib/public-articles";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
@@ -24,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const articles = await prisma.article.findMany({
-      where: { status: "PUBLISHED" },
+      where: buildPublicArticleWhere({}),
       select: { slug: true, updated_at: true },
       orderBy: { published_at: "desc" },
       take: 5000,

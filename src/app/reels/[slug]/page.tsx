@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { apiClient } from "@/lib/api/client";
+import { cache } from "react";
+import { findPublicReel } from "@/lib/public-detail-data";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { decodePublicSlugParam } from "@/lib/public-articles";
 import { PublicPageHeader } from "@/components/ui/PublicPageHeader";
 
 export const dynamic = "force-dynamic";
@@ -12,23 +12,7 @@ type Props = {
   params: Promise<{ slug: string }>;
 };
 
-async function getReel(slug: string) {
-  try {
-    return await apiClient.get<{
-      id: string;
-      title: string;
-      title_en?: string | null;
-      slug: string;
-      video_url: string;
-      thumbnail?: string | null;
-      description?: string | null;
-      view_count?: number;
-      created_at?: string | null;
-    }>(`/api/v1/reels/slug/${encodeURIComponent(slug)}`);
-  } catch {
-    return null;
-  }
-}
+const getReel = cache(findPublicReel);
 
 function getYouTubeEmbedUrl(url: string) {
   try {
@@ -48,7 +32,7 @@ function getYouTubeEmbedUrl(url: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const reel = await getReel(decodePublicSlugParam(slug));
+  const reel = await getReel(slug);
   if (!reel) return { title: "Not Found" };
 
   return {
@@ -64,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ReelPage({ params }: Props) {
   const { slug } = await params;
-  const reel = await getReel(decodePublicSlugParam(slug));
+  const reel = await getReel(slug);
 
   if (!reel) notFound();
   const youtubeEmbedUrl = getYouTubeEmbedUrl(reel.video_url);

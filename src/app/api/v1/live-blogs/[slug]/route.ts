@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { findPublicLiveBlog } from "@/lib/public-detail-data";
 import { notFoundResponse } from "@/lib/auth-helpers";
 import type { ApiResponse } from "@/types";
 
@@ -11,15 +11,7 @@ export async function GET(
 ) {
   const { slug } = await params;
   try {
-    const blog = await prisma.liveBlog.findFirst({
-      where: { slug, status: { in: ["LIVE", "ENDED"] } },
-      include: {
-        posts: {
-          orderBy: [{ published_at: "desc" }, { created_at: "desc" }],
-          include: { author: { select: { id: true, name: true, image: true } } },
-        },
-      },
-    });
+    const blog = await findPublicLiveBlog(slug);
     if (!blog) return notFoundResponse("लाइभ ब्लग फेला परेन");
     return NextResponse.json<ApiResponse>({ success: true, data: blog });
   } catch (error) {
