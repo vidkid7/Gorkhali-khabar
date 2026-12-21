@@ -2070,3 +2070,8 @@ button:hover .article-link-title {
     padding: 1.6rem 0 0;
   }
 }
+
+/* The server-rendered 404 must be visible even if hydration is delayed. */
+body:has([data-page-not-found]) [data-page-splash] {
+  display: none;
+}

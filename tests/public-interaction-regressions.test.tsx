@@ -43,6 +43,7 @@ vi.mock("@/components/ui/SkeletonLoader", () => ({ ArticleCardSkeleton: () => <d
 vi.mock("@/components/sports/MatchCard", () => ({ MatchCard: ({ id }: { id: string }) => <div>{id}</div> }));
 
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
+import { GalleryImages } from "@/components/gallery/GalleryImages";
 import { LightboxViewer } from "@/components/gallery/LightboxViewer";
 import DateConverterPage from "@/app/patro/date-converter/page";
 import SearchPage from "@/app/search/page";
@@ -129,6 +130,21 @@ describe("public interaction regressions", () => {
     unmount();
     expect(original).toHaveFocus();
     original.remove();
+  });
+
+  it("opens the selected gallery photo and closes the lightbox on Escape", () => {
+    render(<GalleryImages images={[
+      { id: "one", url: "/one.jpg", caption: "First photo" },
+      { id: "two", url: "/two.jpg", caption: "Second photo" },
+    ]} />);
+    const photo = screen.getByRole("button", { name: /Second photo/ });
+
+    photo.focus();
+    fireEvent.click(photo);
+    expect(screen.getByRole("dialog")).toHaveTextContent("2 / 2");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(photo).toHaveFocus();
   });
 
   it("limits AD days to the selected month and rejects impossible dates", () => {

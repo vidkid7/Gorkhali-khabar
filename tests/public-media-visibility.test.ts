@@ -1,4 +1,5 @@
 /* @vitest-environment node */
+import { renderToStaticMarkup } from "react-dom/server";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -26,7 +27,10 @@ vi.mock("@/lib/auth-helpers", () => ({
   notFoundResponse: () => new Response(null, { status: 404 }),
 }));
 vi.mock("@/lib/audit", () => ({ auditLog: vi.fn() }));
+vi.mock("@/components/layout/Header", () => ({ Header: () => null }));
+vi.mock("@/components/layout/Footer", () => ({ Footer: () => null }));
 
+import GallerySlugPage from "@/app/galleries/[slug]/page";
 import { GET as listGalleries } from "@/app/api/v1/galleries/route";
 import { GET as galleryById } from "@/app/api/v1/galleries/[id]/route";
 import { GET as galleryBySlug } from "@/app/api/v1/galleries/slug/[slug]/route";
@@ -99,6 +103,33 @@ describe("public demo media visibility", () => {
     db.galleryDetail.mockResolvedValueOnce({ cover_image: cover, images: [photo] });
     const detail = await galleryBySlug(request("galleries/slug/real"), { params: Promise.resolve({ slug: "real" }) });
     expect((await detail.json()).data).toMatchObject({ cover_image: photo.url, images: [photo], _count: { images: 1 } });
+  });
+
+  it("returns a server-side 404 for an unavailable gallery", async () => {
+    const slug = "nepal-natural-beauty";
+
+    await expect(GallerySlugPage({ params: Promise.resolve({ slug }) })).rejects.toMatchObject({
+      digest: "NEXT_HTTP_ERROR_FALLBACK;404",
+    });
+    expect(db.galleryDetail).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ slug, is_active: true }),
+    }));
+  });
+
+  it("renders a published cover-only gallery without a client-side fetch", async () => {
+    db.galleryDetail.mockResolvedValueOnce({
+      id: "real",
+      title: "Editor gallery",
+      cover_image: "/images/editor-cover.webp",
+      images: [],
+    });
+
+    const element = await GallerySlugPage({ params: Promise.resolve({ slug: "real" }) });
+    const html = renderToStaticMarkup(element);
+
+    expect(html).toContain("Editor gallery");
+    expect(html).toContain("editor-cover.webp");
+    expect(html).not.toContain("लोड हुँदैछ");
   });
 
   it("preserves editor-provided covers and the admin view of sample galleries", async () => {

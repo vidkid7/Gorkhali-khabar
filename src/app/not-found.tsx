@@ -7,7 +7,7 @@ export default function NotFound() {
   const { t } = useLanguage();
   
   return (
-    <main className="account-shell">
+    <main className="account-shell" data-page-not-found>
       <div className="utility-panel account-panel text-center">
         <p className="mb-4 text-5xl font-extrabold tabular-nums text-accent">404</p>
 
