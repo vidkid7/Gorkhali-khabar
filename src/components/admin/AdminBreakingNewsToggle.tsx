@@ -18,9 +18,17 @@ export function AdminBreakingNewsToggle({ id, isActive, title = "", articleId = 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [editing, setEditing] = useState(false);
-  const [editTitle, setEditTitle] = useState(title);
-  const [editArticleId, setEditArticleId] = useState(articleId ?? "");
-  const [editExpiresAt, setEditExpiresAt] = useState(expiresAt ? expiresAt.slice(0, 16) : "");
+  const [editTitle, setEditTitle] = useState("");
+  const [editArticleId, setEditArticleId] = useState("");
+  const [editExpiresAt, setEditExpiresAt] = useState("");
+
+  function openEditor() {
+    setEditTitle(title);
+    setEditArticleId(articleId ?? "");
+    setEditExpiresAt(expiresAt?.slice(0, 16) ?? "");
+    setMessage("");
+    setEditing(true);
+  }
 
   async function toggle() {
     setLoading(true);
@@ -92,18 +100,21 @@ export function AdminBreakingNewsToggle({ id, isActive, title = "", articleId = 
       <div className="min-w-[260px] space-y-2">
         {message && <p role="alert" className="text-xs text-red-700">{message}</p>}
         <input
+          aria-label="Title"
           value={editTitle}
           onChange={(e) => setEditTitle(e.target.value)}
           className="input"
           placeholder="Title"
         />
         <input
+          aria-label="Article ID"
           value={editArticleId}
           onChange={(e) => setEditArticleId(e.target.value)}
           className="input"
           placeholder="Article ID"
         />
         <input
+          aria-label="Expires At"
           type="datetime-local"
           value={editExpiresAt}
           onChange={(e) => setEditExpiresAt(e.target.value)}
@@ -137,7 +148,7 @@ export function AdminBreakingNewsToggle({ id, isActive, title = "", articleId = 
       >
         {loading ? "..." : isActive ? "Deactivate" : "Activate"}
       </button>
-      <button type="button" onClick={() => setEditing(true)} className="btn-secondary btn-sm">
+      <button type="button" onClick={openEditor} className="btn-secondary btn-sm">
         Edit
       </button>
       {role === "ADMIN" && (
