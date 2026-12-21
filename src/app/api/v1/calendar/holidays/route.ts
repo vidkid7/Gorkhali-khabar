@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
       data: holidays,
       count: holidays.length,
     }, {
-      headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=172800" }
+      headers: { "Cache-Control": "no-store" },
     });
   } catch {
     return NextResponse.json({ success: false, error: "Failed to fetch holidays" }, { status: 500 });
