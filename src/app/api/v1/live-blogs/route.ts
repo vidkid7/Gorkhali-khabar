@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { publicLiveBlogWhere } from "@/lib/public-media";
 import type { ApiResponse } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -7,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const blogs = await prisma.liveBlog.findMany({
-      where: { status: { in: ["LIVE", "ENDED"] } },
+      where: publicLiveBlogWhere,
       include: {
         posts: {
           orderBy: [{ published_at: "desc" }, { created_at: "desc" }],

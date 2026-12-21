@@ -3,7 +3,7 @@ import { readPagination } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
-import { buildActiveContentListWhere } from "@/lib/public-articles";
+import { publicReelWhere } from "@/lib/public-media";
 import type { ApiResponse, PaginatedResponse } from "@/types";
 import type { Reel } from "@prisma/client";
 
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
       canManage = !roleCheck.error;
     }
 
-    const where = buildActiveContentListWhere({ includeInactive, canManage });
+    const where = includeInactive && canManage ? {} : publicReelWhere;
 
     const [reels, total] = await Promise.all([
       prisma.reel.findMany({

@@ -112,6 +112,29 @@ describe("direct homepage data queries", () => {
     expect(prismaMocks.articleFindMany).toHaveBeenCalled();
   });
 
+  it("applies public media filters and uses the first available photo for a placeholder cover", async () => {
+    prismaMocks.galleryFindMany.mockResolvedValue([{
+      id: "with-photo",
+      cover_image: "/images/placeholder-news.svg",
+      images: [{ id: "photo", url: "/images/test-photo.webp" }],
+    }]);
+
+    const { mediaHighlights } = await getPublicHomePayload();
+
+    expect(prismaMocks.reelFindMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { is_active: true, video_url: { notIn: expect.arrayContaining(["/videos/demo-reel.mp4"]) } },
+    }));
+    expect(prismaMocks.galleryFindMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { is_active: true, OR: expect.any(Array) },
+      include: { images: expect.objectContaining({ where: { NOT: expect.any(Array) } }) },
+    }));
+    expect(mediaHighlights.galleries).toEqual([{
+      id: "with-photo",
+      cover_image: "/images/test-photo.webp",
+      images: [{ id: "photo" }],
+    }]);
+  });
+
   it("loads active homepage sections in editorial order", async () => {
     const sections = [{ id: "section-1", section_key: "latest", title: "Latest", title_en: null, category_slug: "samachar", layout: "featured", sort_order: 1, is_active: true }];
     prismaMocks.homepageSectionFindMany.mockResolvedValue(sections);

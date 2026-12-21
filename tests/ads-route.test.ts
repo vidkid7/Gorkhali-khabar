@@ -39,6 +39,10 @@ describe("advertisements route", () => {
       where: expect.objectContaining({
         is_active: true,
         AND: expect.any(Array),
+        NOT: {
+          id: { in: ["ad-header", "ad-sidebar", "ad-in-article", "ad-footer", "ad-between-sections"] },
+          target_url: "https://example.com",
+        },
       }),
     }));
   });

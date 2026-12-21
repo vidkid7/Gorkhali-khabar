@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { findPublicGallery } from "@/lib/public-detail-data";
 import { decodePublicSlugParam } from "@/lib/public-articles";
 import { notFoundResponse } from "@/lib/auth-helpers";
 import type { ApiResponse } from "@/types";
@@ -7,13 +7,7 @@ import type { ApiResponse } from "@/types";
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
-    const data = await prisma.gallery.findUnique({
-      where: { slug: decodePublicSlugParam(slug), is_active: true },
-      include: {
-        images: { orderBy: { sort_order: "asc" } },
-        _count: { select: { images: true } },
-      },
-    });
+    const data = await findPublicGallery({ slug: decodePublicSlugParam(slug) });
     if (!data) return notFoundResponse("ग्यालेरी फेला परेन");
     return NextResponse.json<ApiResponse>({ success: true, data });
   } catch (cause) {

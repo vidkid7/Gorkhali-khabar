@@ -3,7 +3,7 @@ import { readPagination } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
-import { buildActiveContentListWhere } from "@/lib/public-articles";
+import { publicGalleryCover, publicGalleryImageWhere, publicGalleryWhere } from "@/lib/public-media";
 import type { ApiResponse, PaginatedResponse } from "@/types";
 import type { Gallery } from "@prisma/client";
 
@@ -19,7 +19,8 @@ export async function GET(request: NextRequest) {
       canManage = !roleCheck.error;
     }
 
-    const where = buildActiveContentListWhere({ includeInactive, canManage });
+    const manageAll = includeInactive && canManage;
+    const where = manageAll ? {} : publicGalleryWhere;
 
     const [galleries, total] = await Promise.all([
       prisma.gallery.findMany({
@@ -28,14 +29,23 @@ export async function GET(request: NextRequest) {
         take: pageSize,
         orderBy: { created_at: "desc" },
         include: {
-          _count: { select: { images: true } },
+          _count: { select: { images: manageAll ? true : { where: publicGalleryImageWhere } } },
+          images: manageAll ? false : {
+            where: publicGalleryImageWhere,
+            orderBy: { sort_order: "asc" },
+            select: { url: true },
+            take: 1,
+          },
         },
       }),
       prisma.gallery.count({ where }),
     ]);
 
     const result: PaginatedResponse<Gallery> = {
-      data: galleries as Gallery[],
+      data: galleries.map(({ images, ...gallery }) => ({
+        ...gallery,
+        cover_image: manageAll ? gallery.cover_image : publicGalleryCover(gallery.cover_image, images?.[0]?.url),
+      })),
       total,
       page,
       pageSize,

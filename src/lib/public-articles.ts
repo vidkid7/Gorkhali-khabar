@@ -14,11 +14,6 @@ type ArticleVisibilityUpdateInput = {
   [key: string]: unknown;
 };
 
-type ActiveContentListInput = {
-  includeInactive?: boolean;
-  canManage?: boolean;
-};
-
 const publicDemoArticleExclusions = {
   NOT: [
     { title: { contains: "नमुना समाचार" } },
@@ -82,17 +77,6 @@ export function buildPublishedArticleByIdWhere(id: string): Prisma.ArticleWhereU
 
 export function buildPublicArticleByIdWhere(id: string): Prisma.ArticleWhereUniqueInput {
   return { id, status: "PUBLISHED", ...publicDemoArticleExclusions };
-}
-
-export function buildActiveContentByIdWhere(id: string) {
-  return { id, is_active: true };
-}
-
-export function buildActiveContentListWhere({
-  includeInactive,
-  canManage,
-}: ActiveContentListInput) {
-  return includeInactive && canManage ? {} : { is_active: true };
 }
 
 export function buildPublicBreakingNewsWhere(now = new Date()): Prisma.BreakingNewsWhereInput {

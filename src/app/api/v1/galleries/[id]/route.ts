@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
-import { buildActiveContentByIdWhere } from "@/lib/public-articles";
+import { findPublicGallery } from "@/lib/public-detail-data";
 import type { ApiResponse } from "@/types";
 
 export async function GET(
@@ -12,13 +12,7 @@ export async function GET(
   try {
     const { id } = await params;
 
-    const gallery = await prisma.gallery.findUnique({
-      where: buildActiveContentByIdWhere(id),
-      include: {
-        images: { orderBy: { sort_order: "asc" } },
-        _count: { select: { images: true } },
-      },
-    });
+    const gallery = await findPublicGallery({ id });
 
     if (!gallery) {
       return NextResponse.json<ApiResponse>(

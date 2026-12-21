@@ -3,6 +3,7 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
+import { publicGalleryCover, publicGalleryImageWhere, publicGalleryWhere, publicLiveBlogWhere, publicReelWhere } from "@/lib/public-media";
 import { buildPublicArticleWhere, decodePublicSlugParam } from "@/lib/public-articles";
 
 export const publicArticleListSelect = {
@@ -40,13 +41,27 @@ export async function findPublicArticle(slug: string) {
 
 export function findPublicReel(slug: string) {
   return prisma.reel.findUnique({
-    where: { slug: decodePublicSlugParam(slug), is_active: true },
+    where: { slug: decodePublicSlugParam(slug), ...publicReelWhere },
   });
+}
+
+export async function findPublicGallery(key: { id: string } | { slug: string }) {
+  const gallery = await prisma.gallery.findUnique({
+    where: { ...key, ...publicGalleryWhere },
+    include: { images: { where: publicGalleryImageWhere, orderBy: { sort_order: "asc" } } },
+  });
+  if (!gallery) return null;
+
+  return {
+    ...gallery,
+    cover_image: publicGalleryCover(gallery.cover_image, gallery.images[0]?.url),
+    _count: { images: gallery.images.length },
+  };
 }
 
 export function findPublicLiveBlog(slug: string) {
   return prisma.liveBlog.findFirst({
-    where: { slug, status: { in: ["LIVE", "ENDED"] } },
+    where: { slug, ...publicLiveBlogWhere },
     include: {
       posts: {
         orderBy: [{ published_at: "desc" }, { created_at: "desc" }],

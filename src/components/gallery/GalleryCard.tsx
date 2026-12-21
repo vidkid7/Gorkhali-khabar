@@ -35,7 +35,7 @@ export function GalleryCard({ slug, title, coverImage, imageCount }: GalleryCard
 
         {/* Image count badge */}
         <div className="absolute top-2 right-2 px-2 py-1 rounded-md text-xs font-bold bg-black/60 text-white inline-flex items-center gap-1">
-          <Camera className="h-3.5 w-3.5" /> {imageCount}
+          <Camera className="h-3.5 w-3.5" /> {imageCount || (coverImage ? 1 : 0)}
         </div>
 
         {/* Bottom gradient + title */}

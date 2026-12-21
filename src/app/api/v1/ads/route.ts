@@ -26,6 +26,10 @@ export async function GET(request: NextRequest) {
       ? {}
       : {
           is_active: true,
+          NOT: {
+            id: { in: ["ad-header", "ad-sidebar", "ad-in-article", "ad-footer", "ad-between-sections"] },
+            target_url: "https://example.com",
+          },
           AND: [
             {
               OR: [

@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { publicGalleryCover, publicGalleryImageWhere, publicGalleryWhere, publicReelWhere } from "@/lib/public-media";
 import type { HomeArticle, HomePayload, HomepageSection } from "@/lib/home-api";
 
 const categoryLimits: Record<string, number> = {
@@ -232,13 +233,19 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
       take: 4,
     }),
     prisma.reel.findMany({
-      where: { is_active: true },
+      where: publicReelWhere,
       orderBy: { created_at: "desc" },
       take: 10,
     }),
     prisma.gallery.findMany({
-      where: { is_active: true },
-      include: { images: { select: { id: true } } },
+      where: publicGalleryWhere,
+      include: {
+        images: {
+          where: publicGalleryImageWhere,
+          orderBy: { sort_order: "asc" },
+          select: { id: true, url: true },
+        },
+      },
       orderBy: { created_at: "desc" },
       take: 4,
     }),
@@ -281,13 +288,20 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
     provinceGroups,
     latestUpdates: latestUpdates.filter((article) => !isDemoHomepageArticle(article)).map(toHomeArticle),
     opinion: groupedCategoryArticles.bichar.slice(0, 6),
-    mediaHighlights: { reels: reels.slice(0, 6), galleries },
+    mediaHighlights: {
+      reels: reels.slice(0, 6),
+      galleries: galleries.map(({ images, ...gallery }) => ({
+        ...gallery,
+        cover_image: publicGalleryCover(gallery.cover_image, images[0]?.url),
+        images: images.map(({ id }) => ({ id })),
+      })),
+    },
   };
 }
 
 const getCachedPublicHomePayload = unstable_cache(
   loadPublicHomePayload,
-  ["public-home-payload-v2"],
+  ["public-home-payload-v3"],
   { revalidate: 30, tags: ["public-home"] },
 );
 
