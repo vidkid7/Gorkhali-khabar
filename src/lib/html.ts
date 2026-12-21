@@ -1,4 +1,5 @@
 import sanitizeHtml from "sanitize-html";
+import { editorialImageAlignments, editorialImageDimension, editorialImageSizes, isEditorialUrl } from "@/lib/editor-media";
 
 const articleSanitizeConfig: sanitizeHtml.IOptions = {
   allowedTags: [
@@ -7,6 +8,8 @@ const articleSanitizeConfig: sanitizeHtml.IOptions = {
     "strong",
     "em",
     "u",
+    "s",
+    "del",
     "h1",
     "h2",
     "h3",
@@ -38,6 +41,12 @@ const articleSanitizeConfig: sanitizeHtml.IOptions = {
   allowedAttributes: {
     a: ["href", "title", "target", "rel"],
     img: ["src", "alt", "title", "width", "height", "loading"],
+    figure: [
+      { name: "data-align", values: [...editorialImageAlignments] },
+      { name: "data-size", values: editorialImageSizes.map(String) },
+    ],
+    td: ["colspan", "rowspan", "colwidth"],
+    th: ["colspan", "rowspan", "colwidth"],
     iframe: ["src", "title", "width", "height", "allow", "allowfullscreen"],
     video: ["src", "controls", "poster", "width", "height"],
     source: ["src", "type"],
@@ -55,6 +64,21 @@ const articleSanitizeConfig: sanitizeHtml.IOptions = {
     "www.youtube-nocookie.com",
   ],
   transformTags: {
+    figure: (_tagName, attribs) => {
+      const next = { ...attribs };
+      if (!editorialImageAlignments.some((align) => align === next["data-align"])) delete next["data-align"];
+      if (!editorialImageSizes.some((size) => String(size) === next["data-size"])) delete next["data-size"];
+      return { tagName: "figure", attribs: next };
+    },
+    img: (_tagName, attribs) => {
+      const width = editorialImageDimension(attribs.width);
+      const height = editorialImageDimension(attribs.height);
+      const next = { ...attribs };
+      if (!isEditorialUrl(next.src ?? "")) delete next.src;
+      if (!width) delete next.width;
+      if (!height) delete next.height;
+      return { tagName: "img", attribs: next };
+    },
     a: (_tagName, attribs) => ({
       tagName: "a",
       attribs: {
@@ -70,6 +94,11 @@ const articleSanitizeConfig: sanitizeHtml.IOptions = {
 
 export function sanitizeArticleHtml(html: string) {
   return sanitizeHtml(html, articleSanitizeConfig);
+}
+
+export function hasArticleBody(sanitizedHtml: string) {
+  return /<(?:img|iframe|video)\b/i.test(sanitizedHtml)
+    || Boolean(sanitizeHtml(sanitizedHtml, { allowedTags: [], allowedAttributes: {} }).replace(/&nbsp;/gi, " ").trim());
 }
 
 const commentSanitizeConfig: sanitizeHtml.IOptions = {

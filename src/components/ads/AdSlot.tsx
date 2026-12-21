@@ -73,17 +73,16 @@ export function AdSlot({
           }).catch(() => {});
         }
       } catch {
-        // Keep the reserved branded placeholder when an ad request fails.
+        // Leave the position empty when a campaign is unavailable.
       }
     }
     loadAd();
     return () => controller.abort();
   }, [position]);
 
-  if (dismissed) return null;
+  if (dismissed || !ad?.image_url || imgError) return null;
 
   const clickAd = () => {
-    if (!ad) return;
     fetch(`/api/v1/ads/${ad.id}/click`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -91,23 +90,8 @@ export function AdSlot({
     }).catch(() => {});
   };
 
-  const width = ad?.position.width || (format === "sidebar" ? 300 : 970);
-  const height = ad?.position.height || (format === "sidebar-tall" ? 600 : format === "sidebar" ? 250 : format === "mobile-sticky" ? 50 : 90);
-  const creative = ad && ad.image_url && !imgError ? (
-    <Image
-      src={ad.image_url}
-      alt={ad.title}
-      width={width}
-      height={height}
-      className="ad-slot__image"
-      onError={() => setImgError(true)}
-      sizes={format === "sidebar" || format === "sidebar-tall" ? "300px" : "(max-width: 640px) 320px, 970px"}
-    />
-  ) : (
-    <span className="ad-slot__placeholder" aria-hidden="true">
-      {format === "mobile-sticky" ? "विज्ञापन" : ""}
-    </span>
-  );
+  const width = ad.position.width || (format === "sidebar" ? 300 : 970);
+  const height = ad.position.height || (format === "sidebar-tall" ? 600 : format === "sidebar" ? 250 : format === "mobile-sticky" ? 50 : 90);
 
   return (
     <aside
@@ -121,21 +105,23 @@ export function AdSlot({
           विज्ञापन
         </span>
       )}
-      {ad && !imgError ? (
-        <a
-          href={ad.target_url}
-          target="_blank"
-          rel="noopener noreferrer sponsored"
-          onClick={clickAd}
-          className="ad-slot__creative"
-        >
-          {creative}
-        </a>
-      ) : (
-        <div className="ad-slot__creative ad-slot__creative--placeholder" role="img" aria-label="विज्ञापनका लागि आरक्षित स्थान">
-          {creative}
-        </div>
-      )}
+      <a
+        href={ad.target_url}
+        target="_blank"
+        rel="noopener noreferrer sponsored"
+        onClick={clickAd}
+        className="ad-slot__creative"
+      >
+        <Image
+          src={ad.image_url}
+          alt={ad.title}
+          width={width}
+          height={height}
+          className="ad-slot__image"
+          onError={() => setImgError(true)}
+          sizes={format === "sidebar" || format === "sidebar-tall" ? "300px" : "(max-width: 640px) 320px, 970px"}
+        />
+      </a>
       {dismissible && (
         <button
           type="button"

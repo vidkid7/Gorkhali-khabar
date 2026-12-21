@@ -6,7 +6,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { toNepaliDigits } from "@/contexts/LanguageContext";
 import { useEffect } from "react";
 import { apiClient } from "@/lib/api/client";
-import { publicArticlePath } from "@/lib/public-articles";
+import { formatStableDate } from "@/lib/utils";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { ArticleActions } from "@/components/articles/ArticleActions";
 import { CommentsSection } from "@/components/articles/CommentsSection";
@@ -34,7 +34,7 @@ interface ArticleContentProps {
   word_count?: number | null;
   view_count: number;
   published_at?: Date | string | null;
-  slug: string;
+  canonicalShareUrl: string;
 }
 
 export function ArticleContent({
@@ -43,6 +43,8 @@ export function ArticleContent({
   title_en,
   content,
   content_en,
+  excerpt,
+  excerpt_en,
   featured_image,
   ai_summary,
   category,
@@ -52,7 +54,7 @@ export function ArticleContent({
   word_count,
   view_count,
   published_at,
-  slug,
+  canonicalShareUrl,
 }: ArticleContentProps) {
   const { language, t } = useLanguage();
   const { config } = useSiteConfig();
@@ -70,21 +72,15 @@ export function ArticleContent({
   const catName = language === "en" && category.name_en ? category.name_en : category.name;
   const views = language === "ne" ? toNepaliDigits(view_count) : view_count;
 
-  const formattedDate = published_at
-    ? new Date(published_at).toLocaleDateString(
-        language === "ne" ? "ne-NP" : "en-US",
-        { year: "numeric", month: "long", day: "numeric" }
-      )
+  const publicationDate = published_at ? new Date(published_at) : null;
+  const formattedDate = publicationDate && Number.isFinite(publicationDate.getTime())
+    ? formatStableDate(publicationDate, language)
     : null;
+  const standfirst = language === "en" && excerpt_en ? excerpt_en : excerpt;
 
   const readingTimeText = reading_time
     ? `${language === "ne" ? toNepaliDigits(reading_time) : reading_time} ${t("common.minutes")} ${t("common.readingTime")}`
     : null;
-
-  const shareUrl =
-    typeof window !== "undefined"
-      ? window.location.href
-      : `${process.env.NEXT_PUBLIC_SITE_URL || ""}${publicArticlePath(slug)}`;
 
   return (
     <article className="article-detail mx-auto max-w-4xl">
@@ -104,12 +100,14 @@ export function ArticleContent({
       </nav>
 
       {/* Title */}
-      <h1 className="article-headline mb-5 max-w-4xl font-extrabold text-foreground" style={{ fontFamily: "var(--font-nepali-serif)" }}>
+      <h1 className="article-headline mb-5 max-w-4xl font-extrabold text-foreground">
         {displayTitle}
       </h1>
 
+      {standfirst && <p className="article-standfirst">{standfirst}</p>}
+
       {/* Meta */}
-      <div className="mb-7 flex flex-wrap items-center gap-2.5 rounded-xl border border-border bg-surface-alt/50 px-3 py-3 text-xs text-muted sm:gap-4 sm:px-4">
+      <div className="article-detail__meta mb-7 flex flex-wrap items-center gap-2.5 text-muted sm:gap-4">
         <span
           className="category-badge"
           style={{ "--category-color": category.color } as React.CSSProperties}
@@ -130,7 +128,7 @@ export function ArticleContent({
             {author.name}
           </span>
         )}
-        {formattedDate && <span suppressHydrationWarning>{formattedDate}</span>}
+        {formattedDate && publicationDate && <time dateTime={publicationDate.toISOString()}>{formattedDate}</time>}
         {readingTimeText && <span>{readingTimeText}</span>}
         <span>
           {views} {t("article.views")}
@@ -143,8 +141,8 @@ export function ArticleContent({
         )}
       </div>
 
-      <div className="mb-6 border-y border-border py-3">
-        <ArticleActions articleId={articleId} title={displayTitle} url={shareUrl} />
+      <div className="article-toolbar mb-6 border-y border-border py-3">
+        <ArticleActions articleId={articleId} title={displayTitle} url={canonicalShareUrl} />
       </div>
 
       {/* Featured image */}

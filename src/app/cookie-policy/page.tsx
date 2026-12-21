@@ -1,7 +1,11 @@
+import { findManagedPage } from "@/lib/public-content-pages";
+import { ManagedPage } from "@/components/public/ManagedPage";
 import type { Metadata } from "next";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { PublicPageHeader } from "@/components/ui/PublicPageHeader";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "कुकी नीति | Cookie Policy",
@@ -9,7 +13,10 @@ export const metadata: Metadata = {
     "Gorkhali Khabarको कुकी नीति - Cookie Policy",
 };
 
-export default function CookiePolicyPage() {
+export default async function CookiePolicyPage() {
+  const managedPage = await findManagedPage("/cookie-policy");
+  if (managedPage) return <ManagedPage page={managedPage} />;
+
   return (
     <>
       <Header />

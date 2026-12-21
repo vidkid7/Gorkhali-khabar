@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { findPublishedContentPage } from "@/lib/public-content-pages";
 import { notFoundResponse } from "@/lib/auth-helpers";
 import type { ApiResponse } from "@/types";
 
@@ -11,9 +11,7 @@ export async function GET(
 ) {
   const { slug } = await params;
   try {
-    const page = await prisma.contentPage.findFirst({
-      where: { slug, is_published: true },
-    });
+    const page = await findPublishedContentPage(slug);
     if (!page) return notFoundResponse("पृष्ठ फेला परेन");
     return NextResponse.json<ApiResponse>({ success: true, data: page });
   } catch (error) {

@@ -10,8 +10,10 @@ import { adminPath } from "@/lib/admin-path";
 import { BrandWordmark } from "@/components/layout/BrandWordmark";
 import {
   getPublicNavItems,
+  READER_NAV_ITEMS,
   type PublicNavItem,
 } from "@/components/layout/navigation-data";
+import { ManagedContent } from "@/components/public/ManagedContent";
 import { AdSlot } from "@/components/ads/AdSlot";
 
 const FOOTER_SECTIONS = {
@@ -285,6 +287,8 @@ export function Footer() {
   }
 
   return (
+    <>
+    <ManagedContent placement="after" />
     <footer
       className="site-footer mt-2 bg-footer-bg text-footer-text"
       aria-labelledby="footer-masthead"
@@ -339,7 +343,8 @@ export function Footer() {
 
       {/* ─── Newsletter ─── */}
       <section
-        className="site-footer__newsletter border-b border-footer-border bg-footer-bg"
+        id="newsletter"
+        className="site-footer__newsletter scroll-mt-24 border-b border-footer-border bg-footer-bg"
         aria-label={isNe ? "समाचार अलर्ट" : "News alerts"}
       >
         <div className="site-container py-9 sm:py-12">
@@ -486,11 +491,6 @@ export function Footer() {
                   )}
               </div>}
 
-              <div className="flex flex-wrap gap-2" aria-label={isNe ? "मोबाइल एप ब्याजका लागि स्थान" : "Mobile app badge placeholders"}>
-                <span className="rounded-md border border-footer-border px-3 py-2 text-[11px] font-semibold text-footer-text">Google Play · {isNe ? "छिट्टै" : "Coming soon"}</span>
-                <span className="rounded-md border border-footer-border px-3 py-2 text-[11px] font-semibold text-footer-text">App Store · {isNe ? "छिट्टै" : "Coming soon"}</span>
-              </div>
-
               {hasSocial && (
                 <div className="flex items-center gap-2 pt-1">
                   <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-footer-text">
@@ -553,6 +553,13 @@ export function Footer() {
                   {sectionTitle("पाठक सेवा", "Reader services")}
                 </h3>
                 <ul className="grid gap-2.5">
+                  {READER_NAV_ITEMS.map(({ href, label, label_en }) => (
+                    <li key={href}>
+                      <Link href={href} className="text-sm text-footer-text underline-offset-4 hover:text-footer-link-hover hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                        {isNe ? label : label_en}
+                      </Link>
+                    </li>
+                  ))}
                   <li>
                     <Link
                       href="/about"
@@ -620,13 +627,13 @@ export function Footer() {
                     </Link>
                   </li>
                   <li>
-                    <a
-                      href={config.contact_email ? `mailto:${config.contact_email}?subject=${encodeURIComponent(isNe ? "विज्ञापन" : "Advertising")}` : "/about"}
+                    <Link
+                      href="/contact?topic=advertising"
                       className="group inline-flex max-w-full items-center gap-2 text-sm text-footer-text transition-colors hover:text-footer-link-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <span className="truncate">{isNe ? "विज्ञापन" : "Advertising"}</span>
                       <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" aria-hidden="true" />
-                    </a>
+                    </Link>
                   </li>
                 </ul>
               </div>
@@ -670,6 +677,8 @@ export function Footer() {
           </div>
         </div>
       </div>
+      <ManagedContent placement="footer" />
     </footer>
+    </>
   );
 }

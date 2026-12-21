@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AdSlot } from "@/components/ads/AdSlot";
 
@@ -52,23 +52,25 @@ describe("AdSlot", () => {
     });
   });
 
-  it("keeps a reserved placeholder when the API has no active advertisement", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () =>
-        new Response(JSON.stringify({ success: true, data: [] }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        }),
-      ),
-    );
+  it.each(["leaderboard", "mobile-sticky"] as const)("leaves an unfilled %s slot out of the page", async (format) => {
+    const fetchMock = vi.fn(async () => Response.json({ success: true, data: [] }));
+    vi.stubGlobal("fetch", fetchMock);
 
-    render(<AdSlot position="HEADER" />);
+    render(<AdSlot position={format === "leaderboard" ? "HEADER" : "FOOTER"} format={format} dismissible />);
 
-    await waitFor(() => expect(fetch).toHaveBeenCalled());
-    expect(screen.getByText("विज्ञापन")).toBeVisible();
-    expect(screen.getByLabelText("विज्ञापनका लागि आरक्षित स्थान")).toBeInTheDocument();
-    expect(screen.getByRole("complementary", { name: "विज्ञापन" })).toHaveAttribute("data-format", "leaderboard");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(screen.queryByRole("complementary", { name: "विज्ञापन" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "विज्ञापन बन्द गर्नुहोस्" })).not.toBeInTheDocument();
+  });
+
+  it("lets readers dismiss a configured mobile campaign", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ success: true, data: [campaign] })));
+
+    render(<AdSlot position="FOOTER" format="mobile-sticky" dismissible />);
+    const close = await screen.findByRole("button", { name: "विज्ञापन बन्द गर्नुहोस्" });
+    expect(screen.getByRole("link", { name: "AashaTech Digital Systems" })).toBeInTheDocument();
+    fireEvent.click(close);
+    expect(screen.queryByRole("complementary", { name: "विज्ञापन" })).not.toBeInTheDocument();
   });
 
   it("constrains sidebar advertisements to their intended creative width", async () => {

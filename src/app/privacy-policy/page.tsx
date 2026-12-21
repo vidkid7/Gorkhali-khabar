@@ -1,4 +1,7 @@
+import { findManagedPage } from "@/lib/public-content-pages";
+import { ManagedPage } from "@/components/public/ManagedPage";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { PublicPageHeader } from "@/components/ui/PublicPageHeader";
@@ -13,6 +16,9 @@ export const metadata: Metadata = {
 };
 
 export default async function PrivacyPolicyPage() {
+  const managedPage = await findManagedPage("/privacy-policy");
+  if (managedPage) return <ManagedPage page={managedPage} />;
+
   const config = await getSiteConfig();
   const siteNameNe = config.site_name.ne;
   const siteNameEn = config.site_name.en;
@@ -44,6 +50,7 @@ export default async function PrivacyPolicyPage() {
             </h2>
             <ul className="list-disc pl-6 text-muted space-y-1">
               <li>खाता दर्ताको लागि: नाम, इमेल ठेगाना</li>
+              <li>सम्पर्क फारमका लागि: तपाईंले दिनुभएको नाम, इमेल, विषय र सन्देश</li>
               <li>
                 स्वचालित रूपमा: IP ठेगाना, ब्राउजर प्रकार, उपकरण जानकारी
               </li>
@@ -70,9 +77,10 @@ export default async function PrivacyPolicyPage() {
             <h2 className="text-xl font-semibold mt-6 mb-3" style={{ fontFamily: "var(--font-nepali-serif)" }}>
               ५. सम्पर्क
             </h2>
-            {config.contact_email && (
-              <p className="text-muted">गोपनीयता सम्बन्धी प्रश्नका लागि: {config.contact_email}</p>
-            )}
+            <p className="text-muted">
+              गोपनीयता सम्बन्धी प्रश्न <Link href="/contact" className="text-primary underline">सम्पर्क फारम</Link> मार्फत पठाउनुहोस्।
+              सम्पर्क सन्देश समीक्षा गर्न र जवाफ दिन अधिकारप्राप्त टोलीको इनबक्समा सुरक्षित हुन्छ।
+            </p>
           </section>
 
           {/* English */}
@@ -96,6 +104,7 @@ export default async function PrivacyPolicyPage() {
             </h2>
             <ul className="list-disc pl-6 text-muted space-y-1">
               <li>For account registration: name, email address</li>
+              <li>For the contact form: the name, email address, topic, and message you provide</li>
               <li>
                 Automatically: IP address, browser type, device information
               </li>
@@ -119,9 +128,10 @@ export default async function PrivacyPolicyPage() {
             </p>
 
             <h2 className="text-xl font-semibold mt-6 mb-3" style={{ fontFamily: "var(--font-nepali-serif)" }}>5. Contact</h2>
-            {config.contact_email && (
-              <p className="text-muted">For privacy inquiries: {config.contact_email}</p>
-            )}
+            <p className="text-muted">
+              For privacy questions, use the <Link href="/contact" className="text-primary underline">contact form</Link>.
+              Contact messages are stored in the staff inbox for authorised team members to review and reply.
+            </p>
           </section>
         </article>
       </main>

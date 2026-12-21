@@ -1,3 +1,6 @@
+import { findManagedPage } from "@/lib/public-content-pages";
+import { ManagedPage } from "@/components/public/ManagedPage";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Check, Mail, MapPin, Phone } from "lucide-react";
 import { Header } from "@/components/layout/Header";
@@ -118,18 +121,24 @@ function EditorialAbout({
           <p className="about-contact__eyebrow">{content.eyebrow}</p>
           <h2 id="about-contact-title">{content.contactTitle}</h2>
           <p>{content.contactCopy}</p>
+          <Link href="/contact" className="mt-4 inline-block font-semibold underline underline-offset-4">
+            <span className="language-ne">सम्पर्क फारम</span><span className="language-en">Contact form</span>
+          </Link>
         </div>
-        <address>
+        {(address || phone || email) && <address>
           {address && <p><MapPin aria-hidden="true" size={18} /><span>{content.addressLabel}</span>{address}</p>}
           {phone && <p><Phone aria-hidden="true" size={18} /><span>{content.phoneLabel}</span><a href={`tel:${phone.replace(/\s/g, "")}`}>{phone}</a></p>}
           {email && <p><Mail aria-hidden="true" size={18} /><span>{content.emailLabel}</span><a href={`mailto:${email}`}>{email}</a></p>}
-        </address>
+        </address>}
       </section>
     </article>
   );
 }
 
 export default async function AboutPage() {
+  const managedPage = await findManagedPage("/about");
+  if (managedPage) return <ManagedPage page={managedPage} />;
+
   const config = await getSiteConfig();
 
   const nepali: AboutContent = {

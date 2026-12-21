@@ -2,11 +2,14 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
+import { RichEditor } from "@/components/admin/RichEditor";
+import { hasValidPlacement, replacementPaths } from "@/lib/content-placement";
+
 type Resource = "pages" | "menus" | "homepage-sections" | "live-blogs" | "web-stories";
 type Field = {
   key: string;
   label: string;
-  type?: "text" | "textarea" | "json" | "number" | "boolean" | "select";
+  type?: "text" | "richtext" | "textarea" | "json" | "number" | "boolean" | "select";
   options?: string[];
 };
 type Row = Record<string, unknown> & { id: string };
@@ -18,11 +21,14 @@ const definitions: Record<Resource, { title: string; fields: Field[]; defaults: 
       { key: "slug", label: "Slug" },
       { key: "title", label: "Title" },
       { key: "title_en", label: "English title" },
-      { key: "body", label: "Body", type: "textarea" },
-      { key: "body_en", label: "English body", type: "textarea" },
+      { key: "body", label: "Body (Nepali)", type: "richtext" },
+      { key: "body_en", label: "Body (English)", type: "richtext" },
+      { key: "placement", label: "Placement", type: "select", options: ["", "before", "after", "footer", "replace"] },
+      { key: "target_path", label: "Public path (for example /news)" },
+      { key: "sort_order", label: "Display order", type: "number" },
       { key: "is_published", label: "Published", type: "boolean" },
     ],
-    defaults: { id: "", slug: "", title: "", title_en: "", body: "", body_en: "", is_published: true },
+    defaults: { id: "", slug: "", title: "", title_en: "", body: "", body_en: "", placement: "", target_path: "", sort_order: 0, is_published: true },
   },
   menus: {
     title: "Navigation Menus",
@@ -131,6 +137,20 @@ export function EditorialResourceManager({ resource }: { resource: Resource }) {
     const payload = Object.fromEntries(
       Object.entries(draft).filter(([key]) => key !== "id" && key !== "posts"),
     ) as Record<string, unknown>;
+    if (resource === "pages") {
+      const placement = String(payload.placement ?? "") || null;
+      const path = String(payload.target_path ?? "").trim() || null;
+      if (!hasValidPlacement(path, placement)) {
+        setMessage("Choose a supported public path and placement.");
+        return;
+      }
+      if (!String(payload.body ?? "").trim()) {
+        setMessage("Enter the Nepali body before saving.");
+        return;
+      }
+      payload.target_path = path;
+      payload.placement = placement;
+    }
     if (resource === "live-blogs") {
       const title = String(payload.title ?? "").trim();
       const slug = String(payload.slug ?? "").trim();
@@ -214,7 +234,10 @@ export function EditorialResourceManager({ resource }: { resource: Resource }) {
             {!loadError && !loading && rows.length === 0 && <tr><td className="p-6 text-center text-muted" colSpan={3}>No entries yet.</td></tr>}
             {rows.map((row) => (
               <tr key={row.id} className="border-b border-border/60">
-                <td className="max-w-[300px] truncate p-2">{displayName(row)}</td>
+                <td className="max-w-[300px] p-2">
+                  <span className="block truncate">{displayName(row)}</span>
+                  {resource === "pages" && <span className="block truncate text-xs text-muted">{row.target_path ? `${row.target_path} · ${row.placement}` : `/page/${row.slug}`}</span>}
+                </td>
                 <td className="p-2">{String(row.is_published ?? row.is_active ?? row.status ?? "")}</td>
                 <td className="p-2"><div className="flex gap-2"><button className="btn-secondary" onClick={() => edit(row)}>Edit</button><button className="text-error" disabled={busy} onClick={() => void remove(row)}>Delete</button></div></td>
               </tr>
@@ -225,7 +248,16 @@ export function EditorialResourceManager({ resource }: { resource: Resource }) {
 
       <form className="card space-y-4 p-4" onSubmit={save}>
         <div className="flex items-center justify-between"><h2 className="text-lg font-semibold">{draft.id ? "Edit entry" : "Add entry"}</h2>{draft.id && <button type="button" className="text-sm text-accent" onClick={reset}>New</button>}</div>
-        {config.fields.map((field) => (
+        {resource === "pages" && (
+          <p className="text-sm leading-7 text-muted">
+            A standalone page opens at /page/your-slug. Add content before or after a public page using its path.
+            Choose footer and enter / for a site-wide block. Replace the body of {replacementPaths.join(", ")} with a published entry.
+            Unpublish or delete the replacement to restore the original page.
+          </p>
+        )}
+        {config.fields.map((field) => field.type === "richtext" ? (
+          <RichEditor key={`${draft.id}-${field.key}`} id={`managed-${field.key}`} label={field.label} value={String(draft[field.key] ?? "")} onChange={(html) => updateField(field.key, html)} />
+        ) : (
           <label key={field.key} className="block text-sm font-medium">
             <span>{field.label}</span>
             {field.type === "boolean" ? (
@@ -235,7 +267,7 @@ export function EditorialResourceManager({ resource }: { resource: Resource }) {
             ) : field.type === "json" ? (
               <textarea className="input mt-1 min-h-32 w-full font-mono text-xs" value={String(draft[field.key] ?? "[]")} onChange={(event) => updateField(field.key, event.target.value)} />
             ) : field.type === "select" ? (
-              <select className="input mt-1 w-full" value={String(draft[field.key] ?? "")} onChange={(event) => updateField(field.key, event.target.value)}>{field.options?.map((option) => <option key={option} value={option}>{option}</option>)}</select>
+              <select className="input mt-1 w-full" value={String(draft[field.key] ?? "")} onChange={(event) => updateField(field.key, event.target.value)}>{field.options?.map((option) => <option key={option} value={option}>{option || "Standalone page"}</option>)}</select>
             ) : (
               <input className="input mt-1 w-full" type={field.type === "number" ? "number" : "text"} value={String(draft[field.key] ?? "")} onChange={(event) => updateField(field.key, field.type === "number" ? Number(event.target.value) : event.target.value)} />
             )}

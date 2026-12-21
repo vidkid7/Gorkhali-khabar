@@ -63,6 +63,7 @@ const navItems = [
   { path: "/teams", labelNe: "टोलीहरू", labelEn: "Teams", icon: <ShieldCheck className="h-5 w-5" />, roles: ["ADMIN"] },
   { path: "/bookmarks", labelNe: "बुकमार्क", labelEn: "Bookmarks", icon: <Bookmark className="h-5 w-5" />, roles: ["ADMIN", "EDITOR"] },
   { path: "/quick-links",  labelNe: "द्रुत लिंक",     labelEn: "Quick Links",    icon: <Zap className="h-5 w-5" />, roles: ["ADMIN"] },
+  { path: "/inbox",        labelNe: "सम्पर्क सन्देश", labelEn: "Contact Inbox", icon: <Mail className="h-5 w-5" />, roles: ["ADMIN", "EDITOR"] },
   { path: "/newsletter",   labelNe: "सदस्यता",        labelEn: "Newsletter",     icon: <Mail className="h-5 w-5" />, roles: ["ADMIN"] },
   { path: "/users",        labelNe: "प्रयोगकर्ता",    labelEn: "Users",          icon: <Users className="h-5 w-5" />, roles: ["ADMIN"] },
   { path: "/settings",     labelNe: "सेटिङ",          labelEn: "Settings",       icon: <Settings className="h-5 w-5" />, roles: ["ADMIN"] },

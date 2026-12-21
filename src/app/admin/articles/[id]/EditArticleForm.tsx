@@ -1,9 +1,10 @@
 "use client";
 
-import { mediaUploadError, uploadMediaFile } from "@/lib/upload-media-client";
+import { RichEditor } from "@/components/admin/RichEditor";
+import { MediaPicker } from "@/components/admin/MediaPicker";
+import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 
-import { useRef, useState } from "react";
-import Image from "next/image";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { adminPath } from "@/lib/admin-path";
@@ -73,10 +74,8 @@ export function EditArticleForm({ article, categories, tags, canDelete = false }
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const imageInputRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState({
     title: article.title,
@@ -112,6 +111,11 @@ export function EditArticleForm({ article, categories, tags, canDelete = false }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (!form.content.trim()) {
+      setError("Enter the Nepali article body before saving.");
+      document.getElementById("article-edit-content-ne")?.focus();
+      return;
+    }
     setSaving(true);
     setError("");
     setSuccess("");
@@ -152,26 +156,6 @@ export function EditArticleForm({ article, categories, tags, canDelete = false }
     } catch {
       setError("नेटवर्क त्रुटि भयो");
       setDeleting(false);
-    }
-  }
-
-  async function handleFeaturedImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setUploadingImage(true);
-    setError("");
-    setSuccess("");
-
-    try {
-      const media = await uploadMediaFile(file, article.title);
-      updateField("featured_image", media.url);
-      setSuccess("फोटो अपलोड भयो। परिवर्तन सेभ गर्नुहोस्।");
-    } catch (error) {
-      setError(mediaUploadError(error, "फोटो अपलोड गर्दा नेटवर्क त्रुटि भयो"));
-    } finally {
-      setUploadingImage(false);
-      if (imageInputRef.current) imageInputRef.current.value = "";
     }
   }
 
@@ -258,7 +242,7 @@ export function EditArticleForm({ article, categories, tags, canDelete = false }
       <form onSubmit={handleSave} className="space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Content */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="min-w-0 lg:col-span-2 space-y-4">
             <div className="card p-5 space-y-4">
               <div>
                 <label htmlFor="article-edit-title-ne" className="block text-sm font-medium mb-1">शीर्षक (नेपाली) *</label>
@@ -328,31 +312,10 @@ export function EditArticleForm({ article, categories, tags, canDelete = false }
                 />
               </div>
               <div>
-                <label htmlFor="article-edit-content-ne" className="block text-sm font-medium mb-1">सामग्री (नेपाली) *</label>
-                <textarea
-                  id="article-edit-content-ne"
-                  value={form.content}
-                  onChange={(e) => updateField("content", e.target.value)}
-                  rows={15}
-                  className="w-full px-3 py-2 rounded-md text-sm"
-                  style={inputStyle}
-                  required
-                />
-                <p className="text-xs mt-1" style={{ color: "var(--muted)" }}>
-                  {wordCount} शब्द · ~{readingTime} मिनेट
-                </p>
+                <RichEditor id="article-edit-content-ne" label="सामग्री (नेपाली) *" value={form.content} onChange={(html) => updateField("content", html)} />
+                <p className="mt-2 text-sm text-muted">{wordCount} शब्द · ~{readingTime} min</p>
               </div>
-              <div>
-                <label htmlFor="article-edit-content-en" className="block text-sm font-medium mb-1">Content (English)</label>
-                <textarea
-                  id="article-edit-content-en"
-                  value={form.content_en}
-                  onChange={(e) => updateField("content_en", e.target.value)}
-                  rows={8}
-                  className="w-full px-3 py-2 rounded-md text-sm"
-                  style={inputStyle}
-                />
-              </div>
+              <RichEditor id="article-edit-content-en" label="Content (English)" value={form.content_en} onChange={(html) => updateField("content_en", html)} />
               <div>
                 <label htmlFor="article-edit-ai-summary" className="block text-sm font-medium mb-1">AI सारांश</label>
                 <textarea
@@ -439,43 +402,22 @@ export function EditArticleForm({ article, categories, tags, canDelete = false }
               {/* Featured image */}
               <div>
                 <label htmlFor="article-edit-featured-image" className="block text-sm font-medium mb-1">मुख्य फोटो URL</label>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <input
-                    id="article-edit-featured-image"
-                    type="text"
-                    value={form.featured_image}
-                    onChange={(e) => updateField("featured_image", e.target.value)}
-                    className="min-w-0 flex-1 px-3 py-2 rounded-md text-sm"
-                    style={inputStyle}
-                    placeholder="https://..."
-                  />
-                  <input
-                    ref={imageInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleFeaturedImageUpload}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => imageInputRef.current?.click()}
-                    disabled={uploadingImage}
-                    className="btn-secondary btn-sm shrink-0"
-                    style={{ opacity: uploadingImage ? 0.6 : 1 }}
-                  >
-                    {uploadingImage ? "Uploading..." : "Upload"}
-                  </button>
+                <input
+                  id="article-edit-featured-image"
+                  type="text"
+                  value={form.featured_image}
+                  onChange={(event) => updateField("featured_image", event.target.value)}
+                  className="site-field"
+                  placeholder="https://…"
+                />
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <MediaPicker buttonText="Choose featured image" onSelect={(asset) => updateField("featured_image", asset.url)} />
+                  {form.featured_image && <button type="button" className="editor-tool" onClick={() => updateField("featured_image", "")}>Remove featured image</button>}
                 </div>
                 {form.featured_image && (
-                  <Image
-                    src={form.featured_image}
-                    alt="Preview"
-                    width={640}
-                    height={120}
-                    className="mt-2 w-full rounded-md object-cover"
-                    style={{ maxHeight: "120px" }}
-                    onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
-                  />
+                  <div className="relative mt-3 aspect-[16/9] overflow-hidden rounded-md bg-surface-alt">
+                    <ImageWithFallback src={form.featured_image} alt="Featured image preview" fill className="object-cover" sizes="(max-width: 1024px) 70vw, 26vw" />
+                  </div>
                 )}
               </div>
 

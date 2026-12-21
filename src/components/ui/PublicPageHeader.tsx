@@ -29,7 +29,7 @@ export function PublicPageHeader({
             {breadcrumbs.map((breadcrumb, index) => (
               <li key={`${breadcrumb.label}-${index}`} className="flex items-center gap-1.5">
                 {index > 0 && <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />}
-                {breadcrumb.href ? <Link href={breadcrumb.href} className="hover:text-primary">{breadcrumb.label}</Link> : <span className="font-medium text-foreground">{breadcrumb.label}</span>}
+                {breadcrumb.href ? <Link href={breadcrumb.href} className="hover:text-primary">{breadcrumb.label}</Link> : <span aria-current={index === breadcrumbs.length - 1 ? "page" : undefined} className="font-medium text-foreground">{breadcrumb.label}</span>}
               </li>
             ))}
           </ol>

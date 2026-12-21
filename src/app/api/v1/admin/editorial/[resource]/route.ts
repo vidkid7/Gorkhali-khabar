@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
 import { sanitizeArticleHtml } from "@/lib/html";
+import { hasValidPlacement, normalizeContentPath } from "@/lib/content-placement";
 import type { ApiResponse } from "@/types";
 import type { Prisma } from "@prisma/client";
 
@@ -18,6 +19,9 @@ const pageSchema = z.object({
   body: z.string().min(1),
   body_en: z.string().nullable().optional(),
   is_published: z.boolean().default(true),
+  target_path: z.string().trim().max(255).nullable().optional(),
+  placement: z.enum(["before", "after", "footer", "replace"]).nullable().optional(),
+  sort_order: z.number().int().min(0).max(10000).optional(),
 });
 const menuSchema = z.object({
   location: z.string().min(1).max(64),
@@ -120,9 +124,12 @@ export async function POST(
     if (resource === "pages") {
       const parsed = pageSchema.safeParse(body);
       if (!parsed.success) return validationFailure(parsed.error);
+      const target = parsed.data.target_path ?? null;
+      if (!hasValidPlacement(target, parsed.data.placement ?? null)) return NextResponse.json({ success: false, error: "Choose a valid public route and placement." }, { status: 400 });
       record = await prisma.contentPage.create({
         data: {
           ...parsed.data,
+          target_path: target ? normalizeContentPath(target) : null,
           body: sanitizeArticleHtml(parsed.data.body),
           body_en: parsed.data.body_en ? sanitizeArticleHtml(parsed.data.body_en) : null,
         },

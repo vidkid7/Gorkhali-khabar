@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Clock3, UserRound } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Clock3, UserRound } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { timeAgo } from "@/lib/utils";
-import { getCategoryColorWithFallback } from "@/lib/utils";
 import { publicArticlePath } from "@/lib/public-articles";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { AdSlot } from "@/components/ads/AdSlot";
@@ -54,8 +53,7 @@ export function HeroDeck({
         <article className="hero-lead">
           <div className="hero-lead__copy">
             <p className="hero-lead__category">
-              <span aria-hidden="true" style={{ backgroundColor: getCategoryColorWithFallback(active.category.slug, active.category.color) }} />
-              {category}
+              <Link href={`/categories/${encodeURIComponent(active.category.slug)}`}>{category}</Link>
             </p>
             <h1 className="hero-lead__title">
               <Link href={publicArticlePath(active.slug)}>{title(active)}</Link>
@@ -85,15 +83,14 @@ export function HeroDeck({
 
         {subHeadlines.length >= 3 && (
           <ul className="hero-subheadlines" aria-label={language === "ne" ? "सम्बन्धित मुख्य समाचार" : "More top stories"}>
-            {subHeadlines.map((article, index) => (
+            {subHeadlines.map((article) => (
               <li key={article.id}>
-                <span className="hero-subheadlines__bullet" aria-hidden="true">{index + 1}</span>
                 <button
                   type="button"
                   onClick={() => setActiveId(article.id)}
                   aria-label={`${language === "ne" ? "मुख्य समाचार बनाउनुहोस्" : "Make lead story"}: ${title(article)}`}
                 >
-                  {title(article)}
+                  {title(article)} <ArrowDownRight aria-hidden="true" />
                 </button>
               </li>
             ))}
@@ -104,10 +101,9 @@ export function HeroDeck({
       {updates.length >= 3 && (
         <aside id="latest-news" className="hero-updates scroll-mt-28" aria-labelledby="hero-updates-title">
           <div className="hero-updates__heading">
-            <span className="hero-updates__live" aria-hidden="true" />
             <h2 id="hero-updates-title">{language === "ne" ? "ताजा समाचार" : "Latest news"}</h2>
-            <Link href="/categories/samachar" className="hero-updates__all">
-              {language === "ne" ? "सबै हेर्नुहोस्" : "See all"}
+            <Link href="/news" className="hero-updates__all">
+              {language === "ne" ? "सबै हेर्नुहोस्" : "See all"} <ArrowUpRight aria-hidden="true" />
             </Link>
           </div>
           <ol className="hero-updates__list">

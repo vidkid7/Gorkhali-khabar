@@ -891,8 +891,9 @@ html[lang="en"] .language-ne {
 
 /* ─── Category Color System ─── */
 .category-badge {
-  background: var(--category-color, var(--accent));
-  color: #ffffff;
+  border-inline-start: 3px solid var(--category-color, var(--accent));
+  background: var(--surface-alt);
+  color: var(--foreground);
   /* Extra vertical padding so Devanagari top matras are never clipped */
   padding: 0.2rem 0.625rem 0.15rem;
   font-size: 0.6875rem;
@@ -1209,14 +1210,6 @@ img:not([data-nimg]) {
     transform: none;
   }
 
-  /* Prose adjustments */
-  .prose-news {
-    font-size: 1rem;
-    line-height: 1.75;
-  }
-  .prose-news h2 { font-size: 1.25rem; }
-  .prose-news h3 { font-size: 1.1rem; }
-
   /* Section divider spacing */
   .section-divider {
     margin: 1.75rem 0;
@@ -1261,24 +1254,8 @@ img:not([data-nimg]) {
   }
 }
 
-/* Extra small screens (< 375px) */
-@media (max-width: 374px) {
-  html { font-size: 14px; }
-  .section-heading { font-size: 0.9rem; }
-}
-
-/* ─── Extra small mobile fixes (< 400px) ─── */
+/* ─── Reading tables on small screens ─── */
 @media (max-width: 400px) {
-  .grid {
-    gap: 0.5rem;
-  }
-
-  /* Tighter padding on very small screens */
-  .px-4 {
-    padding-left: 0.75rem;
-    padding-right: 0.75rem;
-  }
-
   /* Ensure tables scroll on tiny screens */
   table {
     font-size: 0.75rem;
@@ -1743,11 +1720,11 @@ button:hover .article-link-title {
 
 /* ─── About: institutional editorial page ─── */
 .about-page-shell {
-  --about-navy: #0d294a;
-  --about-ink: #14213a;
-  --about-red: #d50916;
-  --about-mist: #eef3f7;
-  --about-line: #d7e0e8;
+  --about-navy: #252327;
+  --about-ink: var(--foreground);
+  --about-red: var(--accent);
+  --about-mist: var(--surface-alt);
+  --about-line: var(--border);
   max-width: 76rem;
 }
 
@@ -1759,11 +1736,6 @@ button:hover .article-link-title {
 
 .about-hero {
   background-color: var(--about-navy);
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
-    radial-gradient(circle at 83% 17%, rgba(213, 9, 22, 0.46), transparent 24rem);
-  background-size: 2rem 2rem, 2rem 2rem, auto;
   color: #fff;
   min-height: 24rem;
   padding: clamp(2rem, 6vw, 5rem);
@@ -1910,8 +1882,8 @@ button:hover .article-link-title {
 .about-standards p,
 .about-newsroom > p:last-child,
 .about-contact > div > p {
-  color: #4c5b6f;
-  font-size: 0.98rem;
+  color: var(--muted);
+  font-size: 1.0625rem;
   line-height: 1.8;
   margin: 0;
 }
@@ -1921,14 +1893,14 @@ button:hover .article-link-title {
 }
 
 .about-standards ol {
-  border-top: 1px solid #cdd8e1;
+  border-top: 1px solid var(--about-line);
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .about-standards li {
-  border-bottom: 1px solid #cdd8e1;
+  border-bottom: 1px solid var(--about-line);
   display: grid;
   gap: 1.15rem;
   grid-template-columns: minmax(3.2rem, 0.45fr) 3fr;
@@ -1948,7 +1920,7 @@ button:hover .article-link-title {
 }
 
 .about-newsroom {
-  background: #fff;
+  background: var(--surface);
   border-bottom: 1px solid var(--about-line);
   padding: clamp(3rem, 7vw, 6rem) clamp(1.25rem, 12vw, 9rem);
   text-align: center;
@@ -1986,6 +1958,10 @@ button:hover .article-link-title {
 .about-contact > div > p {
   color: rgba(255, 255, 255, 0.76);
   max-width: 34rem;
+}
+
+.about-contact:not(:has(address)) {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .about-contact address {

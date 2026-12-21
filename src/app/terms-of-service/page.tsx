@@ -1,4 +1,7 @@
+import { findManagedPage } from "@/lib/public-content-pages";
+import { ManagedPage } from "@/components/public/ManagedPage";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { PublicPageHeader } from "@/components/ui/PublicPageHeader";
@@ -13,6 +16,9 @@ export const metadata: Metadata = {
 };
 
 export default async function TermsOfServicePage() {
+  const managedPage = await findManagedPage("/terms-of-service");
+  if (managedPage) return <ManagedPage page={managedPage} />;
+
   const config = await getSiteConfig();
   const siteNameNe = config.site_name.ne;
   const siteNameEn = config.site_name.en;
@@ -25,7 +31,7 @@ export default async function TermsOfServicePage() {
 
         <article className="document-prose reading-copy utility-panel">
           {/* Nepali */}
-          <section className="mb-12">
+          <section className="language-ne mb-12" lang="ne">
             <h2 className="sr-only">सेवा सर्तहरू</h2>
             <p className="text-sm text-muted mb-4">
               अन्तिम अपडेट: {new Date().getFullYear()}-०१-०१
@@ -69,13 +75,11 @@ export default async function TermsOfServicePage() {
             <h2 className="text-xl font-semibold mt-6 mb-3" style={{ fontFamily: "var(--font-nepali-serif)" }}>
               ५. सम्पर्क
             </h2>
-            {config.contact_email && (
-              <p className="text-muted">सेवा सर्त सम्बन्धी प्रश्नका लागि: {config.contact_email}</p>
-            )}
+            <p className="text-muted">सेवा सर्त सम्बन्धी प्रश्न <Link href="/contact" className="text-primary underline">सम्पर्क फारम</Link> मार्फत पठाउनुहोस्।</p>
           </section>
 
           {/* English */}
-          <section className="border-t border-border pt-8">
+          <section className="language-en border-t border-border pt-8" lang="en">
             <h2 className="text-3xl font-bold mb-6" style={{ fontFamily: "var(--font-nepali-serif)" }}>Terms of Service</h2>
             <p className="text-sm text-muted mb-4">
               Last updated: {new Date().getFullYear()}-01-01
@@ -116,9 +120,7 @@ export default async function TermsOfServicePage() {
             </p>
 
             <h2 className="text-xl font-semibold mt-6 mb-3" style={{ fontFamily: "var(--font-nepali-serif)" }}>5. Contact</h2>
-            {config.contact_email && (
-              <p className="text-muted">For terms of service inquiries: {config.contact_email}</p>
-            )}
+            <p className="text-muted">Use the <Link href="/contact" className="text-primary underline">contact form</Link> for questions about these terms.</p>
           </section>
         </article>
       </main>

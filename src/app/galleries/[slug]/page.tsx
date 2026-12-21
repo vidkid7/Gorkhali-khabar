@@ -16,7 +16,7 @@ export default async function GallerySlugPage({ params }: { params: Promise<{ sl
 
   const images = gallery.images.length || !gallery.cover_image
     ? gallery.images
-    : [{ id: gallery.id, url: gallery.cover_image, caption: gallery.title }];
+    : [{ id: gallery.id, url: gallery.cover_image, caption: gallery.title, caption_en: gallery.title_en }];
 
   return (
     <>

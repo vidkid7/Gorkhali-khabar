@@ -1,4 +1,6 @@
 import { ComponentProps, Fragment } from "react";
+import { ArticleCard } from "@/components/articles/ArticleCard";
+import { NewsroomLinks, SampleReaderFeedback } from "@/components/public/ReaderSections";
 import type { Metadata } from "next";
 import { canonicalUrl, defaultOpenGraphImage } from "@/lib/seo";
 import type { HomeArticle, HomepageSection } from "@/lib/home-api";
@@ -132,6 +134,16 @@ export default async function HomePage() {
         is_active: true,
       }));
   const renderedCategorySlugs = new Set<string>();
+  const heroCandidates = [...data.featured];
+  const heroSlugs = new Set(heroCandidates.map((article) => article.slug));
+  for (const article of data.latestUpdates) {
+    if (!heroSlugs.has(article.slug)) {
+      heroCandidates.push(article);
+      heroSlugs.add(article.slug);
+    }
+    if (heroCandidates.length >= 5) break;
+  }
+  const showHero = heroCandidates.length >= 3;
 
   return (
     <>
@@ -139,12 +151,20 @@ export default async function HomePage() {
       <BreakingNewsTicker items={data.breakingNews} />
       <main className="public-home public-page-shell mx-auto w-full max-w-7xl min-w-0 px-3 py-5 sm:px-4 sm:py-8">
         <AdSlot position="HEADER" format="leaderboard" className="mx-auto mb-7 sm:mb-10" />
-        <section className="editorial-band editorial-band--lead">
-          <HeroDeck
-            articles={data.featured.map(normalizeArticle)}
-            latestUpdates={data.latestUpdates.map(normalizeArticle)}
-          />
-        </section>
+        {showHero ? (
+          <section className="editorial-band editorial-band--lead">
+            <HeroDeck articles={heroCandidates.map(normalizeArticle)} latestUpdates={data.latestUpdates.map(normalizeArticle)} />
+          </section>
+        ) : (
+          <div id="latest-news" className="mb-8 grid scroll-mt-24 gap-5">
+            <NewsroomLinks lead />
+            {heroCandidates.length > 0 && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {heroCandidates.map((article) => <ArticleCard key={article.slug} {...normalizeArticle(article)} />)}
+              </div>
+            )}
+          </div>
+        )}
         <div className="space-y-10 sm:space-y-14">
           {renderedSections.map((managed, index) => {
             const slug = managed.category_slug ?? "";
@@ -182,6 +202,8 @@ export default async function HomePage() {
           <EditorialFeatureStrip editorPicks={data.editorPicks} opinion={data.opinion} />
           <RashifalStrip />
           <MediaHighlights reels={data.mediaHighlights.reels} galleries={data.mediaHighlights.galleries} />
+          {showHero && <NewsroomLinks />}
+          <SampleReaderFeedback />
         </div>
       </main>
       <Footer />

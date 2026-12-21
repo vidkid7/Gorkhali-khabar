@@ -2,6 +2,7 @@ import Link from "next/link";
 import { apiClient } from "@/lib/api/client";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { EditorialEmptyState } from "@/components/ui/EditorialEmptyState";
 import { PublicPageHeader } from "@/components/ui/PublicPageHeader";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export default async function LivePage() {
       <main className="public-page-shell mx-auto max-w-5xl">
         <PublicPageHeader title="लाइभ अपडेट" eyebrow="गोर्खाली खबर" />
         {blogs.length === 0 ? (
-          <p className="utility-panel p-6 text-muted">हाल कुनै लाइभ अपडेट उपलब्ध छैन।</p>
+          <div className="mt-8"><EditorialEmptyState title="हाल कुनै लाइभ अपडेट छैन" description="नयाँ कार्यक्रम वा घटनाको लाइभ अपडेट प्रकाशित भएपछि यहाँ देखिन्छ।" action={{ label: "समाचार पढ्नुहोस्", href: "/news" }} /></div>
         ) : (
           <div className="grid gap-5 md:grid-cols-2">
             {blogs.map((blog) => (

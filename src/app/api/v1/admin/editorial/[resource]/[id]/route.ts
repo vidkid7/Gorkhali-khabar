@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse, notFoundResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
 import { sanitizeArticleHtml } from "@/lib/html";
+import { hasValidPlacement, normalizeContentPath } from "@/lib/content-placement";
 import type { ApiResponse } from "@/types";
 import type { Prisma } from "@prisma/client";
 
@@ -15,6 +16,9 @@ const pageSchema = z.object({
   body: z.string().min(1).optional(),
   body_en: z.string().nullable().optional(),
   is_published: z.boolean().optional(),
+  target_path: z.string().trim().max(255).nullable().optional(),
+  placement: z.enum(["before", "after", "footer", "replace"]).nullable().optional(),
+  sort_order: z.number().int().min(0).max(10000).optional(),
 });
 const menuSchema = z.object({
   location: z.string().min(1).max(64).optional(),
@@ -70,6 +74,14 @@ export async function PUT(
     if (resource === "pages") {
       const parsed = pageSchema.safeParse(body);
       if (!parsed.success) return validationFailure(parsed.error);
+      if ("target_path" in parsed.data || "placement" in parsed.data) {
+        const current = await prisma.contentPage.findUnique({ where: { id }, select: { target_path: true, placement: true } });
+        if (!current) return notFoundResponse("पृष्ठ फेला परेन");
+        const path = parsed.data.target_path === undefined ? current.target_path : parsed.data.target_path;
+        const placement = parsed.data.placement === undefined ? current.placement : parsed.data.placement;
+        if (!hasValidPlacement(path, placement)) return NextResponse.json({ success: false, error: "Choose a valid public route and placement." }, { status: 400 });
+        if (parsed.data.target_path !== undefined) parsed.data.target_path = path ? normalizeContentPath(path) : null;
+      }
       const data = {
         ...parsed.data,
         ...(parsed.data.body !== undefined ? { body: sanitizeArticleHtml(parsed.data.body) } : {}),

@@ -54,6 +54,28 @@ describe("article interactions", () => {
     expect(JSON.parse(String(createRequest[1].body))).toEqual({ article_id: "article-1" });
   });
 
+  it("shares the canonical URL with each network and copies the same address", async () => {
+    mocks.authStatus = "unauthenticated";
+    const url = "https://example.test/articles/नयाँ";
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const clipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    try {
+      render(<ArticleActions articleId="test" title="गाउँ & city" url={url} />);
+      for (const platform of ["Facebook", "X", "WhatsApp", "LinkedIn"]) {
+        const anchor = screen.getByRole("link", { name: `Share on ${platform}` });
+        expect(anchor).toHaveAttribute("rel", "noopener noreferrer");
+        expect(decodeURIComponent(anchor.getAttribute("href") ?? "")).toContain(url);
+      }
+      fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+      expect(await screen.findByText("Link copied")).toBeInTheDocument();
+      expect(writeText).toHaveBeenCalledWith(url);
+    } finally {
+      if (clipboard) Object.defineProperty(navigator, "clipboard", clipboard);
+      else Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
+
   it("loads comments and shows the moderation notice after submission", async () => {
     mocks.get.mockResolvedValue({ data: [], total: 0, page: 1, pageSize: 20, totalPages: 1 });
     mocks.post.mockResolvedValue({ id: "pending-comment" });

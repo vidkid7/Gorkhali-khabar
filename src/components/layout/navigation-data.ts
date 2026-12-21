@@ -8,6 +8,13 @@ export type PublicNavItem = {
   label_en?: string | null;
 };
 
+export const READER_NAV_ITEMS: PublicNavItem[] = [
+  { key: "allNews", href: "/news", group: "secondary", label: "सबै समाचार", label_en: "All news" },
+  { key: "readerServices", href: "/services", group: "secondary", label: "पाठक सेवा", label_en: "Services" },
+  { key: "faq", href: "/faq", group: "secondary", label: "बारम्बार सोधिने प्रश्न", label_en: "FAQ" },
+  { key: "contact", href: "/contact", group: "secondary", label: "सम्पर्क", label_en: "Contact" },
+];
+
 export const PUBLIC_NAV_ITEMS: PublicNavItem[] = [
   { key: "home", href: "/", group: "primary" },
   { key: "samachar", href: "/categories/samachar", group: "primary" },
@@ -19,6 +26,7 @@ export const PUBLIC_NAV_ITEMS: PublicNavItem[] = [
   { key: "samaj", href: "/categories/samaj", group: "primary" },
   { key: "manoranjan", href: "/categories/manoranjan", group: "primary" },
   { key: "world", href: "/categories/world", group: "primary" },
+  ...READER_NAV_ITEMS,
   { key: "swasthya", href: "/categories/swasthya", group: "secondary" },
   { key: "shiksha", href: "/categories/shiksha", group: "secondary" },
   { key: "antarrashtriya", href: "/categories/antarrashtriya", group: "secondary" },

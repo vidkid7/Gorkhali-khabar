@@ -36,7 +36,7 @@ export function timeAgo(date: Date | string, language: SupportedLanguage = "ne")
   return formatStableDate(then, language);
 }
 
-function formatStableDate(date: Date, language: SupportedLanguage): string {
+export function formatStableDate(date: Date, language: SupportedLanguage): string {
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const year = date.getUTCFullYear();
   const month = date.getUTCMonth() + 1;

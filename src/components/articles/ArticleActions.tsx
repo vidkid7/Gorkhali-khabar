@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bookmark, Check, Copy, LoaderCircle, Printer, Share2 } from "lucide-react";
+import { Bookmark, Check, LoaderCircle, Printer } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAppAuth } from "@/contexts/AuthContext";
+import { ArticleShare } from "@/components/articles/ArticleShare";
 
 export type ArticleActionsProps = {
   articleId: string;
@@ -52,27 +53,6 @@ export function ArticleActions({ articleId, title, url }: ArticleActionsProps) {
     return () => controller.abort();
   }, [articleId, authStatus, language]);
 
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(url);
-      setFeedback(language === "ne" ? "लिंक कपी भयो" : "Link copied");
-    } catch {
-      setFeedback(language === "ne" ? "लिंक कपी गर्न सकिएन" : "Could not copy link");
-    }
-  };
-
-  const share = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title, url });
-        return;
-      } catch {
-        return;
-      }
-    }
-    await copyLink();
-  };
-
   const toggleBookmark = async () => {
     setPending(true);
     setFeedback(null);
@@ -97,15 +77,16 @@ export function ArticleActions({ articleId, title, url }: ArticleActionsProps) {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2" aria-label={language === "ne" ? "समाचारका कार्यहरू" : "Article actions"}>
+    <>
+      <ArticleShare title={title} url={url} />
+      <div className="article-share__tools flex flex-wrap items-center gap-2" role="group" aria-label={language === "ne" ? "समाचारका कार्यहरू" : "Article actions"}>
       <button type="button" onClick={toggleBookmark} disabled={pending || checkingSaved || authStatus === "loading"} className="btn-secondary inline-flex items-center gap-2" aria-pressed={saved}>
         {pending || checkingSaved ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : saved ? <Check className="h-4 w-4" aria-hidden="true" /> : <Bookmark className="h-4 w-4" aria-hidden="true" />}
         <span>{saved ? (language === "ne" ? "सुरक्षित" : "Saved") : t("common.bookmarks")}</span>
       </button>
-      <button type="button" onClick={share} className="btn-secondary inline-flex items-center gap-2"><Share2 className="h-4 w-4" aria-hidden="true" /><span>{t("common.share")}</span></button>
-      <button type="button" onClick={copyLink} className="btn-secondary inline-flex items-center gap-2"><Copy className="h-4 w-4" aria-hidden="true" /><span>{feedback?.includes("cop") || feedback?.includes("कपी") ? feedback : t("common.copyLink")}</span></button>
       <button type="button" onClick={() => window.print()} className="btn-secondary inline-flex items-center gap-2"><Printer className="h-4 w-4" aria-hidden="true" /><span>{t("common.print")}</span></button>
-      {feedback && !feedback.includes("cop") && !feedback.includes("कपी") ? <span className="w-full text-xs text-muted" role="status">{feedback}</span> : null}
-    </div>
+      {feedback ? <span className="w-full text-xs text-muted" role="status">{feedback}</span> : null}
+      </div>
+    </>
   );
 }

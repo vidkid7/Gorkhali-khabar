@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useAppAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { formatStableDate } from "@/lib/utils";
 import { formatNepaliDate } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useSiteConfig } from "@/contexts/SiteConfigContext";
@@ -12,8 +13,9 @@ import { WeatherWidget } from "@/components/widgets/WeatherWidget";
 import { usePathname, useRouter } from "next/navigation";
 import { adminPath } from "@/lib/admin-path";
 import { User as UserIcon, LogIn, UserPlus } from "lucide-react";
+import { ManagedContent } from "@/components/public/ManagedContent";
 import { BrandWordmark } from "@/components/layout/BrandWordmark";
-import { getPublicNavItems, PUBLIC_NAV_ITEMS } from "@/components/layout/navigation-data";
+import { getPublicNavItems, PUBLIC_NAV_ITEMS, READER_NAV_ITEMS } from "@/components/layout/navigation-data";
 
 /* ─── Navigation Data ─────────────────────────────────────────────────── */
 
@@ -111,6 +113,7 @@ export function Header() {
   const mainNav = navItems.filter((item) => item.group === "primary");
   const specialNav = navItems.filter((item) => item.group === "service");
   const visibleMainNav = mainNav.slice(0, 6);
+  const drawerHrefs = new Set([...READER_NAV_ITEMS, ...mainNav, ...specialNav].map((item) => item.href));
   const overflowNav = [
     ...mainNav.slice(6),
     ...navItems.filter((item) => item.group === "secondary"),
@@ -218,12 +221,13 @@ export function Header() {
         <div style={{ height: 3, background: "var(--solid-accent)" }} />
         <div className="site-container flex min-h-[38px] items-center justify-between gap-2 sm:gap-4">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3 text-[10px] sm:text-xs text-muted" style={{ fontFamily: "var(--font-latin)" }}>
-            <span className="truncate">
-              {today
-                ? language === "ne"
-                  ? formatNepaliDate(today)
-                  : today.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })
-                : "\u00A0"}
+            <span className="min-w-0 whitespace-nowrap">
+              {!today ? "\u00A0" : language === "ne" ? formatNepaliDate(today) : (
+                <>
+                  <span className="sm:hidden">{formatStableDate(today, "en")}</span>
+                  <span className="hidden sm:inline">{today.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</span>
+                </>
+              )}
             </span>
             <div id="weather" className="scroll-mt-32">
               <WeatherWidget />
@@ -435,6 +439,7 @@ export function Header() {
         </div>
       </div>
     </header>
+    <ManagedContent placement="before" />
 
     {/* ══════════ USER MENU DROPDOWN (portal — escapes header overflow clip) ══════════ */}
     {mounted && userMenuOpen && session?.user && userMenuPos && createPortal(
@@ -505,19 +510,20 @@ export function Header() {
               </form>
             </div>
 
-            {/* Mobile main nav (lg:hidden) */}
-            <div className="lg:hidden border-b border-border py-1">
+            <div className="min-h-0 flex-1 overflow-y-auto py-2">
+              <p className="px-4 pb-1 pt-2 text-[10px] font-bold uppercase text-muted">{language === "ne" ? "पाठक सेवा" : "Reader services"}</p>
+              {READER_NAV_ITEMS.map((item) => (
+                <Link key={item.key} href={item.href} className="block px-4 py-2.5 text-sm font-medium text-foreground hover:bg-surface-alt hover:text-accent" onClick={() => setSidebarOpen(false)} aria-current={isNavActive(item.href) ? "page" : undefined}>
+                  {navLabel(item)}
+                </Link>
+              ))}
               <p className="px-4 pb-1 pt-2 text-[10px] font-bold uppercase text-muted">{t("nav.topics")}</p>
               {mainNav.map((item) => (
                 <Link key={item.key} href={item.href} className="block px-4 py-2.5 text-sm font-medium text-foreground hover:bg-surface-alt hover:text-accent" onClick={() => setSidebarOpen(false)} aria-current={isNavActive(item.href) ? "page" : undefined}>
                   {navLabel(item)}
                 </Link>
               ))}
-            </div>
-
-            {/* Category list with icons */}
-            <div className="flex-1 overflow-y-auto py-2">
-              {SIDEBAR_ITEMS.map((item, idx) => (
+              {SIDEBAR_ITEMS.filter((item) => !drawerHrefs.has(item.href)).map((item, idx) => (
                 <Link
                   key={`${item.key}-${idx}`}
                   href={item.href}

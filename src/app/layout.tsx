@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Serif_Devanagari, Noto_Sans_Devanagari, DM_Sans } from "next/font/google";
+import { Noto_Serif_Devanagari, Noto_Sans_Devanagari, DM_Sans, Newsreader } from "next/font/google";
 import "./globals.css";
 import "./editorial.css";
 import { Providers } from "@/components/layout/Providers";
@@ -17,6 +17,13 @@ const notoSerifDevanagari = Noto_Serif_Devanagari({
 const notoSansDevanagari = Noto_Sans_Devanagari({
   variable: "--font-nepali",
   subsets: ["devanagari", "latin"],
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  axes: ["opsz"],
   display: "swap",
 });
 
@@ -96,7 +103,7 @@ export default function RootLayout({
     <html
       lang="ne"
       data-scroll-behavior="smooth"
-      className={`${notoSerifDevanagari.variable} ${notoSansDevanagari.variable} ${dmSans.variable} h-full antialiased`}
+      className={`${notoSerifDevanagari.variable} ${notoSansDevanagari.variable} ${dmSans.variable} ${newsreader.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

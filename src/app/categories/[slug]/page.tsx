@@ -127,7 +127,7 @@ export default async function CategoryArchivePage({
           ) : (
             <div className="space-y-6">
               <CategoryDiscovery articles={articles} activeSlug={slug} accentColor={category.color ?? "#07579B"} />
-              <EditorialEmptyState title="कुनै समाचार भेटिएन" description="अर्को विषय वा पछिल्लो समाचार हेर्नुहोस्।" action={{ label: "गृहपृष्ठमा फर्कनुहोस्", href: "/" }} />
+              <EditorialEmptyState title="कुनै समाचार भेटिएन" description="अर्को विषय वा पछिल्लो समाचार हेर्नुहोस्।" action={{ label: "समाचार पढ्नुहोस्", href: "/news" }} />
             </div>
           )}
         </div>

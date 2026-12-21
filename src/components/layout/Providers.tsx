@@ -1,5 +1,6 @@
 "use client";
 
+import { ManagedContentProvider } from "@/components/public/ManagedContent";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { SiteConfigProvider } from "@/contexts/SiteConfigContext";
@@ -16,7 +17,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <LanguageProvider>
             <SiteConfigProvider>
               <OfflineIndicator />
-              {children}
+              <ManagedContentProvider>{children}</ManagedContentProvider>
               <MobileBottomNav />
             </SiteConfigProvider>
           </LanguageProvider>

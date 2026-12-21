@@ -37,7 +37,8 @@ describe("admin article form labels", () => {
     expect(screen.getByLabelText("Title (English)")).toBeInTheDocument();
     expect(screen.getByLabelText("Slug")).toBeInTheDocument();
     expect(screen.getByLabelText("Excerpt")).toBeInTheDocument();
-    expect(screen.getByLabelText("Content")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Content (Nepali)" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Content (English)" })).toBeInTheDocument();
     expect(screen.getByLabelText("AI Summary")).toBeInTheDocument();
     expect(screen.getByLabelText("Status")).toBeInTheDocument();
     expect(screen.getByLabelText("Category")).toBeInTheDocument();

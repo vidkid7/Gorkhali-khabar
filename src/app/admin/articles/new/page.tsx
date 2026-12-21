@@ -1,6 +1,8 @@
 "use client";
 
-import { mediaUploadError, uploadMediaFile } from "@/lib/upload-media-client";
+import { RichEditor } from "@/components/admin/RichEditor";
+import { MediaPicker } from "@/components/admin/MediaPicker";
+import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -34,14 +36,15 @@ export default function NewArticlePage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [loadError, setLoadError] = useState("");
-  const [uploadMessage, setUploadMessage] = useState("");
 
   const [form, setForm] = useState({
     title: "",
     title_en: "",
     slug: "",
     excerpt: "",
+    excerpt_en: "",
     content: "",
+    content_en: "",
     category_id: "",
     tag_ids: [] as string[],
     featured_image: "",
@@ -101,6 +104,11 @@ export default function NewArticlePage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!form.content.trim()) {
+      setError("Enter the Nepali article body before saving.");
+      document.getElementById("article-content-ne")?.focus();
+      return;
+    }
     setSubmitting(true);
     setError("");
 
@@ -147,7 +155,7 @@ export default function NewArticlePage() {
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main content - 2 cols */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="min-w-0 lg:col-span-2 space-y-4">
             <div className="card p-5 space-y-4">
               <div>
                 <label htmlFor="article-title-ne" className="block text-sm font-medium mb-1">Title (Nepali)</label>
@@ -196,20 +204,14 @@ export default function NewArticlePage() {
                 />
               </div>
               <div>
-                <label htmlFor="article-content" className="block text-sm font-medium mb-1">Content</label>
-                <textarea
-                  id="article-content"
-                  value={form.content}
-                  onChange={(e) => updateField("content", e.target.value)}
-                  rows={15}
-                  className="w-full px-3 py-2 rounded-md text-sm"
-                  style={inputStyle}
-                  required
-                />
-                <p className="text-xs mt-1" style={{ color: "var(--muted)" }}>
-                  {wordCount} words · ~{readingTime} min read
-                </p>
+                <label htmlFor="article-excerpt-en" className="block text-sm font-medium mb-1">Excerpt (English)</label>
+                <textarea id="article-excerpt-en" value={form.excerpt_en} onChange={(event) => updateField("excerpt_en", event.target.value)} rows={2} className="site-field" />
               </div>
+              <div>
+                <RichEditor id="article-content-ne" label="Content (Nepali)" value={form.content} onChange={(html) => updateField("content", html)} />
+                <p className="mt-2 text-sm text-muted">{wordCount} words · ~{readingTime} min</p>
+              </div>
+              <RichEditor id="article-content-en" label="Content (English)" value={form.content_en} onChange={(html) => updateField("content_en", html)} />
               <div>
                 <label htmlFor="article-ai-summary" className="block text-sm font-medium mb-1">AI Summary</label>
                 <textarea
@@ -284,40 +286,23 @@ export default function NewArticlePage() {
               </div>
               <div>
                 <label htmlFor="article-featured-image" className="block text-sm font-medium mb-1">Featured Image</label>
-                <div className="flex gap-2">
-                  <input
-                    id="article-featured-image"
-                    type="text"
-                    value={form.featured_image}
-                    onChange={(e) => updateField("featured_image", e.target.value)}
-                    className="flex-1 px-3 py-2 rounded-md text-sm"
-                    style={inputStyle}
-                    placeholder="https://..."
-                  />
-                  <label className="btn-secondary !py-2 !px-3 text-xs cursor-pointer whitespace-nowrap">
-                    Upload
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={async (e) => {
-                        const file = e.target.files?.[0];
-                        if (!file) return;
-                        setUploadMessage("Uploading featured image…");
-                        try {
-                          const media = await uploadMediaFile(file, "featured image");
-                          updateField("featured_image", media.url);
-                          setUploadMessage("Featured image uploaded successfully.");
-                        } catch (error) {
-                          setUploadMessage(mediaUploadError(error, "Network error while uploading featured image."));
-                        } finally {
-                          e.target.value = "";
-                        }
-                      }}
-                    />
-                  </label>
+                <input
+                  id="article-featured-image"
+                  type="text"
+                  value={form.featured_image}
+                  onChange={(event) => updateField("featured_image", event.target.value)}
+                  className="site-field"
+                  placeholder="https://…"
+                />
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <MediaPicker buttonText="Choose featured image" onSelect={(asset) => updateField("featured_image", asset.url)} />
+                  {form.featured_image && <button type="button" className="editor-tool" onClick={() => updateField("featured_image", "")}>Remove featured image</button>}
                 </div>
-                {uploadMessage && <p role="status" className="mt-2 text-xs" style={{ color: "var(--muted)" }}>{uploadMessage}</p>}
+                {form.featured_image && (
+                  <div className="relative mt-3 aspect-[16/9] overflow-hidden rounded-md bg-surface-alt">
+                    <ImageWithFallback src={form.featured_image} alt="Featured image preview" fill className="object-cover" sizes="(max-width: 1024px) 70vw, 26vw" />
+                  </div>
+                )}
               </div>
               <div>
                 <label className="flex items-center gap-2 cursor-pointer">

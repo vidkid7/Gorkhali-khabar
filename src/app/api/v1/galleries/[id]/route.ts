@@ -1,18 +1,38 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
+import { z } from "zod";
+import { isEditorialUrl } from "@/lib/editor-media";
 import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
 import { findPublicGallery } from "@/lib/public-detail-data";
 import type { ApiResponse } from "@/types";
 
+const photoSchema = z.object({
+  url: z.string().trim().min(1).max(255).refine((value) => isEditorialUrl(value)),
+  caption: z.string().max(2000).nullish(),
+  caption_en: z.string().max(2000).nullish(),
+  sort_order: z.number().int().min(0).max(10000).optional(),
+});
+const orderedGalleryImages = { orderBy: [{ sort_order: "asc" }, { id: "asc" }] } satisfies Prisma.Gallery$imagesArgs;
+
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
 
-    const gallery = await findPublicGallery({ id });
+    const manage = request.nextUrl.searchParams.get("manage") === "true";
+    if (manage) {
+      const { error } = await requireRole(["ADMIN"]);
+      if (error === "unauthorized") return unauthorizedResponse();
+      if (error === "forbidden") return forbiddenResponse();
+    }
+
+    const gallery = manage
+      ? await prisma.gallery.findUnique({ where: { id }, include: { images: orderedGalleryImages } })
+      : await findPublicGallery({ id });
 
     if (!gallery) {
       return NextResponse.json<ApiResponse>(
@@ -59,7 +79,7 @@ export async function PUT(
     }
 
     const body = await request.json();
-    const updateData: Record<string, unknown> = {};
+    const updateData: Prisma.GalleryUpdateInput = {};
 
     if (body.title !== undefined) updateData.title = body.title;
     if (body.title_en !== undefined) updateData.title_en = body.title_en;
@@ -68,18 +88,19 @@ export async function PUT(
     if (body.is_active !== undefined) updateData.is_active = body.is_active;
 
     if (body.images !== undefined) {
-      await prisma.galleryImage.deleteMany({ where: { gallery_id: id } });
-      if (body.images.length > 0) {
-        await prisma.galleryImage.createMany({
-          data: body.images.map((img: { url: string; caption?: string; caption_en?: string; sort_order?: number }, i: number) => ({
-            gallery_id: id,
-            url: img.url,
-            caption: img.caption || null,
-            caption_en: img.caption_en || null,
-            sort_order: img.sort_order ?? i,
-          })),
-        });
+      const images = z.array(photoSchema).safeParse(body.images);
+      if (!images.success) {
+        return NextResponse.json({ success: false, error: "Each photo needs a valid URL and a caption under 2,000 characters." }, { status: 400 });
       }
+      updateData.images = {
+        deleteMany: {},
+        create: images.data.map((photo, index) => ({
+          url: photo.url,
+          caption: photo.caption || null,
+          caption_en: photo.caption_en || null,
+          sort_order: photo.sort_order ?? index,
+        })),
+      };
     }
 
     const gallery = await prisma.gallery.update({

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useState } from "react";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { LightboxViewer } from "@/components/gallery/LightboxViewer";
@@ -8,15 +9,18 @@ interface GalleryImage {
   id: string;
   url: string;
   caption?: string | null;
+  caption_en?: string | null;
 }
 
 export function GalleryImages({ images }: { images: GalleryImage[] }) {
+  const { language } = useLanguage();
+  const localized = images.map((image) => ({ ...image, caption: language === "en" ? image.caption_en || image.caption : image.caption }));
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   return (
     <>
       <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4">
-        {images.map((img, idx) => (
+        {localized.map((img, idx) => (
           <button
             key={img.id}
             onClick={() => setLightboxIndex(idx)}
@@ -40,7 +44,7 @@ export function GalleryImages({ images }: { images: GalleryImage[] }) {
       </div>
       {lightboxIndex !== null && (
         <LightboxViewer
-          images={images}
+          images={localized}
           initialIndex={lightboxIndex}
           onClose={() => setLightboxIndex(null)}
         />

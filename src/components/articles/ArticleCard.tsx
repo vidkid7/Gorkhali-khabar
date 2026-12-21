@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toNepaliDigits } from "@/contexts/LanguageContext";
 import { publicArticlePath } from "@/lib/public-articles";
-import { timeAgo as sharedTimeAgo, getInitials } from "@/lib/utils";
+import { timeAgo as sharedTimeAgo, formatStableDate, getInitials } from "@/lib/utils";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { Clock3, Eye, MessageSquare } from "lucide-react";
 import { getCategoryColorWithFallback } from "@/lib/utils";
@@ -24,6 +24,7 @@ interface ArticleCardProps {
   };
   author: { name?: string | null };
   reading_time?: number | null;
+  calendarDate?: boolean;
   published_at?: string | Date | null;
   view_count?: number;
   comment_count?: number;
@@ -55,14 +56,19 @@ function CategoryLabel({ color, name, inverse = false, slug }: { color: string; 
 export function ArticleCard({
   slug, title, title_en, excerpt, excerpt_en, featured_image,
   category, author, reading_time, published_at, view_count = 0,
-  comment_count = 0, variant = "default",
+  comment_count = 0, variant = "default", calendarDate = false,
 }: ArticleCardProps) {
   const { language } = useLanguage();
 
   const displayTitle = language === "en" && title_en ? title_en : title;
   const displayExcerpt = language === "en" && excerpt_en ? excerpt_en : excerpt;
   const catName = language === "en" && category.name_en ? category.name_en : category.name;
-  const timeStr = published_at ? sharedTimeAgo(new Date(published_at), language) : null;
+  const date = published_at ? new Date(published_at) : null;
+  const timeStr = date && Number.isFinite(date.getTime())
+    ? calendarDate
+      ? formatStableDate(date, language)
+      : sharedTimeAgo(date, language)
+    : null;
 
   if (variant === "horizontal") {
     return (
@@ -168,11 +174,11 @@ export function ArticleCard({
             </span>
           )}
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            {timeStr && (
-              <span className="flex items-center gap-1">
+            {timeStr && date && (
+              <time dateTime={date.toISOString()} className="flex items-center gap-1">
                 <Clock3 className="h-3 w-3" aria-hidden="true" />
                 {timeStr}
-              </span>
+              </time>
             )}
             {view_count > 0 && (
               <span className="flex items-center gap-1">

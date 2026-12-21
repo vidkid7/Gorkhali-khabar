@@ -1,5 +1,6 @@
 "use client";
 
+import { GalleryPhotoEditor } from "@/components/admin/GalleryPhotoEditor";
 import { mediaUploadError, uploadMediaFile } from "@/lib/upload-media-client";
 
 import { useRef, useState, useEffect } from "react";
@@ -31,6 +32,7 @@ export default function AdminGalleriesPage() {
   const [coverImage, setCoverImage] = useState("");
 
   // Edit
+  const [photoGallery, setPhotoGallery] = useState<GalleryData | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editActive, setEditActive] = useState(true);
@@ -220,6 +222,7 @@ export default function AdminGalleriesPage() {
                         className="px-2 py-1 rounded text-xs font-medium" style={{ background: "var(--accent)", color: "#fff" }}>
                         Edit
                       </button>
+                      <button type="button" className="editor-tool text-xs" onClick={() => setPhotoGallery(g)}>Photos</button>
                       <button onClick={() => deleteGallery(g.id)}
                         className="px-2 py-1 rounded text-xs font-medium" style={{ background: "#dc2626", color: "#fff" }}>
                         Delete
@@ -235,6 +238,17 @@ export default function AdminGalleriesPage() {
           </tbody>
         </table>
       </div>
+      {photoGallery && <GalleryPhotoEditor
+        key={photoGallery.id}
+        id={photoGallery.id}
+        title={photoGallery.title}
+        onClose={() => setPhotoGallery(null)}
+        onSaved={() => {
+          setMessage("Gallery photos updated!");
+          setPhotoGallery(null);
+          void loadGalleries();
+        }}
+      />}
     </div>
   );
 }

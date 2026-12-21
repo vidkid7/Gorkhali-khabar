@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { articleSchema } from "@/lib/validations";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
-import { sanitizeArticleHtml } from "@/lib/html";
+import { sanitizeArticleHtml, hasArticleBody } from "@/lib/html";
 import { buildPublicArticleWhere } from "@/lib/public-articles";
 import { publicArticleListSelect } from "@/lib/public-detail-data";
 import { cacheDel } from "@/lib/redis";
@@ -94,6 +94,9 @@ export async function POST(request: NextRequest) {
     // Sanitize HTML content to prevent XSS
     if (articleData.content) {
       articleData.content = sanitizeArticleHtml(articleData.content);
+      if (!hasArticleBody(articleData.content)) {
+        return NextResponse.json({ success: false, error: "Add text, an image, or a video to the article body." }, { status: 400 });
+      }
     }
     if (articleData.content_en) {
       articleData.content_en = sanitizeArticleHtml(articleData.content_en);

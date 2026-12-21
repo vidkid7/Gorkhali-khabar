@@ -41,7 +41,7 @@ export default async function WebStoriesPage() {
             </div>
           </div>
         </Link>)}
-      </div> : <div className="mt-8"><EditorialEmptyState title="कुनै वेब स्टोरी छैन" description="प्रकाशित वेब स्टोरीहरू यहाँ देखिनेछन्।" action={{ label: "गृहपृष्ठमा फर्कनुहोस्", href: "/" }} /></div>}
+      </div> : <div className="mt-8"><EditorialEmptyState title="कुनै वेब स्टोरी छैन" description="प्रकाशित वेब स्टोरीहरू यहाँ देखिनेछन्।" action={{ label: "समाचार पढ्नुहोस्", href: "/news" }} /></div>}
     </main>
     <Footer />
   </>;

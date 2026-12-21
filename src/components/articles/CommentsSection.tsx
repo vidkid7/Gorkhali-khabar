@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { LoaderCircle, MessageCircle, Send } from "lucide-react";
 import { useAppAuth } from "@/contexts/AuthContext";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { formatStableDate } from "@/lib/utils";
+import { useLanguage, toNepaliDigits } from "@/contexts/LanguageContext";
 import { apiClient, ApiError } from "@/lib/api/client";
 
 type CommentItem = {
@@ -25,7 +26,7 @@ function CommentCard({
   depth = 0,
 }: {
   comment: CommentItem;
-  language: string;
+  language: "ne" | "en";
   onReply: (comment: CommentItem) => void;
   depth?: number;
 }) {
@@ -33,11 +34,7 @@ function CommentCard({
   const date = new Date(comment.created_at);
   const dateLabel = Number.isNaN(date.getTime())
     ? ""
-    : date.toLocaleDateString(language === "ne" ? "ne-NP" : "en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      });
+    : formatStableDate(date, language);
 
   return (
     <li className={depth > 0 ? "ml-5 border-l border-border pl-4 sm:ml-8" : ""}>
@@ -155,7 +152,7 @@ export function CommentsSection({ articleId }: { articleId: string }) {
   };
 
   const commentText = language === "ne" ? "टिप्पणी" : "comments";
-  const commentCount = language === "ne" ? total.toLocaleString("ne-NP") : total;
+  const commentCount = language === "ne" ? toNepaliDigits(total) : total;
 
   return (
     <section id="comments" aria-labelledby="article-comments-heading" className="scroll-mt-24 border-t border-border pt-6">
@@ -199,7 +196,7 @@ export function CommentsSection({ articleId }: { articleId: string }) {
           className="w-full resize-y rounded-xl border border-border bg-surface px-4 py-3 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:opacity-60"
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs text-muted">{language === "ne" ? `${content.length.toLocaleString("ne-NP")} / २०००` : `${content.length} / 2000`}</span>
+          <span className="text-xs text-muted">{language === "ne" ? `${toNepaliDigits(content.length)} / २०००` : `${content.length} / 2000`}</span>
           <button type="submit" disabled={submitting || !content.trim() || authStatus === "loading"} className="btn-primary inline-flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-60">
             {submitting ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Send className="h-4 w-4" aria-hidden="true" />}
             {t("article.submitComment")}

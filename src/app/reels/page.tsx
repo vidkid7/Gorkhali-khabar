@@ -55,7 +55,7 @@ export default async function ReelsPage({ searchParams }: PageProps) {
             ))}
           </div>
         ) : (
-          <div className="mt-8"><EditorialEmptyState title="कुनै रिल भेटिएन" description="नयाँ छोटो भिडियोहरू यहाँ देखिनेछन्।" action={{ label: "गृहपृष्ठमा फर्कनुहोस्", href: "/" }} /></div>
+          <div className="mt-8"><EditorialEmptyState title="कुनै रिल भेटिएन" description="नयाँ छोटो भिडियोहरू यहाँ देखिनेछन्।" action={{ label: "समाचार पढ्नुहोस्", href: "/news" }} /></div>
         )}
 
         {totalPages > 1 && (

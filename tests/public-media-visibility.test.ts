@@ -7,6 +7,7 @@ const db = vi.hoisted(() => ({
   galleryList: vi.fn(),
   galleryCount: vi.fn(),
   galleryDetail: vi.fn(),
+  galleryUpdate: vi.fn(),
   reelList: vi.fn(),
   reelCount: vi.fn(),
   reelDetail: vi.fn(),
@@ -17,22 +18,25 @@ const db = vi.hoisted(() => ({
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    gallery: { findMany: db.galleryList, count: db.galleryCount, findUnique: db.galleryDetail },
+    gallery: { findMany: db.galleryList, count: db.galleryCount, findUnique: db.galleryDetail, update: db.galleryUpdate },
     reel: { findMany: db.reelList, count: db.reelCount, findUnique: db.reelDetail },
     liveBlog: { findMany: db.blogList, findFirst: db.blogDetail },
   },
 }));
 vi.mock("@/lib/auth-helpers", () => ({
   requireRole: db.requireRole,
+  unauthorizedResponse: () => new Response(null, { status: 401 }),
+  forbiddenResponse: () => new Response(null, { status: 403 }),
   notFoundResponse: () => new Response(null, { status: 404 }),
 }));
 vi.mock("@/lib/audit", () => ({ auditLog: vi.fn() }));
+vi.mock("@/contexts/LanguageContext", () => ({ useLanguage: () => ({ language: "ne" }) }));
 vi.mock("@/components/layout/Header", () => ({ Header: () => null }));
 vi.mock("@/components/layout/Footer", () => ({ Footer: () => null }));
 
 import GallerySlugPage from "@/app/galleries/[slug]/page";
 import { GET as listGalleries } from "@/app/api/v1/galleries/route";
-import { GET as galleryById } from "@/app/api/v1/galleries/[id]/route";
+import { GET as galleryById, PUT as updateGallery } from "@/app/api/v1/galleries/[id]/route";
 import { GET as galleryBySlug } from "@/app/api/v1/galleries/slug/[slug]/route";
 import { GET as listReels } from "@/app/api/v1/reels/route";
 import { GET as reelById } from "@/app/api/v1/reels/[id]/route";
@@ -103,6 +107,33 @@ describe("public demo media visibility", () => {
     db.galleryDetail.mockResolvedValueOnce({ cover_image: cover, images: [photo] });
     const detail = await galleryBySlug(request("galleries/slug/real"), { params: Promise.resolve({ slug: "real" }) });
     expect((await detail.json()).data).toMatchObject({ cover_image: photo.url, images: [photo], _count: { images: 1 } });
+  });
+
+  it("lets only administrators load all gallery photos and atomically replaces photos on save", async () => {
+    const params = { params: Promise.resolve({ id: "g1" }) };
+    const readonly = await galleryById(request("galleries/g1?manage=true"), params);
+    expect(readonly.status).toBe(401);
+    expect(db.galleryDetail).not.toHaveBeenCalled();
+
+    const gallery = { id: "g1", title: "Gallery", is_active: false, images: [] };
+    db.requireRole.mockResolvedValue({ error: null, session: { user: { id: "admin" } } });
+    db.galleryDetail.mockResolvedValue(gallery);
+    expect((await galleryById(request("galleries/g1?manage=true"), params)).status).toBe(200);
+    expect(db.galleryDetail).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "g1" } }));
+
+    const update = (images: unknown[]) => updateGallery(new NextRequest("http://localhost/api/v1/galleries/g1", {
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images }),
+    }), params);
+    expect((await update([{ url: "javascript:invalid" }])).status).toBe(400);
+    expect(db.galleryUpdate).not.toHaveBeenCalled();
+
+    const photo = { url: "/images/photo.webp", caption: "साँझ", caption_en: "Evening" };
+    db.galleryUpdate.mockResolvedValue({ ...gallery, images: [photo] });
+    expect((await update([photo])).status).toBe(200);
+    expect(db.galleryUpdate).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: "g1" },
+      data: { images: { deleteMany: {}, create: [{ ...photo, sort_order: 0 }] } },
+    }));
   });
 
   it("returns a server-side 404 for an unavailable gallery", async () => {

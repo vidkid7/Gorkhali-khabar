@@ -12,9 +12,18 @@ export function splitHtmlAtParagraph(html: string): {
   beforeAd: string;
   afterAd: string;
 } {
-  const boundaries = Array.from(html.matchAll(/<\/p\s*>/gi), (match) => (
-    (match.index ?? 0) + match[0].length
-  ));
+  const boundaries: number[] = [];
+  const voidTags = new Set(["img", "br", "source", "hr", "wbr"]);
+  let depth = 0;
+  // Sanitized article HTML can contain paragraphs nested in quotes, lists and tables.
+  for (const tag of html.matchAll(/<(\/?)([a-z][\w-]*)(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi)) {
+    const name = tag[2].toLowerCase();
+    if (voidTags.has(name)) continue;
+    if (tag[1]) {
+      depth = Math.max(0, depth - 1);
+      if (name === "p" && depth === 0) boundaries.push((tag.index ?? 0) + tag[0].length);
+    } else if (!tag[0].endsWith("/>")) depth++;
+  }
 
   if (boundaries.length < 2) {
     return { beforeAd: html, afterAd: "" };

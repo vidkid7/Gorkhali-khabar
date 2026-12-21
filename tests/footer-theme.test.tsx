@@ -27,7 +27,8 @@ vi.mock("@/contexts/SiteConfigContext", () => ({
   }),
 }));
 
-vi.mock("@/components/layout/navigation-data", () => ({
+vi.mock("@/components/layout/navigation-data", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/components/layout/navigation-data")>(),
   getPublicNavItems: vi.fn().mockResolvedValue([]),
 }));
 
@@ -40,6 +41,7 @@ describe("Footer theme", () => {
 
     expect(screen.getByRole("contentinfo")).toHaveClass("bg-footer-bg", "text-footer-text");
     expect(screen.getByRole("region", { name: "News alerts" })).toHaveClass("bg-footer-bg");
+    expect(screen.getByRole("link", { name: /^Contact$/ })).toHaveAttribute("href", "/contact");
     expect(document.querySelector(".site-footer__main")).toHaveClass("bg-footer-bg");
   });
 });

@@ -143,7 +143,7 @@ export default async function ArticlePage({ params }: Props) {
             word_count={article.word_count}
             view_count={article.view_count}
             published_at={article.published_at}
-            slug={article.slug}
+            canonicalShareUrl={canonicalUrl(publicArticlePath(article.slug))}
           />
           <aside className="mx-auto w-full max-w-[300px] lg:sticky lg:top-28">
             <AdSlot position="SIDEBAR" compactLabel />
