@@ -21,12 +21,15 @@ vi.mock("@/contexts/LanguageContext", () => ({
 vi.mock("@/contexts/AuthContext", () => ({
   useAppAuth: () => ({ status: mocks.authStatus, data: mocks.session }),
 }));
+vi.mock("@/contexts/SiteConfigContext", () => ({ useSiteConfig: () => ({ config: {} }) }));
+vi.mock("@/components/ads/AdSlot", () => ({ AdSlot: () => null }));
 vi.mock("@/lib/api/client", () => ({
   apiClient: { get: mocks.get, post: mocks.post },
   ApiError: class ApiError extends Error { status = 500; },
 }));
 
 import { ArticleActions } from "@/components/articles/ArticleActions";
+import { ArticleContent } from "@/components/articles/ArticleContent";
 import { CommentsSection } from "@/components/articles/CommentsSection";
 
 describe("article interactions", () => {
@@ -37,6 +40,23 @@ describe("article interactions", () => {
     mocks.authStatus = "authenticated";
     mocks.session = { user: { id: "user-1", name: "Reader", email: "reader@example.com", image: null, role: "READER", email_verified: "2026-01-01", session_version: 0 } };
     vi.unstubAllGlobals();
+  });
+
+  it("submits article views with a JSON body", async () => {
+    mocks.authStatus = "unauthenticated";
+    mocks.get.mockResolvedValue({ data: [], total: 0, page: 1, pageSize: 20, totalPages: 1 });
+    mocks.post.mockResolvedValue({});
+    render(<ArticleContent
+      articleId="article-1"
+      title="Article"
+      content="<p>Article body.</p>"
+      category={{ name: "News", slug: "news", color: "#b71c1c" }}
+      author={{ name: "Reporter" }}
+      tags={[]}
+      view_count={0}
+      canonicalShareUrl="https://example.test/articles/article"
+    />);
+    await waitFor(() => expect(mocks.post).toHaveBeenCalledWith("/api/v1/articles/article-1/view", {}));
   });
 
   it("loads saved state and posts the bookmark API's snake-case field", async () => {

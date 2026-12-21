@@ -60,7 +60,7 @@ export function ArticleContent({
   const { config } = useSiteConfig();
 
   useEffect(() => {
-    void apiClient.post(`/api/v1/articles/${encodeURIComponent(articleId)}/view`, undefined).catch(() => {});
+    void apiClient.post(`/api/v1/articles/${encodeURIComponent(articleId)}/view`, {}).catch(() => {});
   }, [articleId]);
 
   const displayTitle = language === "en" && title_en ? title_en : title;
