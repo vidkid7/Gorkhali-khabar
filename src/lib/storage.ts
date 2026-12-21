@@ -96,7 +96,7 @@ class CloudinaryProvider implements StorageProvider {
 
   async delete(_url: string, publicId?: string, resourceType: "image" | "video" | "raw" = "image"): Promise<void> {
     // Only delete assets whose public ID was saved with the app's media record.
-    if (publicId) await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
+    if (publicId) await cloudinary.uploader.destroy(publicId, { resource_type: resourceType, invalidate: true });
   }
 
   getPublicUrl(url: string): string {
