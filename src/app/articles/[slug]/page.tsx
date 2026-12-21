@@ -3,7 +3,7 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import { unstable_cache } from "next/cache";
 import type { Metadata } from "next";
-import { apiClient } from "@/lib/api/client";
+import { ApiError, apiClient } from "@/lib/api/client";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ArticleCard } from "@/components/articles/ArticleCard";
@@ -43,13 +43,16 @@ type ArticleDetail = {
   tags: { name: string; name_en?: string | null; slug: string }[];
 };
 
-const getArticle = cache(unstable_cache(async (slug: string) => {
+// Admin writes can run on a different host from this page. Check the article's
+// current visibility on each request and share it only within this render.
+const getArticle = cache(async (slug: string) => {
   try {
-    return await apiClient.get<ArticleDetail>(`/api/v1/articles/slug/${encodeURIComponent(slug)}`);
-  } catch {
-    return null;
+    return await apiClient.get<ArticleDetail>(`/api/v1/articles/slug/${encodeURIComponent(slug)}`, { cache: "no-store" });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
   }
-}, ["public-article-detail-v2"], { revalidate: 30, tags: ["public-articles"] }));
+});
 
 const getRelatedArticles = unstable_cache(async (categorySlug: string, excludeId: string) => {
   try {
