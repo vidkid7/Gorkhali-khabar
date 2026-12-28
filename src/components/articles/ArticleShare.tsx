@@ -29,7 +29,7 @@ export function ArticleShare({ title, titleEn, url }: { title: string; titleEn?:
     <div className="article-share">
       <span className="article-share__label">{ne ? "सेयर गर्नुहोस्" : "Share"}</span>
       {(Object.keys(destinations) as Array<keyof typeof destinations>).map((name) => (
-        <a className="article-share__icon" key={name} href={destinations[name]} target="_blank" rel="noopener noreferrer" aria-label={ne ? `${name} मा सेयर गर्नुहोस्` : `Share on ${name}`} title={name}>
+        <a className="article-share__icon" key={name} data-network={name} href={destinations[name]} target="_blank" rel="noopener noreferrer" aria-label={ne ? `${name} मा सेयर गर्नुहोस्` : `Share on ${name}`} title={name}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d={icons[name]} /></svg>
         </a>
       ))}

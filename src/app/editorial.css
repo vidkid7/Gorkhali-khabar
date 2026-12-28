@@ -186,8 +186,8 @@ html[lang="ne"] body {
 }
 
 .site-primary-nav__brand {
-  width: clamp(7rem, 13vw, 11rem);
-  max-width: 44%;
+  width: clamp(12rem, 19vw, 16rem);
+  max-width: min(52%, calc(100% - 10.5rem));
 }
 
 .site-primary-nav__controls {
@@ -923,6 +923,7 @@ a.editorial-card:focus-visible {
 }
 
 .article-toolbar {
+  container-type: inline-size;
   column-gap: clamp(0.75rem, 2vw, 1.25rem);
   row-gap: 0.625rem;
   padding-block: 0.85rem;
@@ -971,6 +972,39 @@ a.editorial-card:focus-visible {
   width: 1.125rem;
   height: 1.125rem;
   flex: none;
+}
+
+.article-share__icon[data-network] {
+  background: var(--network);
+  border-color: transparent;
+  color: white;
+}
+
+.article-share__icon[data-network="Facebook"] { --network: #1765d1; }
+.article-share__icon[data-network="X"] { --network: #151515; }
+.article-share__icon[data-network="WhatsApp"] { --network: #087849; }
+.article-share__icon[data-network="LinkedIn"] { --network: #0a66c2; }
+
+.article-share__icon[data-network]:hover {
+  background: color-mix(in srgb, var(--network), white 12%);
+}
+
+.article-share__icon svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+@container (max-width: 26rem) {
+  .article-share {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .article-share__label,
+  .article-share input { grid-column: 1 / -1; }
+  .article-share__icon { min-width: 0; padding-inline: 0; }
 }
 
 .editor-toolbar {
