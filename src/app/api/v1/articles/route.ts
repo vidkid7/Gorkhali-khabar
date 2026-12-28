@@ -6,7 +6,7 @@ import { articleSchema } from "@/lib/validations";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
 import { auditLog } from "@/lib/audit";
 import { sanitizeArticleHtml, hasArticleBody } from "@/lib/html";
-import { buildPublicArticleWhere } from "@/lib/public-articles";
+import { buildPublicArticleWhere, featureTime } from "@/lib/public-articles";
 import { publicArticleListSelect } from "@/lib/public-detail-data";
 import { cacheDel } from "@/lib/redis";
 import type { ApiResponse, PaginatedResponse } from "@/types";
@@ -111,6 +111,7 @@ export async function POST(request: NextRequest) {
     const article = await prisma.article.create({
       data: {
         ...articleData,
+        featured_at: featureTime(null, articleData),
         word_count: wordCount,
         reading_time: readingTime,
         author_id: session!.user.id,

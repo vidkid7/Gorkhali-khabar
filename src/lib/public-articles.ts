@@ -90,6 +90,22 @@ export function buildPublicBreakingNewsWhere(now = new Date()): Prisma.BreakingN
   };
 }
 
+export const featuredOrder = [
+  { featured_at: { sort: "desc", nulls: "last" } },
+  { published_at: "desc" },
+  { short_id: "desc" },
+] satisfies Prisma.ArticleOrderByWithRelationInput[];
+
+export function featureTime(
+  previous: { status: string; is_featured: boolean } | null,
+  changes: { status?: string; is_featured?: boolean },
+) {
+  if (changes.is_featured === false || (changes.status && changes.status !== "PUBLISHED")) return null;
+  if ((changes.status ?? previous?.status) !== "PUBLISHED") return undefined;
+  if (!(changes.is_featured ?? previous?.is_featured)) return undefined;
+  return previous?.status === "PUBLISHED" && previous.is_featured ? undefined : new Date();
+}
+
 export function buildArticleVisibilityUpdateData<T extends ArticleVisibilityUpdateInput>(
   existingStatus: string,
   updateData: T

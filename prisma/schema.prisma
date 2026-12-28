@@ -163,6 +163,7 @@ model Article {
   ai_summary     String?       @db.Text
   status         String        @default("DRAFT") @db.VarChar(255)
   is_featured    Boolean       @default(false)
+  featured_at    DateTime?     @db.Timestamp(3)
   reading_time   Int?
   word_count     Int?
   view_count     Int           @default(0)

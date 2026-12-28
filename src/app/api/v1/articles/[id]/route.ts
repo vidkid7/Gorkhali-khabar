@@ -7,6 +7,7 @@ import { auditLog } from "@/lib/audit";
 import { sanitizeArticleHtml, hasArticleBody } from "@/lib/html";
 import {
   buildArticleVisibilityUpdateData,
+  featureTime,
   buildPublicArticleByIdWhere,
 } from "@/lib/public-articles";
 import { cacheDel } from "@/lib/redis";
@@ -118,6 +119,7 @@ export async function PUT(
       where: { id },
       data: {
         ...articleUpdateData,
+        featured_at: featureTime(existing, articleUpdateData),
         ...(tag_ids !== undefined
           ? {
               tags: {

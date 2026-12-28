@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buildPublicArticleWhere, featuredOrder } from "@/lib/public-articles";
 import { prisma } from "@/lib/prisma";
 import { requirePageRole } from "@/lib/auth-helpers";
 import { adminPath } from "@/lib/admin-path";
@@ -31,7 +32,7 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
     ];
   }
 
-  const [articles, total] = await Promise.all([
+  const [articles, total, topStories] = await Promise.all([
     prisma.article.findMany({
       where,
       skip: (page - 1) * pageSize,
@@ -43,6 +44,10 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
       },
     }),
     prisma.article.count({ where }),
+    prisma.article.findMany({
+      where: { ...buildPublicArticleWhere({}), is_featured: true, published_at: { not: null } },
+      orderBy: featuredOrder, take: 3, select: { id: true, title: true, short_id: true },
+    }),
   ]);
 
   const totalPages = Math.ceil(total / pageSize);
@@ -55,6 +60,19 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
           <span className="inline-flex items-center gap-2"><Plus className="h-4 w-4" />New Article</span>
         </Link>
       </div>
+
+      {topStories.length > 0 && (
+        <section className="card p-4">
+          <h2 className="font-bold">होमपेजका मुख्य समाचार · Top stories</h2>
+          <ol className="mt-2 list-decimal space-y-2 pl-5">
+            {topStories.map(story => (
+              <li key={story.id}>
+                <Link className="hover:underline" href={session.user.role === "AUTHOR" ? `/p/${story.short_id}` : adminPath(`/articles/${story.id}`)}>{story.title}</Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       {/* Filters */}
       <div className="card p-4">

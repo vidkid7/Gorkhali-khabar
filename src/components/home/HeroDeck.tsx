@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { ArrowDownRight, ArrowUpRight, Clock3, UserRound } from "lucide-react";
+import { ArrowUpRight, Clock3, UserRound } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { timeAgo } from "@/lib/utils";
 import { publicArticlePath } from "@/lib/public-articles";
@@ -31,73 +30,72 @@ export function HeroDeck({
   latestUpdates: HeroArticle[];
 }) {
   const { language } = useLanguage();
-  const [activeId, setActiveId] = useState(articles[0]?.id);
-  const active = articles.find((article) => article.id === activeId) ?? articles[0];
-  const subHeadlines = useMemo(
-    () => articles.filter((article) => article.id !== active?.id).slice(0, 4),
-    [articles, active?.id],
-  );
-  const updates = latestUpdates.filter((article) => article.id !== active?.id).slice(0, 6);
-
-  if (!active || articles.length < 3) return null;
+  const [active, ...others] = articles.slice(0, 3);
+  const updates = latestUpdates.filter(item => !articles.some(story => story.id === item.id)).slice(0, 6);
 
   const title = (article: HeroArticle) =>
     language === "en" && article.title_en ? article.title_en : article.title;
-  const category = language === "en" && active.category.name_en
+  const category = language === "en" && active?.category.name_en
     ? active.category.name_en
-    : active.category.name;
-  const excerpt = language === "en" && active.excerpt_en ? active.excerpt_en : active.excerpt;
+    : active?.category.name;
+  const excerpt = language === "en" && active?.excerpt_en ? active.excerpt_en : active?.excerpt;
 
   return (
-    <section className="hero-deck" aria-label={language === "ne" ? "मुख्य समाचार" : "Top stories"}>
-      <div className="hero-deck__main">
-        <article className="hero-lead">
-          <div className="hero-lead__copy">
-            <p className="hero-lead__category">
-              <Link href={`/categories/${encodeURIComponent(active.category.slug)}`}>{category}</Link>
-            </p>
-            <h1 className="hero-lead__title">
-              <Link href={publicArticlePath(active.slug, active.short_id)}>{title(active)}</Link>
-            </h1>
-            {excerpt && <p className="hero-lead__excerpt">{excerpt}</p>}
-            <div className="hero-lead__meta">
-              {active.author.name && (
-                <span><UserRound aria-hidden="true" />{active.author.name}</span>
-              )}
-              {active.published_at && (
-                <span><Clock3 aria-hidden="true" />{timeAgo(new Date(active.published_at), language)}</span>
-              )}
+    <div className="editorial-band editorial-band--lead">
+      {active && (
+        <section className="hero-deck" aria-label={language === "ne" ? "मुख्य समाचार" : "Top stories"}>
+          <div className="hero-deck__main">
+            <article className="hero-lead">
+              <div className="hero-lead__copy">
+                <p className="hero-lead__category">
+                  <Link href={`/categories/${encodeURIComponent(active.category.slug)}`}>{category}</Link>
+                </p>
+                <h1 className="hero-lead__title">
+                  <Link href={publicArticlePath(active.slug, active.short_id)}>{title(active)}</Link>
+                </h1>
+                {excerpt && <p className="hero-lead__excerpt">{excerpt}</p>}
+                <div className="hero-lead__meta">
+                  {active.author.name && (
+                    <span><UserRound aria-hidden="true" />{active.author.name}</span>
+                  )}
+                  {active.published_at && (
+                    <span><Clock3 aria-hidden="true" />{timeAgo(new Date(active.published_at), language)}</span>
+                  )}
+                </div>
+              </div>
+              <Link href={publicArticlePath(active.slug, active.short_id)} className="hero-lead__image block">
+                <ImageWithFallback
+                  src={active.featured_image || "/images/placeholder-news.svg"}
+                  alt={title(active)}
+                  fill
+                  priority
+                  sizes="(max-width: 1023px) 100vw, 66vw"
+                  className="object-cover"
+                  fallbackClassName="absolute inset-0 overflow-hidden bg-surface-alt"
+                />
+              </Link>
+            </article>
+          </div>
+          {others.length > 0 && (
+            <div className="hero-secondary">
+              {others.map(story => (
+                <Link key={story.id} className="group block min-w-0" href={publicArticlePath(story.slug, story.short_id)}>
+                  <div className="hero-lead__image">
+                    <ImageWithFallback src={story.featured_image || "/images/placeholder-news.svg"} alt="" fill
+                      sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 32vw" className="object-cover" />
+                  </div>
+                  <span className="mt-3 block text-sm font-bold text-accent">
+                    {language === "en" && story.category.name_en ? story.category.name_en : story.category.name}
+                  </span>
+                  <h2 className="mt-1 text-xl font-bold leading-[1.45] group-hover:text-accent lg:text-2xl">{title(story)}</h2>
+                </Link>
+              ))}
+              <AdSlot position="SIDEBAR" format="sidebar" className="hero-sidebar-ad justify-self-center" />
+              <AdSlot position="SIDEBAR" format="sidebar-tall" className="hero-sidebar-ad justify-self-center" />
             </div>
-          </div>
-          <div className="hero-lead__image">
-            <ImageWithFallback
-              src={active.featured_image || "/images/placeholder-news.svg"}
-              alt={title(active)}
-              fill
-              priority
-              sizes="(max-width: 1023px) 100vw, 66vw"
-              className="object-cover"
-              fallbackClassName="absolute inset-0 overflow-hidden bg-surface-alt"
-            />
-          </div>
-        </article>
-
-        {subHeadlines.length >= 3 && (
-          <ul className="hero-subheadlines" aria-label={language === "ne" ? "सम्बन्धित मुख्य समाचार" : "More top stories"}>
-            {subHeadlines.map((article) => (
-              <li key={article.id}>
-                <button
-                  type="button"
-                  onClick={() => setActiveId(article.id)}
-                  aria-label={`${language === "ne" ? "मुख्य समाचार बनाउनुहोस्" : "Make lead story"}: ${title(article)}`}
-                >
-                  {title(article)} <ArrowDownRight aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+          )}
+        </section>
+      )}
 
       {updates.length >= 3 && (
         <aside id="latest-news" className="hero-updates scroll-mt-28" aria-labelledby="hero-updates-title">
@@ -124,10 +122,8 @@ export function HeroDeck({
               </li>
             ))}
           </ol>
-          <AdSlot position="SIDEBAR" format="sidebar" className="hero-sidebar-ad justify-self-center" />
-          <AdSlot position="SIDEBAR" format="sidebar-tall" className="hero-sidebar-ad justify-self-center" />
         </aside>
       )}
-    </section>
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+import { featuredOrder } from "@/lib/public-articles";
 import { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
@@ -139,7 +140,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
         u."name" AS author_name,
         ROW_NUMBER() OVER (
           PARTITION BY c."slug"
-          ORDER BY a."published_at" DESC, a."id" ASC
+          ORDER BY a."published_at" DESC, a."short_id" DESC
         )::int AS category_rank
       FROM "articles" a
       INNER JOIN "categories" c ON c."id" = a."category_id"
@@ -173,8 +174,8 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
     prisma.article.findMany({
       where: { ...publicArticleWhere, is_featured: true },
       include: articleInclude,
-      orderBy: { published_at: "desc" },
-      take: 8,
+      orderBy: featuredOrder,
+      take: 7,
     }),
     prisma.article.findMany({
       where: { ...publicArticleWhere, published_at: { gte: recentSince } },
@@ -203,8 +204,8 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
     prisma.article.findMany({
       where: publicArticleWhere,
       include: articleInclude,
-      orderBy: { published_at: "desc" },
-      take: 8,
+      orderBy: [{ published_at: "desc" }, { short_id: "desc" }],
+      take: 9,
     }),
     prisma.article.findMany({
       where: {
@@ -279,7 +280,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
 
   return {
     breakingNews: breakingNews.filter((item) => !item.title.includes("नमुना समाचार")),
-    featured: featured.filter((article) => !isDemoHomepageArticle(article)).slice(0, 5).map(toHomeArticle),
+    featured: featured.filter((article) => !isDemoHomepageArticle(article)).slice(0, 3).map(toHomeArticle),
     categoryGroups,
     trending: trending.filter((article) => !isDemoHomepageArticle(article)).map(toHomeArticle),
     mostRead: mostRead.filter((article) => !isDemoHomepageArticle(article)).map(toHomeArticle),
@@ -287,7 +288,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
     reels,
     matches,
     olderArticles: olderArticles.filter((article) => !isDemoHomepageArticle(article)).map(toHomeArticle),
-    editorPicks: featured.filter((article) => !isDemoHomepageArticle(article)).slice(5).map(toHomeArticle),
+    editorPicks: featured.filter((article) => !isDemoHomepageArticle(article)).slice(3).map(toHomeArticle),
     provinceGroups,
     latestUpdates: latestUpdates.filter((article) => !isDemoHomepageArticle(article)).map(toHomeArticle),
     opinion: groupedCategoryArticles.bichar.slice(0, 6),
@@ -304,7 +305,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
 
 const getCachedPublicHomePayload = unstable_cache(
   loadPublicHomePayload,
-  ["public-home-payload-v3"],
+  ["public-home-payload-v4"],
   { revalidate: 30, tags: ["public-home"] },
 );
 

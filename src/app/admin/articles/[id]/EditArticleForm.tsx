@@ -429,7 +429,7 @@ export function EditArticleForm({ article, categories, tags, canDelete = false }
                   checked={form.is_featured}
                   onChange={(e) => updateField("is_featured", e.target.checked)}
                 />
-                <span className="text-sm font-medium">मुख्य लेख (Featured)</span>
+                <span className="text-sm font-medium">होमपेजको मुख्य समाचार (Featured)<small className="block text-muted">पछिल्लोपटक छानिएका ३ प्रकाशित लेख माथि देखिन्छन्। सामान्य समाचारका लागि खाली राख्नुहोस्।</small></span>
               </label>
             </div>
 
