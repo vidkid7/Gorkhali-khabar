@@ -13,7 +13,7 @@ import { sanitizeArticleHtml } from "@/lib/html";
 import { canonicalUrl, defaultOpenGraphImage } from "@/lib/seo";
 import { buildPublicArticleWhere, publicArticlePath } from "@/lib/public-articles";
 import { AdSlot } from "@/components/ads/AdSlot";
-import { MgidScript, MgidWidget } from "@/components/ads/Mgid";
+import { MgidScript, MgidSidebar } from "@/components/ads/Mgid";
 
 export const dynamic = "force-dynamic";
 
@@ -149,7 +149,7 @@ export default async function ArticlePage({ params }: Props) {
             canonicalShareUrl={canonicalUrl(publicArticlePath(article.slug))}
           />
           <aside className="mx-auto w-full max-w-[300px] lg:sticky lg:top-28">
-            <MgidWidget key={article.id} id="2191777" />
+            <MgidSidebar key={article.id} />
             <AdSlot position="SIDEBAR" compactLabel />
           </aside>
         </div>

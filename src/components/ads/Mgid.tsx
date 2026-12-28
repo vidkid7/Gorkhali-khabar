@@ -1,7 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 export function MgidScript() {
   return <Script src="https://jsc.mgid.com/site/144781.js" async crossOrigin="anonymous" />;
@@ -13,7 +13,26 @@ declare global {
   }
 }
 
-export function MgidWidget({ id }: { id: "2191730" | "2191757" | "2191764" | "2191777" }) {
+const sidebarQuery = "(min-width: 64rem)";
+
+function subscribeToSidebar(onChange: () => void) {
+  const media = window.matchMedia(sidebarQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+export function MgidSidebar() {
+  const desktop = useSyncExternalStore(
+    subscribeToSidebar,
+    () => window.matchMedia(sidebarQuery).matches,
+    () => null,
+  );
+  if (desktop === null) return null;
+  const id = desktop ? "2192013" : "2191777";
+  return <MgidWidget key={id} id={id} />;
+}
+
+export function MgidWidget({ id }: { id: "2191730" | "2191757" | "2191764" | "2191777" | "2192013" }) {
   const requested = useRef(false);
   useEffect(() => {
     if (requested.current) return;

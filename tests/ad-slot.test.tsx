@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { MgidSidebar } from "@/components/ads/Mgid";
 import { AdSlot } from "@/components/ads/AdSlot";
 
 const campaign = {
@@ -12,6 +13,20 @@ const campaign = {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+it("requests only the matching MGID placement when switching from desktop to mobile", () => {
+  const media = Object.assign(new EventTarget(), { matches: true });
+  vi.stubGlobal("matchMedia", vi.fn(() => media));
+  vi.stubGlobal("_mgq", []);
+  const { container } = render(<MgidSidebar />);
+  expect(window.matchMedia).toHaveBeenCalledWith("(min-width: 64rem)");
+  expect(container.querySelector("[data-widget-id]")).toHaveAttribute("data-widget-id", "2192013");
+  media.matches = false;
+  act(() => { media.dispatchEvent(new Event("change")); });
+  expect(container.querySelectorAll("[data-widget-id]")).toHaveLength(1);
+  expect(container.querySelector("[data-widget-id]")).toHaveAttribute("data-widget-id", "2191777");
+  expect(window._mgq).toEqual([["_mgc.load"], ["_mgc.load"]]);
 });
 
 describe("AdSlot", () => {
