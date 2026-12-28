@@ -152,7 +152,6 @@ function handleRequest(
   response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
   response.headers.set("Cross-Origin-Resource-Policy", "same-origin");
   response.headers.set("X-Permitted-Cross-Domain-Policies", "none");
-  response.headers.set("Cross-Origin-Embedder-Policy", "require-corp");
   response.headers.set(
     "Permissions-Policy",
     "camera=(), microphone=(), geolocation=(), payment=()",
@@ -172,20 +171,30 @@ function handleRequest(
   const supabaseUrl = getSupabasePublicConfig()?.url;
   if (supabaseUrl) connectSources.push(supabaseUrl);
 
+  // Public pages can navigate to articles without receiving a new document policy.
+  const publicPage = !isAdminPath && !["/api", "/admin", "/auth", "/profile"].some((base) => isUnderPath(pathname, base));
+  response.headers.set("Cross-Origin-Embedder-Policy", publicPage ? "credentialless" : "require-corp");
+  const mgid = publicPage ? " https://*.mgid.com" : "";
+  if (publicPage) {
+    scriptSrc.push("https://jsc.mgid.com", "https://servicer.mgid.com");
+    connectSources.push("https://*.mgid.com");
+  }
+
   const cspDirectives = [
     "default-src 'self'",
     `script-src ${scriptSrc.join(" ")}`,
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com${mgid}`,
     "img-src 'self' data: blob: https:",
-    "font-src 'self' https://fonts.gstatic.com",
+    `font-src 'self' https://fonts.gstatic.com${mgid}`,
     `connect-src ${connectSources.join(" ")}`,
-    "frame-src https://accounts.google.com https://www.youtube.com https://www.youtube-nocookie.com",
+    `frame-src https://accounts.google.com https://www.youtube.com https://www.youtube-nocookie.com${mgid}`,
     "frame-ancestors 'none'",
     "media-src 'self' blob: data: https:",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
   ];
+  if (publicPage) cspDirectives.push("worker-src 'self' blob:");
   if (process.env.NODE_ENV === "production") cspDirectives.push("upgrade-insecure-requests");
   response.headers.set("Content-Security-Policy", cspDirectives.join("; "));
 

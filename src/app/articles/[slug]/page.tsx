@@ -13,6 +13,7 @@ import { sanitizeArticleHtml } from "@/lib/html";
 import { canonicalUrl, defaultOpenGraphImage } from "@/lib/seo";
 import { buildPublicArticleWhere, publicArticlePath } from "@/lib/public-articles";
 import { AdSlot } from "@/components/ads/AdSlot";
+import { MgidScript, MgidWidget } from "@/components/ads/Mgid";
 
 export const dynamic = "force-dynamic";
 
@@ -99,8 +100,9 @@ export default async function ArticlePage({ params }: Props) {
 
   return (
     <>
+      <MgidScript />
       <Header />
-      <main className="public-page-shell mx-auto max-w-7xl pb-safe">
+      <main className="public-page-shell mx-auto w-full max-w-7xl pb-safe">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -127,6 +129,7 @@ export default async function ArticlePage({ params }: Props) {
         />
         <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
           <ArticleContent
+            key={article.id}
             articleId={article.id}
             title={article.title}
             title_en={article.title_en}
@@ -146,6 +149,7 @@ export default async function ArticlePage({ params }: Props) {
             canonicalShareUrl={canonicalUrl(publicArticlePath(article.slug))}
           />
           <aside className="mx-auto w-full max-w-[300px] lg:sticky lg:top-28">
+            <MgidWidget key={article.id} id="2191777" />
             <AdSlot position="SIDEBAR" compactLabel />
           </aside>
         </div>

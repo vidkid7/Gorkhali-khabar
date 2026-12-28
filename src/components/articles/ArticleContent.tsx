@@ -12,6 +12,7 @@ import { ArticleActions } from "@/components/articles/ArticleActions";
 import { CommentsSection } from "@/components/articles/CommentsSection";
 import { useSiteConfig } from "@/contexts/SiteConfigContext";
 import { AdSlot } from "@/components/ads/AdSlot";
+import { MgidWidget } from "@/components/ads/Mgid";
 import {
   shouldShowInArticleAd,
   splitHtmlAtParagraph,
@@ -66,9 +67,7 @@ export function ArticleContent({
   const displayTitle = language === "en" && title_en ? title_en : title;
   const displayContent = language === "en" && content_en ? content_en : content;
   const showArticleAd = shouldShowInArticleAd(word_count);
-  const { beforeAd, afterAd } = showArticleAd
-    ? splitHtmlAtParagraph(displayContent)
-    : { beforeAd: displayContent, afterAd: "" };
+  const { beforeAd, afterAd } = splitHtmlAtParagraph(displayContent);
   const catName = language === "en" && category.name_en ? category.name_en : category.name;
   const views = language === "ne" ? toNepaliDigits(view_count) : view_count;
 
@@ -83,7 +82,7 @@ export function ArticleContent({
     : null;
 
   return (
-    <article className="article-detail mx-auto max-w-4xl">
+    <article className="article-detail mx-auto w-full min-w-0 max-w-4xl">
       {/* Breadcrumbs */}
       <nav className="mb-5 flex flex-wrap items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
         <Link href="/" className="hover:text-accent">
@@ -98,6 +97,8 @@ export function ArticleContent({
           {catName}
         </Link>
       </nav>
+
+      <MgidWidget id="2191730" />
 
       {/* Title */}
       <h1 className="article-headline mb-5 max-w-4xl font-extrabold text-foreground">
@@ -175,9 +176,7 @@ export function ArticleContent({
           className="prose-news"
           dangerouslySetInnerHTML={{ __html: beforeAd }}
         />
-        {showArticleAd && afterAd && (
-          <AdSlot position="IN_ARTICLE" className="my-8" compactLabel />
-        )}
+        {afterAd && <MgidWidget id="2191764" />}
         {afterAd && (
           <div
             className="prose-news"
@@ -185,6 +184,8 @@ export function ArticleContent({
           />
         )}
       </div>
+
+      <MgidWidget id="2191757" />
 
       {/* Tags */}
       {tags.length > 0 && (
@@ -201,6 +202,7 @@ export function ArticleContent({
         </div>
       )}
 
+      {showArticleAd && afterAd && <AdSlot position="IN_ARTICLE" className="my-8" compactLabel />}
       {config.features_comments && <CommentsSection articleId={articleId} />}
     </article>
   );

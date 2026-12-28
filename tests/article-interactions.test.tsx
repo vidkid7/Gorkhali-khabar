@@ -59,6 +59,28 @@ describe("article interactions", () => {
     await waitFor(() => expect(mocks.post).toHaveBeenCalledWith("/api/v1/articles/article-1/view", {}));
   });
 
+  it("places MGID around short articles without splitting a nested quote", () => {
+    mocks.authStatus = "unauthenticated";
+    mocks.post.mockResolvedValue({});
+    const queue: string[][] = [];
+    vi.stubGlobal("_mgq", queue);
+    const { container } = render(<ArticleContent
+      articleId="article-2"
+      title="Article"
+      content="<p>First.</p><blockquote><p>Quote.</p></blockquote><p>Last.</p>"
+      category={{ name: "News", slug: "news", color: "#b71c1c" }}
+      author={{ name: "Reporter" }}
+      tags={[]}
+      view_count={0}
+      canonicalShareUrl="https://example.test/articles/article"
+    />);
+    const order = Array.from(container.querySelectorAll<HTMLElement>("[data-widget-id], h1, .prose-news"))
+      .map(el => el.dataset.widgetId ?? el.textContent);
+    expect(order).toEqual(["2191730", "Article", "First.", "2191764", "Quote.Last.", "2191757"]);
+    expect(container.querySelector('[data-widget-id="2191730"]')).toHaveStyle({ minHeight: "300px" });
+    expect(queue).toEqual([["_mgc.load"], ["_mgc.load"], ["_mgc.load"]]);
+  });
+
   it("loads saved state and posts the bookmark API's snake-case field", async () => {
     mocks.get.mockResolvedValue({ bookmarked: false, data: [], total: 0, totalPages: 1 });
     mocks.post.mockResolvedValue({});

@@ -16,6 +16,7 @@ import { MediaHighlights } from "@/components/home/MediaHighlights";
 import { PopularStoriesTabs } from "@/components/home/PopularStoriesTabs";
 import { RashifalStrip } from "@/components/home/RashifalStrip";
 import { AdSlot } from "@/components/ads/AdSlot";
+import { MgidScript } from "@/components/ads/Mgid";
 import { shouldInsertSectionAd } from "@/components/ads/ad-placement";
 
 export const dynamic = "force-dynamic";
@@ -147,6 +148,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <MgidScript />
       <Header />
       <BreakingNewsTicker items={data.breakingNews} />
       <main className="public-home public-page-shell mx-auto w-full max-w-7xl min-w-0 px-3 py-5 sm:px-4 sm:py-8">
