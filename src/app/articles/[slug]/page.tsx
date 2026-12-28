@@ -1,3 +1,4 @@
+import { ArticleSidebar } from "@/components/articles/ArticleSidebar";
 import { cache, Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { unstable_cache } from "next/cache";
@@ -157,9 +158,10 @@ export default async function ArticlePage({ params }: Props) {
             published_at={article.published_at}
             canonicalShareUrl={articleShareUrl(path)}
           />
-          <aside className="mx-auto w-full max-w-[300px] lg:sticky lg:top-28">
+          <aside className="mx-auto w-full min-w-0 max-w-xl space-y-6 lg:max-w-[300px]">
             <MgidSidebar key={article.id} />
             <AdSlot position="SIDEBAR" compactLabel />
+            <Suspense fallback={null}><ArticleSidebar currentId={article.id} /></Suspense>
           </aside>
         </div>
 

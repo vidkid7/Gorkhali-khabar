@@ -37,8 +37,8 @@ describe("article detail visibility", () => {
     expect(findFirst).toHaveBeenLastCalledWith(expect.objectContaining({
       where: { slug, status: "PUBLISHED", NOT: expect.any(Array) },
     }));
-    // The persistent cache is only used for related stories.
-    expect(persistentCache).toHaveBeenCalledTimes(1);
+    // Only related stories and sidebar rankings may use the persistent cache.
+    expect(persistentCache).toHaveBeenCalledTimes(2);
   });
 
   it("does not report an outage as a missing article", async () => {
