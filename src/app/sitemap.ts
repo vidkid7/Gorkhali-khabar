@@ -2,7 +2,9 @@ import type { MetadataRoute } from "next";
 import prisma from "@/lib/prisma";
 import { buildPublicArticleWhere, publicArticlePath } from "@/lib/public-articles";
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+import { siteBaseUrl } from "@/lib/seo";
+
+const BASE_URL = siteBaseUrl();
 
 export const dynamic = "force-dynamic";
 
@@ -29,12 +31,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const articles = await prisma.article.findMany({
       where: buildPublicArticleWhere({}),
-      select: { slug: true, updated_at: true },
+      select: { slug: true, short_id: true, updated_at: true },
       orderBy: { published_at: "desc" },
       take: 5000,
     });
     const articlePages: MetadataRoute.Sitemap = articles.map((a) => ({
-      url: `${BASE_URL}${publicArticlePath(a.slug)}`,
+      url: `${BASE_URL}${publicArticlePath(a.slug, a.short_id)}`,
       lastModified: a.updated_at,
       changeFrequency: "daily" as const,
       priority: 0.8,

@@ -31,6 +31,7 @@ export async function GET(request: NextRequest) {
           title: true,
           title_en: true,
           slug: true,
+          short_id: true,
           excerpt: true,
           excerpt_en: true,
           featured_image: true,

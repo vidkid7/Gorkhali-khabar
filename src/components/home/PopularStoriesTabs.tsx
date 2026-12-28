@@ -70,7 +70,7 @@ export function PopularStoriesTabs({
       >
         {active.articles.slice(0, 5).map((article, index) => (
           <li key={article.id}>
-            <Link href={publicArticlePath(article.slug)} className="popular-stories__item">
+            <Link href={publicArticlePath(article.slug, article.short_id)} className="popular-stories__item">
               <span className="popular-stories__rank" aria-hidden="true">
                 {language === "ne" ? toNepaliDigits(index + 1) : index + 1}
               </span>

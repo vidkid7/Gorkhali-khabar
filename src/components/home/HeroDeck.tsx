@@ -11,6 +11,7 @@ import { AdSlot } from "@/components/ads/AdSlot";
 
 interface HeroArticle {
   id: string;
+  short_id?: number;
   slug: string;
   title: string;
   title_en?: string | null;
@@ -56,7 +57,7 @@ export function HeroDeck({
               <Link href={`/categories/${encodeURIComponent(active.category.slug)}`}>{category}</Link>
             </p>
             <h1 className="hero-lead__title">
-              <Link href={publicArticlePath(active.slug)}>{title(active)}</Link>
+              <Link href={publicArticlePath(active.slug, active.short_id)}>{title(active)}</Link>
             </h1>
             {excerpt && <p className="hero-lead__excerpt">{excerpt}</p>}
             <div className="hero-lead__meta">
@@ -109,7 +110,7 @@ export function HeroDeck({
           <ol className="hero-updates__list">
             {updates.map((article) => (
               <li key={article.id}>
-                <Link href={publicArticlePath(article.slug)}>
+                <Link href={publicArticlePath(article.slug, article.short_id)}>
                   <span className="hero-updates__category">
                     {language === "en" && article.category.name_en ? article.category.name_en : article.category.name}
                   </span>

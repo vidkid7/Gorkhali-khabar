@@ -2,6 +2,7 @@ import { apiClient } from "@/lib/api/client";
 
 export interface HomeArticle {
   id: string;
+  short_id?: number;
   slug: string;
   title: string;
   title_en?: string | null;

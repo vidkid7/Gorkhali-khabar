@@ -8,6 +8,7 @@ import { buildPublicArticleWhere, decodePublicSlugParam } from "@/lib/public-art
 
 export const publicArticleListSelect = {
   id: true,
+  short_id: true,
   slug: true,
   title: true,
   title_en: true,
@@ -24,9 +25,10 @@ export const publicArticleListSelect = {
   author: { select: { name: true } },
 } satisfies Prisma.ArticleSelect;
 
-export async function findPublicArticle(slug: string) {
+export async function findPublicArticle(key: string | number) {
+  const match = typeof key === "number" ? { short_id: key } : { slug: decodePublicSlugParam(key) };
   const article = await prisma.article.findFirst({
-    where: { slug: decodePublicSlugParam(slug), ...buildPublicArticleWhere({}) },
+    where: { ...match, ...buildPublicArticleWhere({}) },
     include: {
       category: { select: { id: true, name: true, name_en: true, slug: true, color: true } },
       author: { select: { id: true, name: true, image: true } },

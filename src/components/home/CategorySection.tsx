@@ -10,6 +10,7 @@ import { SectionHeader } from "./SectionHeader";
 
 interface CategoryArticle {
   id: string;
+  short_id?: number;
   slug: string;
   title: string;
   title_en?: string | null;
@@ -55,6 +56,7 @@ export function CategorySection({
         <div className="category-section__lead">
           <ArticleCard
             slug={lead.slug}
+            short_id={lead.short_id}
             title={lead.title}
             title_en={lead.title_en}
             excerpt={lead.excerpt}
@@ -72,7 +74,7 @@ export function CategorySection({
         <ul className="category-section__headlines">
           {headlines.slice(0, 5).map((article) => (
             <li key={article.id}>
-              <Link href={publicArticlePath(article.slug)}>
+              <Link href={publicArticlePath(article.slug, article.short_id)}>
                 <span className="category-section__headline">
                   {language === "en" && article.title_en ? article.title_en : article.title}
                 </span>

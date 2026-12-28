@@ -8,7 +8,7 @@ interface BreakingNewsItem {
   id: string;
   title: string;
   title_en?: string | null;
-  article?: { slug: string } | null;
+  article?: { slug: string; short_id?: number } | null;
 }
 
 export function BreakingNewsTicker({ items, label = "ब्रेकिङ" }: { items: BreakingNewsItem[]; label?: string }) {
@@ -30,7 +30,7 @@ export function BreakingNewsTicker({ items, label = "ब्रेकिङ" }: {
       return item.article ? (
         <Link
           key={`${sequence}-${item.id}-${index}`}
-          href={publicArticlePath(item.article.slug)}
+          href={publicArticlePath(item.article.slug, item.article.short_id)}
           className="whitespace-nowrap hover:underline focus-visible:underline focus-visible:outline-none"
         >
           {inner}

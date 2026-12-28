@@ -21,7 +21,8 @@ const publicDemoArticleExclusions = {
   ],
 } satisfies Prisma.ArticleWhereInput;
 
-export function publicArticlePath(slug: string) {
+export function publicArticlePath(slug: string, shortId?: number) {
+  if (shortId) return `/p/${shortId}`;
   return publicContentPath("/articles", slug);
 }
 

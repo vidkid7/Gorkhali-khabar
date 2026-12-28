@@ -19,6 +19,7 @@ interface BookmarkArticle {
   title: string;
   title_en?: string | null;
   slug: string;
+  short_id?: number;
   excerpt?: string | null;
   excerpt_en?: string | null;
   featured_image?: string | null;
@@ -215,6 +216,7 @@ export default function ProfilePage() {
                   <div key={bookmark.id} className="relative group/bm">
                     <ArticleCard
                       slug={bookmark.article.slug}
+                      short_id={bookmark.article.short_id}
                       title={bookmark.article.title}
                       title_en={bookmark.article.title_en}
                       excerpt={bookmark.article.excerpt}

@@ -150,6 +150,7 @@ model Tag {
 }
 
 model Article {
+  short_id       Int           @unique @default(autoincrement())
   id             String        @id @default(cuid()) @db.VarChar(255)
   title          String @db.VarChar(255)
   title_en       String? @db.VarChar(255)

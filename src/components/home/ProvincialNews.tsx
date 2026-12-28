@@ -28,6 +28,7 @@ const PROVINCES: Province[] = [
 
 interface Article {
   id: string;
+  short_id?: number;
   slug: string;
   title: string;
   title_en?: string | null;
@@ -75,7 +76,7 @@ export function ProvincialNews({ articlesByProvince }: { articlesByProvince: Rec
       </div>
 
       <div key={active.key} id="province-news-panel" role="tabpanel" className="province-news__layout tab-panel-enter">
-        <Link href={publicArticlePath(lead.slug)} className="province-news__lead">
+        <Link href={publicArticlePath(lead.slug, lead.short_id)} className="province-news__lead">
           <span className="province-news__image">
             <ImageWithFallback
               src={lead.featured_image || "/images/placeholder-news.svg"}
@@ -91,7 +92,7 @@ export function ProvincialNews({ articlesByProvince }: { articlesByProvince: Rec
           {headlines.map((article, index) => (
             <li key={article.id}>
               <span className="province-news__rank">{language === "ne" ? toNepaliDigits(index + 1) : index + 1}</span>
-              <Link href={publicArticlePath(article.slug)}>
+              <Link href={publicArticlePath(article.slug, article.short_id)}>
                 <span>{articleTitle(article)}</span>
                 {article.published_at && (
                   <time dateTime={new Date(article.published_at).toISOString()}>

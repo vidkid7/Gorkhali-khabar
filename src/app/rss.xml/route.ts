@@ -3,14 +3,16 @@ import {
   createApiClient,
   resolveApiBaseUrl,
 } from "@/lib/api/client";
+import { siteBaseUrl } from "@/lib/seo";
 import { publicArticlePath } from "@/lib/public-articles";
 
 export async function GET() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://gorkhali.com";
+  const siteUrl = siteBaseUrl();
 
   type RssArticle = {
     title: string;
     slug: string;
+    short_id?: number;
     excerpt?: string | null;
     published_at?: string | null;
     category?: { name?: string | null } | null;
@@ -45,7 +47,7 @@ export async function GET() {
 
       return `    <item>
       <title><![CDATA[${article.title}]]></title>
-      <link>${siteUrl}${publicArticlePath(article.slug)}</link>
+      <link>${siteUrl}${publicArticlePath(article.slug, article.short_id)}</link>
       <guid isPermaLink="true">${siteUrl}${publicArticlePath(article.slug)}</guid>
       <description><![CDATA[${article.excerpt || ""}]]></description>
       <pubDate>${pubDate}</pubDate>

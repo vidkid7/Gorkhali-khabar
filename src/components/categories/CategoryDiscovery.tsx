@@ -1,3 +1,4 @@
+import { publicArticlePath } from "@/lib/public-articles";
 import Link from "next/link";
 import type { HomeArticle } from "@/lib/home-api";
 
@@ -46,7 +47,7 @@ export function CategoryDiscovery({ articles, activeSlug, accentColor }: Categor
             <li key={article.id} className="flex gap-3 py-3 first:pt-0">
               <span className="font-serif text-2xl font-black text-muted/60">{index + 1}</span>
               <Link
-                href={`/articles/${article.slug}`}
+                href={publicArticlePath(article.slug, article.short_id)}
                 className="text-sm font-bold leading-6 text-foreground transition hover:text-primary"
                 data-testid="most-read-item"
               >

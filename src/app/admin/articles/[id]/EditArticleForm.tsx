@@ -36,6 +36,7 @@ interface Article {
   title: string;
   title_en: string | null;
   slug: string;
+  short_id?: number;
   excerpt: string | null;
   excerpt_en: string | null;
   content: string;
@@ -445,7 +446,7 @@ export function EditArticleForm({ article, categories, tags, canDelete = false }
             {/* View on site */}
             {article.status === "PUBLISHED" && (
               <a
-                href={publicArticlePath(article.slug)}
+                href={publicArticlePath(article.slug, article.short_id)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-secondary w-full text-center block"

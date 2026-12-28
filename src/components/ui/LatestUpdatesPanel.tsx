@@ -10,6 +10,7 @@ import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 
 interface LatestArticle {
   id: string;
+  short_id?: number;
   slug: string;
   title: string;
   title_en?: string | null;
@@ -129,7 +130,7 @@ export function LatestUpdatesPanel() {
                 return (
                   <li key={article.id}>
                     <Link
-                      href={publicArticlePath(article.slug)}
+                      href={publicArticlePath(article.slug, article.short_id)}
                       onClick={() => setOpen(false)}
                       className="flex gap-3 p-3 hover:bg-surface-alt transition-colors group"
                     >

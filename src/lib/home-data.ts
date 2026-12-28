@@ -45,6 +45,7 @@ const articleInclude = {
 type IncludedArticle = Prisma.ArticleGetPayload<{ include: typeof articleInclude }>;
 
 type CategoryArticleRow = {
+  short_id: number;
   id: string;
   title: string;
   title_en: string | null;
@@ -87,6 +88,7 @@ function isDemoHomepageArticle(article: { slug: string; title: string }) {
 function toCategoryHomeArticle(article: CategoryArticleRow): HomeArticle {
   return {
     id: article.id,
+    short_id: article.short_id,
     title: article.title,
     title_en: article.title_en,
     slug: article.slug,
@@ -119,6 +121,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
     WITH ranked_articles AS (
       SELECT
         a."id",
+        a."short_id",
         a."title",
         a."title_en",
         a."slug",
@@ -218,7 +221,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
         OR: [{ expires_at: null }, { expires_at: { gt: now } }],
         AND: [{ OR: [{ article_id: null }, { article: { status: "PUBLISHED" } }] }],
       },
-      include: { article: { select: { slug: true } } },
+      include: { article: { select: { slug: true, short_id: true } } },
       orderBy: { created_at: "desc" },
       take: 10,
     }),

@@ -11,6 +11,7 @@ import { getCategoryColorWithFallback } from "@/lib/utils";
 
 interface ArticleCardProps {
   slug: string;
+  short_id?: number;
   title: string;
   title_en?: string | null;
   excerpt?: string | null;
@@ -54,7 +55,7 @@ function CategoryLabel({ color, name, inverse = false, slug }: { color: string; 
 }
 
 export function ArticleCard({
-  slug, title, title_en, excerpt, excerpt_en, featured_image,
+  slug, short_id, title, title_en, excerpt, excerpt_en, featured_image,
   category, author, reading_time, published_at, view_count = 0,
   comment_count = 0, variant = "default", calendarDate = false,
 }: ArticleCardProps) {
@@ -73,7 +74,7 @@ export function ArticleCard({
   if (variant === "horizontal") {
     return (
       <Link
-        href={publicArticlePath(slug)}
+        href={publicArticlePath(slug, short_id)}
         className="editorial-card group grid w-full grid-cols-[minmax(0,32%)_minmax(0,1fr)] items-start overflow-hidden"
       >
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-alt">
@@ -106,7 +107,7 @@ export function ArticleCard({
 
   if (variant === "hero") {
     return (
-      <Link href={publicArticlePath(slug)} className="media-card group relative block w-full min-w-0">
+      <Link href={publicArticlePath(slug, short_id)} className="media-card group relative block w-full min-w-0">
         <div className="relative aspect-[16/9] w-full items-end overflow-hidden rounded-[var(--media-radius)] bg-surface-alt">
           <ImageWithFallback src={featured_image || "/images/placeholder-news.svg"} alt={displayTitle} fill
             className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 768px) 100vw, 50vw" />
@@ -152,7 +153,7 @@ export function ArticleCard({
   }
 
   return (
-    <Link href={publicArticlePath(slug)} className="editorial-card group flex h-full flex-col overflow-hidden">
+    <Link href={publicArticlePath(slug, short_id)} className="editorial-card group flex h-full flex-col overflow-hidden">
       <div className="relative aspect-[3/2] w-full overflow-hidden bg-surface-alt">
         <ImageWithFallback src={featured_image || "/images/placeholder-news.svg"} alt={displayTitle} fill
           className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"

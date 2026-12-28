@@ -1,5 +1,5 @@
 import { cache, Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { unstable_cache } from "next/cache";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
@@ -10,7 +10,7 @@ import { ArticleCard } from "@/components/articles/ArticleCard";
 import { ArticleContent } from "@/components/articles/ArticleContent";
 import { ArticleCardSkeleton } from "@/components/ui/SkeletonLoader";
 import { sanitizeArticleHtml } from "@/lib/html";
-import { canonicalUrl, defaultOpenGraphImage } from "@/lib/seo";
+import { articleShareUrl, canonicalUrl, defaultOpenGraphImage } from "@/lib/seo";
 import { buildPublicArticleWhere, publicArticlePath } from "@/lib/public-articles";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { MgidScript, MgidSidebar } from "@/components/ads/Mgid";
@@ -18,11 +18,17 @@ import { MgidScript, MgidSidebar } from "@/components/ads/Mgid";
 export const dynamic = "force-dynamic";
 
 type Props = {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string } | { code: string }>;
 };
 
 // Share the fresh visibility check between the page and its metadata.
 const getArticle = cache(findPublicArticle);
+
+function loadArticle(params: Awaited<Props["params"]>) {
+  if ("slug" in params) return getArticle(params.slug);
+  if (!/^[1-9]\d{0,9}$/.test(params.code) || Number(params.code) > 2147483647) return null;
+  return getArticle(Number(params.code));
+}
 
 const getRelatedArticles = unstable_cache(async (categorySlug: string, excludeId: string) => {
   try {
@@ -38,11 +44,11 @@ const getRelatedArticles = unstable_cache(async (categorySlug: string, excludeId
 }, ["public-related-articles-v2"], { revalidate: 30, tags: ["public-articles"] });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const article = await getArticle(slug);
+  const route = await params;
+  const article = await loadArticle(route);
   if (!article) return { title: "Not Found" };
 
-  const url = canonicalUrl(publicArticlePath(article.slug));
+  const url = canonicalUrl(publicArticlePath(article.slug, article.short_id));
   return {
     title: article.title,
     description: article.excerpt || undefined,
@@ -78,6 +84,7 @@ async function RelatedArticles({
         <ArticleCard
           key={a.id}
           slug={a.slug}
+          short_id={a.short_id}
           title={a.title}
           title_en={a.title_en}
           featured_image={a.featured_image}
@@ -93,10 +100,12 @@ async function RelatedArticles({
 }
 
 export default async function ArticlePage({ params }: Props) {
-  const { slug } = await params;
-  const article = await getArticle(slug);
+  const route = await params;
+  const article = await loadArticle(route);
 
   if (!article) notFound();
+  const path = publicArticlePath(article.slug, article.short_id);
+  if ("slug" in route && article.short_id) redirect(path);
 
   return (
     <>
@@ -120,7 +129,7 @@ export default async function ArticlePage({ params }: Props) {
                 name: "Gorkhali Khabar",
                 logo: { "@type": "ImageObject", url: defaultOpenGraphImage() },
               },
-              mainEntityOfPage: { "@type": "WebPage", "@id": `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}${publicArticlePath(article.slug)}` },
+              mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl(path) },
               articleSection: article.category.name,
               wordCount: article.word_count,
               timeRequired: `PT${article.reading_time}M`,
@@ -146,7 +155,7 @@ export default async function ArticlePage({ params }: Props) {
             word_count={article.word_count}
             view_count={article.view_count}
             published_at={article.published_at}
-            canonicalShareUrl={canonicalUrl(publicArticlePath(article.slug))}
+            canonicalShareUrl={articleShareUrl(path)}
           />
           <aside className="mx-auto w-full max-w-[300px] lg:sticky lg:top-28">
             <MgidSidebar key={article.id} />

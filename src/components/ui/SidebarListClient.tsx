@@ -7,6 +7,7 @@ import { publicArticlePath } from "@/lib/public-articles";
 
 interface SidebarArticle {
   id: string;
+  short_id?: number;
   slug: string;
   title: string;
   title_en?: string | null;
@@ -94,7 +95,7 @@ export function SidebarListClient({
           return (
             <li key={a.id}>
               <Link
-                href={publicArticlePath(a.slug)}
+                href={publicArticlePath(a.slug, a.short_id)}
                 className="group relative flex gap-3 px-4 py-3 transition-colors hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
               >
                 {/* Rank number */}
