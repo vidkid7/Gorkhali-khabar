@@ -253,30 +253,30 @@ export function Footer() {
             </section>
           </div>
           <ManagedContent placement="footer" />
-          <div className="grid items-center gap-3 border-t border-footer-border py-5 text-base leading-relaxed text-white md:grid-cols-2 lg:grid-cols-[1fr_1.45fr_auto]">
-            <p lang="ne" className="text-xl font-bold leading-relaxed">गोर्खाली मिडिया एन.पी. प्रा. लि द्वारा सञ्चालित</p>
-            <div lang="ne">
+          <div className="site-footer__legal grid items-center gap-5 border-t border-footer-border py-5 text-[0.875rem] md:grid-cols-[minmax(0,1fr)_auto]">
+            <div lang="ne" className="text-base leading-relaxed text-white">
+              <p className="mb-1 text-xl font-bold leading-relaxed">गोर्खाली मिडिया एन.पी. प्रा. लि द्वारा सञ्चालित</p>
               <p>सूचना तथा प्रसारण विभागा दर्ता नं. : १९१६/०७६-७७</p>
               <p>प्रेस काउन्सिल सूचिकृत : १२७५/०७६-०७७</p>
               <p>कम्पनी रजिष्टार दर्ता नं.: १४१७१४/०७२-०७३</p>
+              <address lang="en" className="mt-1 not-italic">
+                <p>Koteshwor, Kathmandu</p>
+                <a href="tel:014102603">01-4102603</a>
+                <a href="mailto:gorkhalimedianp@gmail.com">gorkhalimedianp@gmail.com</a>
+              </address>
             </div>
-            <address lang="en" className="grid justify-items-start not-italic md:col-span-2 lg:col-span-1">
-              <p>Koteshwor, Kathmandu</p>
-              <a href="tel:014102603">01-4102603</a>
-              <a href="mailto:gorkhalimedianp@gmail.com">gorkhalimedianp@gmail.com</a>
-            </address>
-          </div>
-          <div className="site-footer__legal flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-footer-border py-4 text-[0.8125rem]">
-            <p>{copyright}</p>
-            <div className="flex flex-wrap gap-x-5 gap-y-1">
-              <Link href="/privacy-policy">{t("footer.privacyPolicy")}</Link>
-              <Link href="/terms-of-service">{t("footer.termsOfService")}</Link>
-              <Link href="/cookie-policy">{t("footer.cookiePolicy")}</Link>
+            <div className="grid gap-3 md:justify-items-end">
+              <p>{copyright}</p>
+              <div className="flex flex-wrap gap-x-5 gap-y-1">
+                <Link href="/privacy-policy">{t("footer.privacyPolicy")}</Link>
+                <Link href="/terms-of-service">{t("footer.termsOfService")}</Link>
+                <Link href="/cookie-policy">{t("footer.cookiePolicy")}</Link>
+              </div>
+              <a href="https://aashatech.com/" className="inline-flex items-center gap-2" lang="en" target="_blank" rel="noopener noreferrer">
+                Developed by AashaTech
+                <Image src="/icons/aashatech-logo.png" alt="" width={106} height={52} className="h-auto w-20 rounded bg-white px-1" />
+              </a>
             </div>
-            <a href="https://aashatech.com/" className="inline-flex items-center gap-2" lang="en" target="_blank" rel="noopener noreferrer">
-              Developed by AashaTech
-              <Image src="/icons/aashatech-logo.png" alt="" width={106} height={52} className="h-auto w-24 rounded bg-white px-1" />
-            </a>
           </div>
         </div>
       </footer>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Serif_Devanagari, Noto_Sans_Devanagari, DM_Sans, Newsreader } from "next/font/google";
+import { Mukta, Anek_Devanagari, DM_Sans, Newsreader } from "next/font/google";
 import "./globals.css";
 import "./editorial.css";
 import { Providers } from "@/components/layout/Providers";
@@ -7,15 +7,15 @@ import { isDemoMode } from "@/lib/demo-mode";
 import { LoadingScreen } from "@/components/ui/LoadingScreen";
 import { RouteTransition } from "@/components/layout/RouteTransition";
 
-const notoSerifDevanagari = Noto_Serif_Devanagari({
-  variable: "--font-nepali-serif",
+const mukta = Mukta({
+  variable: "--font-mukta",
   subsets: ["devanagari", "latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-const notoSansDevanagari = Noto_Sans_Devanagari({
-  variable: "--font-nepali",
+const anek = Anek_Devanagari({
+  variable: "--font-navigation",
   subsets: ["devanagari", "latin"],
   display: "swap",
 });
@@ -104,7 +104,7 @@ export default function RootLayout({
     <html
       lang="ne"
       data-scroll-behavior="smooth"
-      className={`${notoSerifDevanagari.variable} ${notoSansDevanagari.variable} ${dmSans.variable} ${newsreader.variable} h-full antialiased`}
+      className={`${mukta.variable} ${anek.variable} ${dmSans.variable} ${newsreader.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

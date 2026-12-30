@@ -45,7 +45,7 @@ export function SectionHeader({ titleKey, title, titleEn, color, href }: Section
             </span>
           </span>
           <h2
-            className="text-[1.25rem] font-black leading-tight text-foreground sm:text-[1.5rem]"
+            className="text-2xl font-semibold leading-snug text-foreground sm:text-[1.625rem]"
             style={{
               fontFamily: "var(--font-nepali-serif)",
               paddingTop: "0.1em",
@@ -65,7 +65,7 @@ export function SectionHeader({ titleKey, title, titleEn, color, href }: Section
         {href && (
           <Link
             href={href}
-            className="group inline-flex shrink-0 items-center gap-1 text-[11px] font-bold uppercase tracking-[0.16em] text-foreground transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group inline-flex shrink-0 items-center gap-1 text-base font-semibold text-foreground transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {viewAll}
             <ArrowRight

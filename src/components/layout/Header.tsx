@@ -220,7 +220,7 @@ export function Header() {
       >
         <div style={{ height: 3, background: "var(--solid-accent)" }} />
         <div className="site-container flex min-h-[38px] items-center justify-between gap-2 sm:gap-4">
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3 text-[10px] sm:text-xs text-muted" style={{ fontFamily: "var(--font-latin)" }}>
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3 text-sm sm:text-base font-bold text-muted">
             <span className="min-w-0 whitespace-nowrap">
               {!today ? "\u00A0" : language === "ne" ? formatNepaliDate(today) : (
                 <>
