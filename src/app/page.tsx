@@ -88,7 +88,7 @@ export default async function HomePage() {
   let managedSections: HomepageSection[] = [];
   try {
     [data, managedSections] = await Promise.all([
-      getPublicHomePayload(),
+      getPublicHomePayload("page"),
       getActiveHomepageSections().catch(() => []),
     ]);
   } catch (error) {

@@ -77,6 +77,7 @@ it("refreshes the latest headlines without repeating the current post", async ()
     const newStory = { ...stories[0], id: "new", short_id: 20, title: "New arrival" };
     const { rerender } = render(<><RefreshNews /><LatestNews initial={stories} exclude={["0"]} /></>);
     await act(async () => { await vi.advanceTimersByTimeAsync(30000); });
+    document.dispatchEvent(new Event("visibilitychange"));
     expect(refresh).toHaveBeenCalledOnce();
     rerender(<LatestNews initial={[newStory, ...stories]} exclude={["0"]} />);
     expect(screen.getByText("New arrival").closest("a")).toHaveAttribute("href", "/p/20");

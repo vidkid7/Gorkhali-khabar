@@ -41,6 +41,21 @@ describe("direct homepage data queries", () => {
     prismaMocks.homepageSectionFindMany.mockResolvedValue([]);
   });
 
+  it("skips API-only queries and keeps article bodies out of homepage cards", async () => {
+    const story = { title: "Story", slug: "story", homepage_position: 1, content: "<p>Intro</p>", content_en: "English" };
+    prismaMocks.articleFindMany.mockResolvedValueOnce([story]);
+    const page = await getPublicHomePayload("page");
+    expect(prismaMocks.articleFindMany).toHaveBeenCalledTimes(3);
+    expect(prismaMocks.matchFindMany).not.toHaveBeenCalled();
+    expect(page.featured[0].excerpt).toBe("Intro");
+    expect(page.featured[0]).not.toHaveProperty("content");
+    expect(page.featured[0]).not.toHaveProperty("content_en");
+
+    prismaMocks.articleFindMany.mockResolvedValueOnce([story]);
+    expect((await getPublicHomePayload()).featured[0]).toMatchObject(story);
+    expect(prismaMocks.matchFindMany).toHaveBeenCalledOnce();
+  });
+
   it("loads published homepage stories and groups province articles", async () => {
     const publishedAt = new Date("2026-12-08T12:00:00.000Z");
     const story = {

@@ -6,12 +6,24 @@ import { useEffect } from "react";
 export function RefreshNews() {
   const router = useRouter();
   useEffect(() => {
-    const refresh = () => { if (!document.hidden) router.refresh(); };
-    const timer = setInterval(refresh, 30000);
-    document.addEventListener("visibilitychange", refresh);
+    let due = Date.now() + 30000;
+    const refresh = () => {
+      if (document.hidden) return;
+      due = Date.now() + 30000;
+      router.refresh();
+      timer = setTimeout(refresh, 30000);
+    };
+    let timer = setTimeout(refresh, 30000);
+    const onVisible = () => {
+      if (!document.hidden && Date.now() >= due) {
+        clearTimeout(timer);
+        refresh();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [router]);
   return null;

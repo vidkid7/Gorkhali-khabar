@@ -86,15 +86,6 @@ function previewText(excerpt: string | null, intro?: string | null) {
   return text.length > 240 ? text.slice(0, 240).replace(/\s+\S*$/, "") + "…" : text;
 }
 
-function toHomeArticle(article: IncludedArticle): HomeArticle {
-  return {
-    ...article,
-    excerpt: previewText(article.excerpt, article.homepage_position || article.is_featured ? article.content : null),
-    excerpt_en: previewText(article.excerpt_en, article.homepage_position || article.is_featured ? article.content_en : null),
-    published_at: article.published_at?.toISOString() ?? null,
-  };
-}
-
 function isDemoHomepageArticle(article: { slug: string; title: string }) {
   return article.slug.startsWith("demo-") || article.title.includes("नमुना समाचार");
 }
@@ -124,7 +115,18 @@ function toCategoryHomeArticle(article: CategoryArticleRow): HomeArticle {
   };
 }
 
-async function loadPublicHomePayload(): Promise<HomePayload> {
+async function loadPublicHomePayload(mode: "page" | "api"): Promise<HomePayload> {
+  const api = mode === "api";
+  function toHomeArticle(article: IncludedArticle): HomeArticle {
+    const { content, content_en, ...summary } = article;
+    return {
+      ...(api ? article : summary),
+      excerpt: previewText(article.excerpt, article.homepage_position || article.is_featured ? content : null),
+      excerpt_en: previewText(article.excerpt_en, article.homepage_position || article.is_featured ? content_en : null),
+      published_at: article.published_at?.toISOString() ?? null,
+    };
+  }
+
   const now = new Date();
   const recentSince = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
   const olderThan = new Date(now.getTime() - 12 * 60 * 60 * 1000);
@@ -196,36 +198,36 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
       orderBy: [{ homepage_position: { sort: "asc", nulls: "last" } }, ...featuredOrder],
       take: 7,
     }),
-    prisma.article.findMany({
+    api ? prisma.article.findMany({
       where: { ...publicArticleWhere, view_count: { gt: 0 }, published_at: { gte: recentSince, lte: now } },
       include: articleInclude,
       orderBy: { view_count: "desc" },
       take: 5,
-    }),
-    prisma.article.findMany({
+    }) : [],
+    api ? prisma.article.findMany({
       where: { ...publicArticleWhere, view_count: { gt: 0 }, published_at: { lte: now } },
       include: articleInclude,
       orderBy: [{ view_count: "desc" }, { published_at: "desc" }],
       take: 5,
-    }),
-    prisma.article.findMany({
+    }) : [],
+    api ? prisma.article.findMany({
       where: { ...publicArticleWhere, comment_count: { gt: 0 }, published_at: { gte: recentSince, lte: now } },
       include: articleInclude,
       orderBy: { comment_count: "desc" },
       take: 5,
-    }),
+    }) : [],
     prisma.article.findMany({
       where: { ...publicArticleWhere, published_at: { lte: olderThan } },
       include: articleInclude,
       orderBy: { view_count: "desc" },
       take: 6,
     }),
-    prisma.article.findMany({
+    api ? prisma.article.findMany({
       where: { ...publicArticleWhere, published_at: { lte: now } },
       include: articleInclude,
       orderBy: [{ published_at: "desc" }, { short_id: "desc" }],
       take: 9,
-    }),
+    }) : [],
     prisma.article.findMany({
       where: {
         ...publicArticleWhere,
@@ -246,7 +248,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
       orderBy: { created_at: "desc" },
       take: 10,
     }),
-    prisma.match.findMany({
+    api ? prisma.match.findMany({
       where: { status: { in: ["LIVE", "COMPLETED", "UPCOMING"] } },
       include: {
         home_team: { select: { id: true, name: true, name_en: true } },
@@ -255,7 +257,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
       },
       orderBy: { match_date: "desc" },
       take: 4,
-    }),
+    }) : [],
     prisma.reel.findMany({
       where: publicReelWhere,
       orderBy: [{ created_at: "desc" }, { id: "desc" }],
@@ -325,12 +327,12 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
 
 const getCachedPublicHomePayload = unstable_cache(
   loadPublicHomePayload,
-  ["public-home-payload-v8"],
+  ["public-home-payload-v9"],
   { revalidate: 30, tags: ["public-home"] },
 );
 
-export function getPublicHomePayload(): Promise<HomePayload> {
-  return getCachedPublicHomePayload();
+export function getPublicHomePayload(mode: "page" | "api" = "api"): Promise<HomePayload> {
+  return getCachedPublicHomePayload(mode);
 }
 
 async function loadActiveHomepageSections(): Promise<HomepageSection[]> {

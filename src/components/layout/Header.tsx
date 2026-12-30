@@ -95,7 +95,6 @@ export function Header() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [today, setToday] = useState<Date | null>(null);
-  const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [navItems, setNavItems] = useState(PUBLIC_NAV_ITEMS);
@@ -151,13 +150,6 @@ export function Header() {
     };
   }, [sidebarOpen]);
 
-  // Hide logo bar on scroll
-  useEffect(() => {
-    function onScroll() { setScrolled(window.scrollY > 10); }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   // Close dropdowns on outside click
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -211,13 +203,7 @@ export function Header() {
 
   return (
     <>
-    <header className="site-header sticky top-0 z-50" style={{ background: "var(--header-bg)", borderBottom: "1px solid var(--border)", backdropFilter: "blur(14px) saturate(180%)", WebkitBackdropFilter: "blur(14px) saturate(180%)" }}>
-
-      {/* ══════════ TIER 1: Utility row — hidden on scroll ══════════ */}
-      <div
-        className="site-utility-row block overflow-hidden border-b border-border transition-all duration-300"
-        style={{ maxHeight: scrolled ? 0 : 48, opacity: scrolled ? 0 : 1 }}
-      >
+    <div className="site-utility-row border-b border-border">
         <div style={{ height: 3, background: "var(--solid-accent)" }} />
         <div className="site-container flex min-h-[38px] items-center justify-between gap-2 sm:gap-4">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3 text-sm sm:text-base font-bold text-muted">
@@ -300,12 +286,9 @@ export function Header() {
         </div>
       </div>
 
-      {/* ══════════ TIER 2: Masthead (removed) — logo now lives in the primary nav ══════════ */}
-
-
-      {/* ══════════ TIER 3: Primary navigation ══════════ */}
+    <header className="site-header sticky top-0 z-50">
       <div
-        className={`site-primary-nav ${scrolled ? "is-sticky-compact" : ""}`}
+        className="site-primary-nav"
         style={{
           background: "var(--nav-bg)",
           borderBottom: "1px solid var(--border)",

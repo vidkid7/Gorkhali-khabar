@@ -11,7 +11,9 @@ export async function GET(request: NextRequest) {
       where: { location, is_active: true },
       orderBy: { sort_order: "asc" },
     });
-    return NextResponse.json<ApiResponse>({ success: true, data: menus });
+    return NextResponse.json<ApiResponse>({ success: true, data: menus }, {
+      headers: { "Cache-Control": "private, max-age=30" },
+    });
   } catch (error) {
     console.error("Navigation request failed:", error);
     return NextResponse.json<ApiResponse>(

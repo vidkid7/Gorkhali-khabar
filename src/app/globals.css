@@ -1604,24 +1604,6 @@ button:hover .article-link-title {
   transform: scaleX(1);
 }
 
-.site-primary-nav.is-sticky-compact .site-primary-nav__brand {
-  border-radius: var(--radius-sm);
-  background: #ffffff;
-  padding: 0.25rem 0.5rem;
-}
-
-.site-primary-nav.is-sticky-compact .nav-link,
-.site-primary-nav.is-sticky-compact .site-more-button,
-.site-primary-nav.is-sticky-compact .site-primary-nav__controls button,
-.site-primary-nav.is-sticky-compact .site-primary-nav__controls a {
-  color: var(--nav-text) !important;
-}
-
-.site-primary-nav.is-sticky-compact .site-primary-nav__controls button,
-.site-primary-nav.is-sticky-compact .site-primary-nav__controls a {
-  border-color: rgba(255, 255, 255, 0.22);
-}
-
 /* ─── Admin sidebar link ─── */
 .admin-nav-link {
   display: flex;
