@@ -100,7 +100,7 @@ export function ArticleContent({
       </nav>
 
       {/* Title */}
-      <h1 className="article-headline mb-5 max-w-4xl font-extrabold text-foreground">
+      <h1 className="article-headline mb-5 w-full font-extrabold text-foreground">
         {displayTitle}
       </h1>
 

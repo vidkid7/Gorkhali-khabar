@@ -124,8 +124,10 @@ html[lang="ne"] body {
 }
 
 .site-primary-nav__brand {
-  background: white;
-  padding: 0.25rem 0.5rem;
+  /* Keep the wordmark and hit area unchanged as the white inset shrinks. */
+  background: white padding-box;
+  border-inline: .1875rem solid transparent;
+  padding: .25rem .3125rem;
   border-radius: var(--media-radius);
 }
 .site-primary-nav__controls :is(a, button), .site-primary-nav .nav-link:hover { color: white; }
@@ -286,7 +288,7 @@ html[lang="ne"] body {
 @media (max-width: 30rem) {
   .site-primary-nav .site-container { padding-inline: .5rem; gap: .25rem; }
   .site-primary-nav .site-primary-nav__controls :is(a, button) { padding-inline: .375rem; }
-  .site-primary-nav .site-primary-nav__brand { max-width: calc(100% - 9.25rem); padding-inline: .25rem; }
+  .site-primary-nav .site-primary-nav__brand { max-width: calc(100% - 9.25rem); border-inline-width: .125rem; padding-inline: .125rem; }
 }
 .site-primary-nav__controls {
   gap: clamp(0.125rem, 0.6vw, 0.5rem);
