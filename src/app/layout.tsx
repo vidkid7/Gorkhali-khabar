@@ -81,11 +81,18 @@ export const viewport: Viewport = {
 // FOUC prevention script - runs before React hydration
 const themeScript = `
   (function() {
-    if (!document.referrer || new URL(document.referrer).origin !== location.origin) {
+    var firstEntry = !document.referrer || new URL(document.referrer).origin !== location.origin;
+    try {
+      firstEntry = firstEntry && !sessionStorage.getItem('gk-entered');
+      sessionStorage.setItem('gk-entered', '1');
+    } catch(e) {}
+    if (firstEntry && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.documentElement.dataset.entering = "";
-      document.addEventListener("DOMContentLoaded", function () {
+      document.addEventListener("animationend", function finish(event) {
+        if (event.animationName !== "gk-reveal") return;
         delete document.documentElement.dataset.entering;
-      }, { once: true });
+        document.removeEventListener("animationend", finish);
+      });
     }
     try {
       var theme = localStorage.getItem('theme');

@@ -93,7 +93,7 @@ export default async function ArticlePage({ params }: Props) {
           }}
         />
         <div className="article-layout grid min-w-0 grid-cols-1 gap-8">
-          <div className="contents lg:grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+          <div className="article-columns contents lg:grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
             <ArticleContent
               key={article.id}
               articleId={article.id}
