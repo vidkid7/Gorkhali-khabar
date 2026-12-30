@@ -100,54 +100,52 @@ export function ArticleContent({
       </nav>
 
       {/* Title */}
-      <h1 className="article-headline mb-5 w-full font-extrabold text-foreground">
+      <h1 className="article-headline mb-3 w-full font-extrabold text-foreground">
         {displayTitle}
       </h1>
 
-      <div className="flex min-w-0 flex-col md:contents">
-        {standfirst && <p className="article-standfirst mb-4 md:mb-0">{standfirst}</p>}
+      <div className="article-toolbar mb-4">
+        <ArticleActions shareClicks={shareClicks} articleId={articleId} title={displayTitle} url={canonicalShareUrl} />
+      </div>
 
-        {/* Meta */}
-        <div className="article-detail__meta mb-7 flex flex-wrap items-center gap-2.5 text-muted sm:gap-4">
-          <span
-            className="category-badge"
-            style={{ "--category-color": category.color } as React.CSSProperties}
-          >
-            {catName}
-          </span>
-          <span className="flex items-center gap-1">
-            <Image src="/icons/gk-48.png" unoptimized alt="" width={24} height={24} className="me-1 rounded-full" />
-            {author.name?.trim() || (language === "ne" ? "गोर्खाली खबर" : "Gorkhali Khabar")}
-          </span>
-          {formattedDate && publicationDate && <time dateTime={publicationDate.toISOString()}>{formattedDate}</time>}
-          {readingTimeText && <span>{readingTimeText}</span>}
+      {/* Featured image */}
+      {featured_image && (
+        <div className="article-cover mb-4 w-full">
+          <ImageWithFallback
+            src={featured_image}
+            alt={displayTitle}
+            fill
+            className="object-cover"
+            priority
+            sizes="(max-width: 1023px) 100vw, calc(100vw - 340px)"
+          />
+        </div>
+      )}
+
+      {standfirst && <p className="article-standfirst mb-4">{standfirst}</p>}
+
+      {/* Meta */}
+      <div className="article-detail__meta mb-5 flex flex-wrap items-center gap-2.5 text-muted sm:gap-4">
+        <span
+          className="category-badge"
+          style={{ "--category-color": category.color } as React.CSSProperties}
+        >
+          {catName}
+        </span>
+        <span className="flex items-center gap-1">
+          <Image src="/icons/gk-48.png" unoptimized alt="" width={24} height={24} className="me-1 rounded-full" />
+          {author.name?.trim() || (language === "ne" ? "गोर्खाली खबर" : "Gorkhali Khabar")}
+        </span>
+        {formattedDate && publicationDate && <time dateTime={publicationDate.toISOString()}>{formattedDate}</time>}
+        {readingTimeText && <span>{readingTimeText}</span>}
+        <span>
+          {views} {t("article.views")}
+        </span>
+        {word_count && (
           <span>
-            {views} {t("article.views")}
+            {language === "ne" ? toNepaliDigits(word_count) : word_count}{" "}
+            {t("article.wordCount")}
           </span>
-          {word_count && (
-            <span>
-              {language === "ne" ? toNepaliDigits(word_count) : word_count}{" "}
-              {t("article.wordCount")}
-            </span>
-          )}
-        </div>
-
-        <div className="article-toolbar mb-6 border-y border-border py-3">
-          <ArticleActions shareClicks={shareClicks} articleId={articleId} title={displayTitle} url={canonicalShareUrl} />
-        </div>
-
-        {/* Featured image */}
-        {featured_image && (
-          <div className="article-cover order-first mb-4 w-full md:mb-8">
-            <ImageWithFallback
-              src={featured_image}
-              alt={displayTitle}
-              fill
-              className="object-cover"
-              priority
-              sizes="(max-width: 1023px) 100vw, calc(100vw - 340px)"
-            />
-          </div>
         )}
       </div>
 

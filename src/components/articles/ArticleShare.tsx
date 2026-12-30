@@ -33,6 +33,7 @@ export function ArticleShare({ title, titleEn, url, articleId, initialClicks }: 
       setCountFailed(true);
     }
   }
+  const total = initialClicks === undefined ? undefined : Math.max(initialClicks, clicks ?? 0);
   const link = encodeURIComponent(url);
   const shareTitle = ne ? title : titleEn || title;
   const text = encodeURIComponent(shareTitle);
@@ -75,8 +76,8 @@ export function ArticleShare({ title, titleEn, url, articleId, initialClicks }: 
       if ((event.target as Element).closest(".article-share__icon")) void recordClick();
     }}>
       <span className="article-share__label" aria-live="polite">
-        {clicks === undefined ? (ne ? "सेयर गर्नुहोस्" : "Share") : (
-          <><strong className="text-lg text-primary">{ne ? toNepaliDigits(clicks) : clicks.toLocaleString("en-US")}</strong> {ne ? "सेयर क्लिक" : "Share clicks"}</>
+        {total === undefined ? (ne ? "सेयर गर्नुहोस्" : "Share") : (
+          <><strong className="text-base text-primary">{ne ? toNepaliDigits(total) : total.toLocaleString("en-US")}</strong> {ne ? "सेयर क्लिक" : "Share clicks"}</>
         )}
         {countFailed && <small className="block">{ne ? "गणना अपडेट भएन" : "Count unavailable"}</small>}
       </span>

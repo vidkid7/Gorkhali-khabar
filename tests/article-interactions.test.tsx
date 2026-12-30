@@ -96,6 +96,29 @@ describe("article interactions", () => {
     expect(JSON.parse(String(createRequest[1].body))).toEqual({ article_id: "article-1" });
   });
 
+  it("keeps icon-only print separate from the recorded article share count", async () => {
+    mocks.authStatus = "unauthenticated";
+    const request = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ share_clicks: 1 }) });
+    vi.stubGlobal("fetch", request);
+    vi.stubGlobal("print", vi.fn());
+    const actions = (count: number) => <ArticleActions articleId="test" shareClicks={count} title="News" url="https://example.test/p/1" />;
+    const { rerender } = render(actions(0));
+    const print = screen.getByRole("button", { name: "common.print" });
+    expect(print.textContent).toBe("");
+    expect(screen.getByRole("button", { name: "common.bookmarks" }).textContent).toBe("");
+    fireEvent.click(print);
+    expect(window.print).toHaveBeenCalledOnce();
+    expect(request).not.toHaveBeenCalled();
+    expect(screen.getByText("Share clicks")).toHaveTextContent("0 Share clicks");
+    const link = screen.getByRole("link", { name: "Share on Facebook" });
+    link.addEventListener("click", event => event.preventDefault());
+    fireEvent.click(link);
+    await waitFor(() => expect(screen.getByText("Share clicks")).toHaveTextContent("1 Share clicks"));
+    expect(request).toHaveBeenCalledWith("/api/v1/articles/test/share-click", expect.objectContaining({ method: "POST" }));
+    rerender(actions(3));
+    expect(screen.getByText("Share clicks")).toHaveTextContent("3 Share clicks");
+  });
+
   it("shares the canonical URL with each network and copies the same address", async () => {
     mocks.authStatus = "unauthenticated";
     const url = "https://example.test/articles/नयाँ";

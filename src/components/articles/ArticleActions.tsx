@@ -77,17 +77,17 @@ export function ArticleActions({ shareClicks, articleId, title, url }: ArticleAc
     }
   };
 
+  const bookmarkLabel = saved ? (language === "ne" ? "सुरक्षित" : "Saved") : t("common.bookmarks");
   return (
     <>
       <ArticleShare key={articleId} articleId={articleId} initialClicks={shareClicks} title={title} url={url} />
-      <div className="article-share__tools flex flex-wrap items-center gap-2" role="group" aria-label={language === "ne" ? "समाचारका कार्यहरू" : "Article actions"}>
-      <button type="button" onClick={toggleBookmark} disabled={pending || checkingSaved || authStatus === "loading"} className="btn-secondary inline-flex items-center gap-2" aria-pressed={saved}>
-        {pending || checkingSaved ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : saved ? <Check className="h-4 w-4" aria-hidden="true" /> : <Bookmark className="h-4 w-4" aria-hidden="true" />}
-        <span>{saved ? (language === "ne" ? "सुरक्षित" : "Saved") : t("common.bookmarks")}</span>
-      </button>
-      <button type="button" onClick={() => window.print()} className="btn-secondary inline-flex items-center gap-2"><Printer className="h-4 w-4" aria-hidden="true" /><span>{t("common.print")}</span></button>
-      {feedback ? <span className="w-full text-xs text-muted" role="status">{feedback}</span> : null}
+      <div className="article-share__tools" role="group" aria-label={language === "ne" ? "समाचारका कार्यहरू" : "Article actions"}>
+        <button type="button" onClick={toggleBookmark} disabled={pending || checkingSaved || authStatus === "loading"} className="article-share__icon" aria-label={bookmarkLabel} title={bookmarkLabel} aria-pressed={saved}>
+          {pending || checkingSaved ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : saved ? <Check className="h-4 w-4" aria-hidden="true" /> : <Bookmark className="h-4 w-4" aria-hidden="true" />}
+        </button>
+        <button type="button" onClick={() => window.print()} className="article-share__icon" aria-label={t("common.print")} title={t("common.print")}><Printer className="h-4 w-4" aria-hidden="true" /></button>
       </div>
+      {feedback && <span className="order-3 w-full text-center text-xs text-muted" role="status">{feedback}</span>}
     </>
   );
 }

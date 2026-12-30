@@ -1009,7 +1009,7 @@ a.editorial-card:focus-visible {
 }
 
 /* Editorial controls share the same rule, type and accent as the newsroom. */
-:is(.article-toolbar, .article-share, .article-share__tools, .editor-toolbar) {
+:is(.article-toolbar, .article-share__tools, .editor-toolbar) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1018,16 +1018,14 @@ a.editorial-card:focus-visible {
 
 .article-toolbar {
   container-type: inline-size;
-  column-gap: clamp(0.75rem, 2vw, 1.25rem);
-  row-gap: 0.625rem;
-  padding-block: 0.85rem;
+  justify-content: center;
+  gap: .25rem;
+  padding-block: .375rem;
   border-block: 1px solid var(--border);
 }
 
-.article-share__tools {
-  margin-inline-start: auto;
-}
-
+.article-share { display: contents; }
+.article-share__tools { order: 2; gap: .25rem; }
 .article-share__label {
   margin-inline-end: 0.25rem;
   color: var(--muted);
@@ -1083,21 +1081,20 @@ a.editorial-card:focus-visible {
   background: color-mix(in srgb, var(--network), white 12%);
 }
 
-.article-share { gap: .3rem; }
-.article-share__icon { min-width: 2.25rem; min-height: 2.25rem; padding: .375rem; }
+.article-share__icon {
+  width: clamp(1.625rem, 10cqi - .25rem, 2rem);
+  height: 2rem;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+}
+.article-share__icon svg { width: 1rem; height: 1rem; }
+.article-share__icon[aria-pressed="true"] { color: var(--primary); border-color: currentColor; }
 .article-share__icon:hover { transform: translateY(-1px); }
+.article-share__icon:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 
-@container (max-width: 26rem) {
-  .article-share {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 0.2rem;
-  }
-
-  .article-share__label,
-  .article-share input { grid-column: 1 / -1; }
-  .article-share__icon { min-width: 0; padding-inline: 0; }
+@container (max-width: 28rem) {
+  .article-share__label { flex-basis: 100%; text-align: center; margin: 0; line-height: 1.2; }
 }
 
 .editor-toolbar {
@@ -1232,8 +1229,6 @@ a.editorial-card:focus-visible {
 }
 
 @media (max-width: 47.99rem) {
-  .article-share__tools { margin-inline-start: 0; }
-
   :is(.prose-news, .rich-editor-surface) .editorial-figure[data-size="25"] {
     min-width: min(45%, 10rem);
   }
