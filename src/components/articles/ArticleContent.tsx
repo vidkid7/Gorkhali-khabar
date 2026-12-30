@@ -31,6 +31,7 @@ interface ArticleContentProps {
   tags: { name: string; name_en?: string | null; slug: string }[];
   reading_time?: number | null;
   word_count?: number | null;
+  shareClicks?: number;
   view_count: number;
   published_at?: Date | string | null;
   canonicalShareUrl: string;
@@ -51,6 +52,7 @@ export function ArticleContent({
   tags,
   reading_time,
   word_count,
+  shareClicks,
   view_count,
   published_at,
   canonicalShareUrl,
@@ -130,7 +132,7 @@ export function ArticleContent({
       </div>
 
       <div className="article-toolbar mb-6 border-y border-border py-3">
-        <ArticleActions articleId={articleId} title={displayTitle} url={canonicalShareUrl} />
+        <ArticleActions shareClicks={shareClicks} articleId={articleId} title={displayTitle} url={canonicalShareUrl} />
       </div>
 
       {/* Featured image */}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { ImageWithFallback as Image } from "@/components/ui/ImageWithFallback";
+import { MgidSidebar } from "./Mgid";
 import { X } from "lucide-react";
 
 export type AdPositionType =
@@ -19,6 +20,7 @@ interface AdSlotProps {
   className?: string;
   compactLabel?: boolean;
   dismissible?: boolean;
+  sidebarFallback?: boolean;
 }
 
 interface Ad {
@@ -43,8 +45,9 @@ export function AdSlot({
   className = "",
   compactLabel = false,
   dismissible = false,
+  sidebarFallback = false,
 }: AdSlotProps) {
-  const [ad, setAd] = useState<Ad | null>(null);
+  const [ad, setAd] = useState<Ad | null>();
   const [imgError, setImgError] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const impressionTracked = useRef(false);
@@ -54,14 +57,14 @@ export function AdSlot({
     async function loadAd() {
       try {
         const res = await fetch(`/api/v1/ads?position=${position}`, { signal: controller.signal });
-        if (!res.ok) return;
+        if (!res.ok) { setAd(null); return; }
         const json = await res.json();
         const ads = (json.success && Array.isArray(json.data) ? json.data as Ad[] : [])
           .filter((candidate) => candidate.image_url
             && !candidate.image_url.includes("picsum.photos")
             && !candidate.image_url.includes("placeholder-news.svg"));
         const selected = ads[Math.floor(Math.random() * ads.length)];
-        if (!selected) return;
+        if (!selected) { setAd(null); return; }
         setAd(selected);
         if (!impressionTracked.current) {
           impressionTracked.current = true;
@@ -73,13 +76,16 @@ export function AdSlot({
           }).catch(() => {});
         }
       } catch {
-        // Leave the position empty when a campaign is unavailable.
+        if (!controller.signal.aborted) setAd(null);
       }
     }
     loadAd();
     return () => controller.abort();
   }, [position]);
 
+  if (sidebarFallback && (ad === null || imgError)) {
+    return <aside className={className} aria-label="विज्ञापन"><MgidSidebar desktopOnly /></aside>;
+  }
   if (dismissed || !ad?.image_url || imgError) return null;
 
   const clickAd = () => {

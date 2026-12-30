@@ -53,8 +53,14 @@ describe("advertisements route", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(requireRole).toHaveBeenCalledWith(["ADMIN"]);
+    expect(requireRole).toHaveBeenCalledWith(["ADMIN", "EDITOR"]);
     expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ where: {} }));
+  });
+
+  it("restricts editor management to the sidebar", async () => {
+    requireRole.mockResolvedValueOnce({ error: null, session: { user: { role: "EDITOR" } } });
+    await GET(new NextRequest("http://localhost/api/v1/ads?includeAll=true&position=HEADER"));
+    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { position: { type: "SIDEBAR" } } }));
   });
 
   it("does not expose all ads to an unauthenticated caller", async () => {

@@ -14,21 +14,7 @@ type Props = {
 
 const getReel = cache(findPublicReel);
 
-function getYouTubeEmbedUrl(url: string) {
-  try {
-    const parsed = new URL(url);
-    const host = parsed.hostname.replace(/^www\./, "");
-    const id =
-      host === "youtu.be"
-        ? parsed.pathname.slice(1)
-        : host === "youtube.com"
-          ? parsed.searchParams.get("v")
-          : null;
-    return id ? `https://www.youtube.com/embed/${id}` : null;
-  } catch {
-    return null;
-  }
-}
+import { getYouTubeEmbedUrl } from "@/lib/reel-video";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

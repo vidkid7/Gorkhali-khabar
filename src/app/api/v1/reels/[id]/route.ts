@@ -1,3 +1,5 @@
+import { revalidateTag } from "next/cache";
+import { isEditorialUrl } from "@/lib/editor-media";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
@@ -36,7 +38,7 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { error, session } = await requireRole(["ADMIN"]);
+    const { error, session } = await requireRole(["ADMIN", "EDITOR"]);
     if (error === "unauthorized") return unauthorizedResponse();
     if (error === "forbidden") return forbiddenResponse();
 
@@ -59,6 +61,10 @@ export async function PUT(
     }
 
     const body = await request.json();
+    if ((body.video_url !== undefined && !isEditorialUrl(body.video_url)) ||
+        (body.title !== undefined && !body.title?.trim()) || (body.thumbnail && !isEditorialUrl(body.thumbnail))) {
+      return NextResponse.json({ success: false, error: "Check the title and media URLs." }, { status: 400 });
+    }
     const updateData: Record<string, unknown> = {};
 
     if (body.title !== undefined) updateData.title = body.title;
@@ -73,6 +79,7 @@ export async function PUT(
       data: updateData,
     });
 
+    revalidateTag("public-home", { expire: 0 });
     await auditLog({
       adminId: session!.user.id,
       action: "UPDATE",
@@ -97,7 +104,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { error, session } = await requireRole(["ADMIN"]);
+    const { error, session } = await requireRole(["ADMIN", "EDITOR"]);
     if (error === "unauthorized") return unauthorizedResponse();
     if (error === "forbidden") return forbiddenResponse();
 
@@ -113,6 +120,7 @@ export async function DELETE(
 
     await prisma.reel.delete({ where: { id } });
 
+    revalidateTag("public-home", { expire: 0 });
     await auditLog({
       adminId: session!.user.id,
       action: "DELETE",

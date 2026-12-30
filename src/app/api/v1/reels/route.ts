@@ -1,3 +1,5 @@
+import { revalidateTag } from "next/cache";
+import { isEditorialUrl } from "@/lib/editor-media";
 import { NextRequest, NextResponse } from "next/server";
 import { readPagination } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
@@ -15,7 +17,7 @@ export async function GET(request: NextRequest) {
 
     let canManage = false;
     if (includeInactive) {
-      const roleCheck = await requireRole(["ADMIN"]);
+      const roleCheck = await requireRole(["ADMIN", "EDITOR"]);
       canManage = !roleCheck.error;
     }
 
@@ -26,7 +28,7 @@ export async function GET(request: NextRequest) {
         where,
         skip,
         take: pageSize,
-        orderBy: { created_at: "desc" },
+        orderBy: [{ created_at: "desc" }, { id: "desc" }],
       }),
       prisma.reel.count({ where }),
     ]);
@@ -53,7 +55,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const { error, session } = await requireRole(["ADMIN"]);
+    const { error, session } = await requireRole(["ADMIN", "EDITOR"]);
     if (error === "unauthorized") return unauthorizedResponse();
     if (error === "forbidden") return forbiddenResponse();
 
@@ -68,7 +70,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { title, title_en, slug, video_url, thumbnail, description } = body;
 
-    if (!title || !slug || !video_url) {
+    if (!title?.trim() || !slug?.trim() || !isEditorialUrl(video_url) || (thumbnail && !isEditorialUrl(thumbnail))) {
       return NextResponse.json<ApiResponse>(
         { success: false, error: "शीर्षक, स्लग र भिडियो URL आवश्यक छ" },
         { status: 400 }
@@ -89,11 +91,13 @@ export async function POST(request: NextRequest) {
         title_en: title_en || null,
         slug,
         video_url,
+        is_active: body.is_active !== false,
         thumbnail: thumbnail || null,
         description: description || null,
       },
     });
 
+    revalidateTag("public-home", { expire: 0 });
     await auditLog({
       adminId: session!.user.id,
       action: "CREATE",

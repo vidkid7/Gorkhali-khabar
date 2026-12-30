@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, Link2, Share2 } from "lucide-react";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { toNepaliDigits, useLanguage } from "@/contexts/LanguageContext";
 
 const icons = {
   Facebook: "M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953h-1.513c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z",
@@ -11,11 +11,28 @@ const icons = {
   LinkedIn: "M20.447 20.45h-3.554v-5.57c0-1.327-.026-3.036-1.85-3.036-1.85 0-2.133 1.445-2.133 2.94v5.666H9.355V9h3.413v1.562h.046a3.74 3.74 0 0 1 3.365-1.85c3.601 0 4.268 2.371 4.268 5.456v6.282zM5.337 7.433A2.06 2.06 0 1 1 5.336 3.31a2.06 2.06 0 0 1 .001 4.123zM7.119 20.45H3.555V9H7.12v11.45zM22.225 0H1.771C.792 0 0 .774 0 1.729V22.27C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.27V1.729C24 .774 23.2 0 22.222 0z",
 };
 
-export function ArticleShare({ title, titleEn, url }: { title: string; titleEn?: string; url: string }) {
+export function ArticleShare({ title, titleEn, url, articleId, initialClicks }: { articleId?: string; initialClicks?: number; title: string; titleEn?: string; url: string }) {
   const { language } = useLanguage();
   const ne = language === "ne";
   const [feedback, setFeedback] = useState<"copied" | "failed" | null>(null);
   const [compose, setCompose] = useState(false);
+  const [clicks, setClicks] = useState(initialClicks);
+  const [countFailed, setCountFailed] = useState(false);
+  async function recordClick() {
+    if (!articleId || initialClicks === undefined) return;
+    try {
+      const response = await fetch(`/api/v1/articles/${encodeURIComponent(articleId)}/share-click`, {
+        method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: "{}",
+      });
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (!Number.isSafeInteger(data.share_clicks)) throw new Error();
+      setClicks(previous => Math.max(previous ?? 0, data.share_clicks));
+      setCountFailed(false);
+    } catch {
+      setCountFailed(true);
+    }
+  }
   const link = encodeURIComponent(url);
   const shareTitle = ne ? title : titleEn || title;
   const text = encodeURIComponent(shareTitle);
@@ -54,8 +71,15 @@ export function ArticleShare({ title, titleEn, url }: { title: string; titleEn?:
   const messengerLabel = ne ? "Messenger मा सेयर गर्नुहोस्" : "Share on Messenger";
 
   return (
-    <div className="article-share">
-      <span className="article-share__label">{ne ? "सेयर गर्नुहोस्" : "Share"}</span>
+    <div className="article-share" onClickCapture={event => {
+      if ((event.target as Element).closest(".article-share__icon")) void recordClick();
+    }}>
+      <span className="article-share__label" aria-live="polite">
+        {clicks === undefined ? (ne ? "सेयर गर्नुहोस्" : "Share") : (
+          <><strong className="text-lg text-primary">{ne ? toNepaliDigits(clicks) : clicks.toLocaleString("en-US")}</strong> {ne ? "सेयर क्लिक" : "Share clicks"}</>
+        )}
+        {countFailed && <small className="block">{ne ? "गणना अपडेट भएन" : "Count unavailable"}</small>}
+      </span>
       {(Object.keys(destinations) as Array<keyof typeof destinations>).map((name) => (
         <a className="article-share__icon" key={name} data-network={name} href={destinations[name]} target="_blank" rel="noopener noreferrer" aria-label={ne ? `${name} मा सेयर गर्नुहोस्` : `Share on ${name}`} title={name}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d={icons[name]} /></svg>

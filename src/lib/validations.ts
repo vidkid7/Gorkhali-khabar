@@ -29,6 +29,7 @@ const articleFields = z.object({
   content_en: z.string().optional(),
   category_id: z.string().min(1, "वर्ग आवश्यक छ"),
   featured_image: z.string().optional(),
+  homepage_position: z.union([z.literal(1), z.literal(2)]).nullable().optional(),
   homepage_second_image: z.string().trim().max(2048).refine(isHomepageImage, "Choose a local or Cloudinary image.").nullable().optional(),
   ai_summary: z.string().optional(),
   status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),

@@ -110,6 +110,7 @@ export default async function ArticlePage({ params }: Props) {
               tags={article.tags}
               reading_time={article.reading_time}
               word_count={article.word_count}
+              shareClicks={article.share_clicks}
               view_count={article.view_count}
               published_at={article.published_at}
               canonicalShareUrl={articleShareUrl(path)}

@@ -1,3 +1,4 @@
+import { saveWithSlot } from "@/lib/top-stories";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
@@ -121,7 +122,10 @@ export async function PUT(
       updateData
     );
 
-    const article = await prisma.article.update({
+    const placement = { ...existing, ...articleUpdateData };
+    if (session!.user.role === "AUTHOR" && (placement.homepage_position !== existing.homepage_position ||
+      (placement.homepage_position && placement.status === "PUBLISHED" && existing.status !== "PUBLISHED"))) return forbiddenResponse();
+    const article = await saveWithSlot(placement, tx => tx.article.update({
       where: { id },
       data: {
         ...articleUpdateData,
@@ -140,7 +144,7 @@ export async function PUT(
         author: { select: { id: true, name: true, image: true } },
         tags: { include: { tag: { select: { id: true, name: true, slug: true } } } },
       },
-    });
+    }), existing);
 
     if (article.status !== "PUBLISHED") {
       await prisma.breakingNews.updateMany({
@@ -155,7 +159,7 @@ export async function PUT(
       entity: "Article",
       entityId: article.id,
       oldValue: { title: existing.title, status: existing.status },
-      newValue: { title: article.title, status: article.status },
+      newValue: { homepage_position: article.homepage_position, title: article.title, status: article.status },
     });
 
     await cacheDel("home:featured");

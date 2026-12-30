@@ -8,12 +8,11 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { BreakingNewsTicker } from "@/components/ui/BreakingNewsTicker";
 import { CategorySection } from "@/components/home/CategorySection";
-import { LatestNews } from "@/components/ui/RankedNews";
+import { RefreshNews } from "@/components/ui/RefreshNews";
 import { HeroDeck } from "@/components/home/HeroDeck";
 import { ProvincialNews } from "@/components/home/ProvincialNews";
 import { EditorialFeatureStrip } from "@/components/home/EditorialFeatureStrip";
 import { MediaHighlights } from "@/components/home/MediaHighlights";
-import { PopularStoriesTabs } from "@/components/home/PopularStoriesTabs";
 import { RashifalStrip } from "@/components/home/RashifalStrip";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { MgidScript } from "@/components/ads/Mgid";
@@ -139,6 +138,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <RefreshNews />
       <MgidScript />
       <Header />
       <BreakingNewsTicker items={data.breakingNews} />
@@ -176,16 +176,7 @@ export default async function HomePage() {
                 );
               })}
             </div>
-            <aside className="news-rail">
-              <LatestNews initial={data.latestUpdates} exclude={data.featured.map(item => item.id)} />
-              <PopularStoriesTabs
-                trending={data.trending.map(normalizeArticle)}
-                mostRead={data.mostRead.map(normalizeArticle)}
-                mostCommented={data.mostCommented.map(normalizeArticle)}
-              />
-              <AdSlot position="SIDEBAR" format="sidebar" className="hero-sidebar-ad" />
-              <AdSlot position="SIDEBAR" format="sidebar-tall" className="hero-sidebar-ad" />
-            </aside>
+            <AdSlot position="SIDEBAR" format="sidebar" sidebarFallback className="hero-sidebar-ad" />
           </div>
           {section("sections.didYouMiss", "samachar", "#607d8b", "grid", data.olderArticles)}
           <ProvincialNews articlesByProvince={provinces} />

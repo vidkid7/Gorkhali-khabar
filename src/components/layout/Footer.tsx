@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, ReactNode, useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ChevronDown, Rss, Send } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -259,7 +260,10 @@ export function Footer() {
               <Link href="/terms-of-service">{t("footer.termsOfService")}</Link>
               <Link href="/cookie-policy">{t("footer.cookiePolicy")}</Link>
             </div>
-            <span>{sectionTitle("AashaTech द्वारा व्यवस्थापन", "Managed by AashaTech")}</span>
+            <a href="https://aashatech.com/" className="inline-flex items-center gap-2" lang="en" target="_blank" rel="noopener noreferrer">
+              Developed by AashaTech
+              <Image src="/icons/aashatech-logo.png" alt="" width={106} height={52} className="h-auto w-24 rounded bg-white px-1" />
+            </a>
           </div>
         </div>
       </footer>

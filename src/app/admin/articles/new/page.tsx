@@ -1,6 +1,7 @@
 "use client";
 
 import { RichEditor } from "@/components/admin/RichEditor";
+import { TopStoryPosition } from "@/components/admin/TopStoryPosition";
 import { HomepageImages } from "@/components/admin/HomepageImages";
 import { MediaPicker } from "@/components/admin/MediaPicker";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
@@ -52,6 +53,7 @@ export default function NewArticlePage() {
     ai_summary: "",
     status: "DRAFT" as "DRAFT" | "PUBLISHED" | "ARCHIVED",
     homepage_second_image: null as string | null,
+    homepage_position: null as number | null,
     is_featured: false,
   });
 
@@ -306,6 +308,7 @@ export default function NewArticlePage() {
                   </div>
                 )}
               </div>
+              <TopStoryPosition value={form.homepage_position} onChange={value => updateField("homepage_position", value)} />
               <HomepageImages first={form.featured_image} second={form.homepage_second_image}
                 onChange={value => updateField("homepage_second_image", value)} />
               <div>
@@ -315,7 +318,7 @@ export default function NewArticlePage() {
                     checked={form.is_featured}
                     onChange={(e) => updateField("is_featured", e.target.checked)}
                   />
-                  <span className="text-sm font-medium">होमपेजको मुख्य समाचार (Featured)<small className="block text-muted">पछिल्लोपटक छानिएका ३ प्रकाशित लेख माथि देखिन्छन्। सामान्य समाचारका लागि खाली राख्नुहोस्।</small></span>
+                  <span className="text-sm font-medium">सम्पादकको छनोट · Editor picks</span>
                 </label>
               </div>
             </div>

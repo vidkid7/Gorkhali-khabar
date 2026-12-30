@@ -1,10 +1,13 @@
 import { act, render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { RefreshNews } from "@/components/ui/RefreshNews";
 import { LatestNews } from "@/components/ui/RankedNews";
 import { HeroDeck } from "@/components/home/HeroDeck";
 import { CategorySection } from "@/components/home/CategorySection";
 import { featureTime } from "@/lib/public-articles";
 
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 vi.mock("@/contexts/LanguageContext", () => ({ useLanguage: () => ({ language: "en", t: (key: string) => key }) }));
 vi.mock("@/components/ads/AdSlot", () => ({ AdSlot: () => null }));
 
@@ -13,14 +16,14 @@ const stories = Array.from({ length: 7 }, (_, i) => ({
   category: { name: "Health", slug: "swasthya", color: "#123456" }, author: {},
 }));
 
-it("keeps three editorial picks above ordinary news and never fills a vacant slot with a regular post", () => {
+it("keeps two editorial picks above ordinary news and never fills a vacant slot with a regular post", () => {
   const deck = (count: number) => {
     const picks = stories.slice(0, count);
     return <><HeroDeck articles={picks} /><LatestNews initial={stories} exclude={picks.map(item => item.id)} /></>;
   };
   const { rerender } = render(deck(3));
   const top = within(screen.getByRole("region", { name: "Top stories" }));
-  expect(top.getAllByRole("heading").map(el => el.textContent)).toEqual(["Article 0", "Article 1", "Article 2"]);
+  expect(top.getAllByRole("heading").map(el => el.textContent)).toEqual(["Article 0", "Article 1"]);
   const latest = within(screen.getByRole("region", { name: "Latest news" }));
   expect(latest.getByText("Article 3")).toBeVisible();
   expect(latest.queryByText("Article 1")).toBeNull();
@@ -72,9 +75,10 @@ it("refreshes the latest headlines without repeating the current post", async ()
   vi.useFakeTimers();
   try {
     const newStory = { ...stories[0], id: "new", short_id: 20, title: "New arrival" };
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ data: { data: [newStory, ...stories] } }) }));
-    render(<LatestNews initial={stories} exclude={["0"]} />);
-    await act(async () => { await vi.advanceTimersByTimeAsync(60000); });
+    const { rerender } = render(<><RefreshNews /><LatestNews initial={stories} exclude={["0"]} /></>);
+    await act(async () => { await vi.advanceTimersByTimeAsync(30000); });
+    expect(refresh).toHaveBeenCalledOnce();
+    rerender(<LatestNews initial={[newStory, ...stories]} exclude={["0"]} />);
     expect(screen.getByText("New arrival").closest("a")).toHaveAttribute("href", "/p/20");
     expect(screen.queryByText("Article 0")).toBeNull();
   } finally {

@@ -35,7 +35,7 @@ export async function POST(
     const [, updatedArticle] = await prisma.$transaction([
       prisma.pageView.create({
         data: {
-          page_url: publicArticlePath(article.slug),
+          page_url: publicArticlePath(article.slug, article.short_id),
           article_id: id,
           ip_address: ip,
           user_agent: userAgent,

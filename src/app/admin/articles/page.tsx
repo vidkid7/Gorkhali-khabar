@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buildPublicArticleWhere, featuredOrder } from "@/lib/public-articles";
+import { buildPublicArticleWhere } from "@/lib/public-articles";
 import { prisma } from "@/lib/prisma";
 import { requirePageRole } from "@/lib/auth-helpers";
 import { adminPath } from "@/lib/admin-path";
@@ -45,8 +45,8 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
     }),
     prisma.article.count({ where }),
     prisma.article.findMany({
-      where: { ...buildPublicArticleWhere({}), is_featured: true, published_at: { not: null } },
-      orderBy: featuredOrder, take: 3, select: { id: true, title: true, short_id: true },
+      where: { ...buildPublicArticleWhere({}), homepage_position: { not: null }, published_at: { lte: new Date() } },
+      orderBy: { homepage_position: "asc" }, take: 2, select: { homepage_position: true, id: true, title: true, short_id: true },
     }),
   ]);
 
@@ -64,9 +64,10 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
       {topStories.length > 0 && (
         <section className="card p-4">
           <h2 className="font-bold">होमपेजका मुख्य समाचार · Top stories</h2>
+          <p className="text-sm text-muted">Open an article to change its homepage position. Recent news follows publication time. Trending uses recorded views.</p>
           <ol className="mt-2 list-decimal space-y-2 pl-5">
             {topStories.map(story => (
-              <li key={story.id}>
+              <li key={story.id} value={story.homepage_position ?? undefined}>
                 <Link className="hover:underline" href={session.user.role === "AUTHOR" ? `/p/${story.short_id}` : adminPath(`/articles/${story.id}`)}>{story.title}</Link>
               </li>
             ))}
@@ -111,7 +112,7 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
               <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Category</th>
               <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Status</th>
               <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Author</th>
-              <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Views</th>
+              <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Views / Share clicks</th>
               <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Date</th>
             </tr>
           </thead>
@@ -132,7 +133,7 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
                   <StatusBadge status={article.status} />
                 </td>
                 <td className="p-3" style={{ color: "var(--muted)" }}>{article.author.name}</td>
-                <td className="p-3" style={{ color: "var(--muted)" }}>{article.view_count.toLocaleString()}</td>
+                <td className="p-3" style={{ color: "var(--muted)" }}>{article.view_count.toLocaleString()} / {article.share_clicks}</td>
                 <td className="p-3" style={{ color: "var(--muted)" }}>
                   {article.created_at.toLocaleDateString()}
                 </td>

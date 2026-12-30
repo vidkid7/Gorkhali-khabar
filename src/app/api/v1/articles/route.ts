@@ -1,3 +1,4 @@
+import { saveWithSlot } from "@/lib/top-stories";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { readPagination } from "@/lib/pagination";
@@ -114,14 +115,15 @@ export async function POST(request: NextRequest) {
       .filter(Boolean).length;
     const readingTime = Math.ceil(wordCount / 200);
 
-    const article = await prisma.article.create({
+    if (articleData.homepage_position && session!.user.role === "AUTHOR") return forbiddenResponse();
+    const article = await saveWithSlot(articleData, tx => tx.article.create({
       data: {
         ...articleData,
         featured_at: featureTime(null, articleData),
         word_count: wordCount,
         reading_time: readingTime,
         author_id: session!.user.id,
-        published_at: articleData.status === "PUBLISHED" ? new Date() : null,
+        published_at: articleData.status === "PUBLISHED" ? new Date(Math.floor(Date.now() / 1000) * 1000) : null,
         tags: tag_ids?.length
           ? { create: tag_ids.map((tagId: string) => ({ tag_id: tagId })) }
           : undefined,
@@ -131,14 +133,14 @@ export async function POST(request: NextRequest) {
         author: { select: { id: true, name: true, image: true } },
         tags: { include: { tag: { select: { id: true, name: true, slug: true } } } },
       },
-    });
+    }));
 
     await auditLog({
       adminId: session!.user.id,
       action: "CREATE",
       entity: "Article",
       entityId: article.id,
-      newValue: { title: article.title, slug: article.slug, status: article.status },
+      newValue: { homepage_position: article.homepage_position, title: article.title, slug: article.slug, status: article.status },
     });
 
     await cacheDel("home:featured");

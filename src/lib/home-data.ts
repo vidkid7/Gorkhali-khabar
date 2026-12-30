@@ -89,8 +89,8 @@ function previewText(excerpt: string | null, intro?: string | null) {
 function toHomeArticle(article: IncludedArticle): HomeArticle {
   return {
     ...article,
-    excerpt: previewText(article.excerpt, article.is_featured ? article.content : null),
-    excerpt_en: previewText(article.excerpt_en, article.is_featured ? article.content_en : null),
+    excerpt: previewText(article.excerpt, article.homepage_position || article.is_featured ? article.content : null),
+    excerpt_en: previewText(article.excerpt_en, article.homepage_position || article.is_featured ? article.content_en : null),
     published_at: article.published_at?.toISOString() ?? null,
   };
 }
@@ -161,7 +161,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
       INNER JOIN "categories" c ON c."id" = a."category_id"
       INNER JOIN "users" u ON u."id" = a."author_id"
       WHERE a."status" = 'PUBLISHED'
-        AND a."published_at" IS NOT NULL
+        AND a."published_at" <= ${now}
         AND a."title" NOT LIKE '%नमुना समाचार%'
         AND a."slug" NOT LIKE 'demo-%'
         AND c."slug" IN (${Prisma.join(Object.keys(categoryLimits))})
@@ -191,9 +191,9 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
   ] = await Promise.all([
     categoryArticlesQuery,
     prisma.article.findMany({
-      where: { ...publicArticleWhere, is_featured: true },
+      where: { ...publicArticleWhere, published_at: { lte: now }, OR: [{ homepage_position: { not: null } }, { is_featured: true }] },
       include: articleInclude,
-      orderBy: featuredOrder,
+      orderBy: [{ homepage_position: { sort: "asc", nulls: "last" } }, ...featuredOrder],
       take: 7,
     }),
     prisma.article.findMany({
@@ -229,6 +229,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
     prisma.article.findMany({
       where: {
         ...publicArticleWhere,
+        published_at: { lte: now },
         category: { slug: { in: Object.keys(provinceSlugs) } },
       },
       include: articleInclude,
@@ -257,7 +258,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
     }),
     prisma.reel.findMany({
       where: publicReelWhere,
-      orderBy: { created_at: "desc" },
+      orderBy: [{ created_at: "desc" }, { id: "desc" }],
       take: 10,
     }),
     prisma.gallery.findMany({
@@ -299,7 +300,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
 
   return {
     breakingNews: breakingNews.filter((item) => !item.title.includes("नमुना समाचार")),
-    featured: featured.filter((article) => !isDemoHomepageArticle(article)).slice(0, 3).map(toHomeArticle),
+    featured: featured.filter(article => article.homepage_position && !isDemoHomepageArticle(article)).slice(0, 2).map(toHomeArticle),
     categoryGroups,
     trending: trending.filter((article) => !isDemoHomepageArticle(article)).map(toHomeArticle),
     mostRead: mostRead.filter((article) => !isDemoHomepageArticle(article)).map(toHomeArticle),
@@ -307,7 +308,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
     reels,
     matches,
     olderArticles: olderArticles.filter((article) => !isDemoHomepageArticle(article)).map(toHomeArticle),
-    editorPicks: featured.filter((article) => !isDemoHomepageArticle(article)).slice(3).map(toHomeArticle),
+    editorPicks: featured.filter(article => !article.homepage_position && !isDemoHomepageArticle(article)).slice(0, 4).map(toHomeArticle),
     provinceGroups,
     latestUpdates: latestUpdates.filter((article) => !isDemoHomepageArticle(article)).map(toHomeArticle),
     opinion: groupedCategoryArticles.bichar.slice(0, 6),
@@ -324,7 +325,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
 
 const getCachedPublicHomePayload = unstable_cache(
   loadPublicHomePayload,
-  ["public-home-payload-v7"],
+  ["public-home-payload-v8"],
   { revalidate: 30, tags: ["public-home"] },
 );
 

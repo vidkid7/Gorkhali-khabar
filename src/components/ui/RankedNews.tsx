@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { useLanguage, toNepaliDigits } from "@/contexts/LanguageContext";
 import { publicArticlePath } from "@/lib/public-articles";
 import type { HomeArticle } from "@/lib/home-api";
@@ -26,23 +25,7 @@ export function RankedNews({ stories }: { stories: Story[] }) {
 
 export function LatestNews({ initial, exclude }: { initial: Story[]; exclude: string[] }) {
   const ne = useLanguage().language === "ne";
-  const [updated, setUpdated] = useState<Story[] | null>(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    const timer = setInterval(async () => {
-      if (document.hidden) return;
-      try {
-        const res = await fetch("/api/v1/articles?pageSize=9", { cache: "no-store", signal: controller.signal });
-        if (!res.ok) return;
-        const result = await res.json();
-        if (Array.isArray(result.data?.data)) setUpdated(result.data.data);
-      } catch {
-        // Keep the last published list when offline.
-      }
-    }, 60000);
-    return () => { clearInterval(timer); controller.abort(); };
-  }, []);
-  const latest = (updated ?? initial).filter(item => !exclude.includes(item.id)).slice(0, 5);
+  const latest = initial.filter(item => !exclude.includes(item.id)).slice(0, 5);
   if (latest.length < 3) return null;
   return (
     <section id="latest-news" className="news-rail__latest scroll-mt-36" aria-label={ne ? "भर्खरै" : "Latest news"}>

@@ -9,11 +9,12 @@ import { ArticleShare } from "@/components/articles/ArticleShare";
 
 export type ArticleActionsProps = {
   articleId: string;
+  shareClicks?: number;
   title: string;
   url: string;
 };
 
-export function ArticleActions({ articleId, title, url }: ArticleActionsProps) {
+export function ArticleActions({ shareClicks, articleId, title, url }: ArticleActionsProps) {
   const router = useRouter();
   const { language, t } = useLanguage();
   const { status: authStatus } = useAppAuth();
@@ -78,7 +79,7 @@ export function ArticleActions({ articleId, title, url }: ArticleActionsProps) {
 
   return (
     <>
-      <ArticleShare title={title} url={url} />
+      <ArticleShare key={articleId} articleId={articleId} initialClicks={shareClicks} title={title} url={url} />
       <div className="article-share__tools flex flex-wrap items-center gap-2" role="group" aria-label={language === "ne" ? "समाचारका कार्यहरू" : "Article actions"}>
       <button type="button" onClick={toggleBookmark} disabled={pending || checkingSaved || authStatus === "loading"} className="btn-secondary inline-flex items-center gap-2" aria-pressed={saved}>
         {pending || checkingSaved ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : saved ? <Check className="h-4 w-4" aria-hidden="true" /> : <Bookmark className="h-4 w-4" aria-hidden="true" />}

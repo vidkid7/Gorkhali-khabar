@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole, unauthorizedResponse, forbiddenResponse } from "@/lib/auth-helpers";
+import { isHomepageImage } from "@/lib/editor-media";
 import { auditLog } from "@/lib/audit";
 import type { ApiResponse } from "@/types";
 import type { Prisma } from "@prisma/client";
@@ -14,10 +15,12 @@ export async function GET(request: NextRequest) {
     const position = searchParams.get("position");
     const includeAll = searchParams.get("includeAll") === "true";
 
+    let sidebarOnly = false;
     if (includeAll) {
-      const { error } = await requireRole(["ADMIN"]);
+      const { error, session } = await requireRole(["ADMIN", "EDITOR"]);
       if (error === "unauthorized") return unauthorizedResponse();
       if (error === "forbidden") return forbiddenResponse();
+      sidebarOnly = session?.user.role === "EDITOR";
     }
 
     const now = new Date();
@@ -50,6 +53,7 @@ export async function GET(request: NextRequest) {
       where.position = { type: position as AdPositionType };
     }
 
+    if (sidebarOnly) where.position = { type: "SIDEBAR" };
     const ads = await prisma.advertisement.findMany({
       where,
       include: {
@@ -70,7 +74,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const { error, session } = await requireRole(["ADMIN"]);
+    const { error, session } = await requireRole(["ADMIN", "EDITOR"]);
     if (error === "unauthorized") return unauthorizedResponse();
     if (error === "forbidden") return forbiddenResponse();
 
@@ -100,6 +104,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (session?.user.role === "EDITOR" && positionExists.type !== "SIDEBAR") return forbiddenResponse();
+    if (!/^https?:\/\//i.test(target_url)) return NextResponse.json({ success: false, error: "Invalid target URL" }, { status: 400 });
+    if (positionExists.type === "SIDEBAR" && (!image_url || !isHomepageImage(image_url))) {
+      return NextResponse.json({ success: false, error: "Choose a Cloudinary or local image for the sidebar." }, { status: 400 });
+    }
     const ad = await prisma.advertisement.create({
       data: {
         title,

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
+import React, { createContext, useContext, useState, useCallback, useEffect, useSyncExternalStore } from "react";
 import type { SupportedLanguage } from "@/types";
 import { adToBS, BS_MONTHS_NE, toNepaliNums } from "@/lib/nepali-date";
 import ne from "@/i18n/locales/ne.json";
@@ -99,8 +99,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Streamed sections hydrate after the provider may have restored a saved language.
+const subscribe = () => () => {};
 export function useLanguage() {
+  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
   const context = useContext(LanguageContext);
   if (!context) throw new Error("useLanguage must be used within LanguageProvider");
-  return context;
+  return !hydrated && context.language !== "ne" ? { ...context, language: "ne" as const } : context;
 }

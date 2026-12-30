@@ -19,6 +19,7 @@ export interface HomeArticle {
 }
 
 export interface HomeReel {
+  video_url: string;
   id: string;
   title: string;
   title_en?: string | null;

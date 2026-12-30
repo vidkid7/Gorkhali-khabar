@@ -33,6 +33,7 @@ export default function AdminReelsPage() {
   const [slug, setSlug] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [thumbnail, setThumbnail] = useState("");
+  const [active, setActive] = useState(true);
   const [description, setDescription] = useState("");
 
   // Edit
@@ -58,12 +59,12 @@ export default function AdminReelsPage() {
     const res = await fetch("/api/v1/reels", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, slug, video_url: videoUrl, thumbnail: thumbnail || undefined, description: description || undefined }),
+      body: JSON.stringify({ title, slug, is_active: active, video_url: videoUrl, thumbnail: thumbnail || undefined, description: description || undefined }),
     });
     const json = await res.json();
     if (json.success) {
       setMessage("Reel created!");
-      setTitle(""); setSlug(""); setVideoUrl(""); setThumbnail(""); setDescription("");
+      setActive(true); setTitle(""); setSlug(""); setVideoUrl(""); setThumbnail(""); setDescription("");
       loadReels();
     } else {
       setMessage(json.error || "Error");
@@ -162,7 +163,7 @@ export default function AdminReelsPage() {
       <h1 className="text-2xl font-bold"><span className="inline-flex items-center gap-2"><Clapperboard className="h-6 w-6" />Reels Management</span></h1>
 
       {message && (
-        <div className="p-3 rounded-md text-sm" style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--foreground)" }}>
+        <div role="status" className="p-3 rounded-md text-sm" style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--foreground)" }}>
           {message}
         </div>
       )}
@@ -171,12 +172,12 @@ export default function AdminReelsPage() {
       <div className="p-4 space-y-4 rounded-lg" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
         <h2 className="text-lg font-semibold">Create Reel</h2>
         <form onSubmit={createReel} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input type="text" placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)}
+          <input type="text" aria-label="Title" placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)}
             className="px-3 py-2 rounded-md text-sm" style={inputStyle} required />
-          <input type="text" placeholder="Slug" value={slug} onChange={(e) => setSlug(e.target.value)}
+          <input type="text" aria-label="Slug" placeholder="Slug" value={slug} onChange={(e) => setSlug(e.target.value)}
             className="px-3 py-2 rounded-md text-sm" style={inputStyle} required />
           <div className="flex gap-2">
-            <input type="url" placeholder="Video URL or upload..." value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)}
+            <input type="url" aria-label="Video URL or upload..." placeholder="Video URL or upload..." value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)}
               className="min-w-0 flex-1 px-3 py-2 rounded-md text-sm" style={inputStyle} required />
             <input ref={videoInputRef} type="file" accept="video/mp4,video/webm" className="hidden" onChange={uploadVideo} />
             <button type="button" onClick={() => videoInputRef.current?.click()} disabled={uploadingVideo}
@@ -185,7 +186,7 @@ export default function AdminReelsPage() {
             </button>
           </div>
           <div className="flex gap-2">
-            <input type="url" placeholder="Thumbnail URL (optional)" value={thumbnail} onChange={(e) => setThumbnail(e.target.value)}
+            <input type="url" aria-label="Thumbnail URL (optional)" placeholder="Thumbnail URL (optional)" value={thumbnail} onChange={(e) => setThumbnail(e.target.value)}
               className="min-w-0 flex-1 px-3 py-2 rounded-md text-sm" style={inputStyle} />
             <input ref={thumbnailInputRef} type="file" accept="image/*" className="hidden" onChange={uploadThumbnail} />
             <button type="button" onClick={() => thumbnailInputRef.current?.click()} disabled={uploadingThumbnail}
@@ -193,11 +194,15 @@ export default function AdminReelsPage() {
               {uploadingThumbnail ? "..." : "Upload"}
             </button>
           </div>
-          <input type="text" placeholder="Description (optional)" value={description} onChange={(e) => setDescription(e.target.value)}
+          <input type="text" aria-label="Description (optional)" placeholder="Description (optional)" value={description} onChange={(e) => setDescription(e.target.value)}
             className="px-3 py-2 rounded-md text-sm col-span-full" style={inputStyle} />
           <p className="text-xs col-span-full" style={{ color: "var(--muted)" }}>
-            Paste a YouTube/video URL, or upload an MP4/WebM file (max 100MB) — it will be stored on Cloudinary.
+            The six newest active reels appear on the homepage. Paste a YouTube/video URL, or upload an MP4/WebM file (max 100MB) — it will be stored on Cloudinary.
           </p>
+          <label className="col-span-full flex items-center gap-2">
+            <input type="checkbox" checked={active} onChange={event => setActive(event.target.checked)} />
+            Active · Show in Reels and homepage rotation
+          </label>
           <button type="submit" className="px-4 py-2 rounded-md text-sm font-medium"
             style={{ background: "var(--accent)", color: "#fff" }}>
             Create Reel
@@ -223,10 +228,10 @@ export default function AdminReelsPage() {
                 <td className="p-3 font-medium">
                   {editingId === reel.id ? (
                     <div className="space-y-2">
-                      <input type="text" value={editTitle} onChange={(e) => setEditTitle(e.target.value)}
+                      <input type="text" aria-label="Reel title" value={editTitle} onChange={(e) => setEditTitle(e.target.value)}
                         className="px-2 py-1 rounded text-sm w-full" style={inputStyle} />
                       <div className="flex gap-1">
-                        <input type="url" value={editVideoUrl} onChange={(e) => setEditVideoUrl(e.target.value)}
+                        <input type="url" aria-label="Reel video URL" value={editVideoUrl} onChange={(e) => setEditVideoUrl(e.target.value)}
                           className="min-w-0 flex-1 px-2 py-1 rounded text-xs" style={inputStyle} placeholder="Video URL" />
                         <input ref={editVideoInputRef} type="file" accept="video/mp4,video/webm" className="hidden" onChange={uploadEditVideo} />
                         <button type="button" onClick={() => editVideoInputRef.current?.click()} disabled={editUploadingVideo}
@@ -234,7 +239,7 @@ export default function AdminReelsPage() {
                           {editUploadingVideo ? "..." : "Upload"}
                         </button>
                       </div>
-                      <input type="url" value={editThumbnail} onChange={(e) => setEditThumbnail(e.target.value)}
+                      <input type="url" aria-label="Reel thumbnail URL" value={editThumbnail} onChange={(e) => setEditThumbnail(e.target.value)}
                         className="px-2 py-1 rounded text-xs w-full" style={inputStyle} placeholder="Thumbnail URL" />
                     </div>
                   ) : (
@@ -244,7 +249,7 @@ export default function AdminReelsPage() {
                 <td className="p-3" style={{ color: "var(--muted)" }}>{reel.view_count.toLocaleString()}</td>
                 <td className="p-3">
                   {editingId === reel.id ? (
-                    <select value={editActive ? "true" : "false"} onChange={(e) => setEditActive(e.target.value === "true")}
+                    <select aria-label="Reel visibility" value={editActive ? "true" : "false"} onChange={(e) => setEditActive(e.target.value === "true")}
                       className="px-2 py-1 rounded text-xs" style={inputStyle}>
                       <option value="true">Active</option>
                       <option value="false">Inactive</option>

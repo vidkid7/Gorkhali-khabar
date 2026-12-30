@@ -21,13 +21,13 @@ function subscribeToSidebar(onChange: () => void) {
   return () => media.removeEventListener("change", onChange);
 }
 
-export function MgidSidebar() {
+export function MgidSidebar({ desktopOnly = false }: { desktopOnly?: boolean }) {
   const desktop = useSyncExternalStore(
     subscribeToSidebar,
     () => window.matchMedia(sidebarQuery).matches,
     () => null,
   );
-  if (desktop === null) return null;
+  if (desktop === null || (desktopOnly && !desktop)) return null;
   const id = desktop ? "2192013" : "2191777";
   return <MgidWidget key={id} id={id} />;
 }

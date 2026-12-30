@@ -1,6 +1,7 @@
 "use client";
 
-import Image from "next/image";
+import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
+import { getYouTubeEmbedUrl } from "@/lib/reel-video";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Eye, Play } from "lucide-react";
@@ -9,6 +10,7 @@ import { publicContentPath } from "@/lib/public-articles";
 
 export interface Reel {
   id: string;
+  video_url: string;
   title: string;
   title_en?: string | null;
   slug: string;
@@ -29,6 +31,8 @@ export function ReelsCarousel({ reels }: { reels: Reel[] }) {
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
+  const [playing, setPlaying] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
   const isNe = language === "ne";
 
   useEffect(() => {
@@ -40,21 +44,28 @@ export function ReelsCarousel({ reels }: { reels: Reel[] }) {
     };
     update();
     node.addEventListener("scroll", update, { passive: true });
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) setPlaying(current => current === entry.target.getAttribute("data-reel-card") ? null : current);
+      }
+    });
+    node.querySelectorAll("[data-reel-card]").forEach(card => observer.observe(card));
     const ro = new ResizeObserver(update);
     ro.observe(node);
     return () => {
       node.removeEventListener("scroll", update);
       ro.disconnect();
+      observer.disconnect();
     };
-  }, [reels.length]);
+  }, [reels]);
 
-  if (reels.length < 3) return null;
+  if (!reels.length) return null;
 
   const scroll = (dir: "left" | "right") => {
     const node = scrollRef.current;
     if (!node) return;
     // Scroll by the visible card width plus the gap for natural feel.
-    const card = node.querySelector<HTMLElement>("a[data-reel-card]");
+    const card = node.querySelector<HTMLElement>("[data-reel-card]");
     const amount = card ? card.getBoundingClientRect().width + 16 : 240;
     node.scrollBy({ left: dir === "left" ? -amount : amount, behavior: "smooth" });
   };
@@ -122,100 +133,44 @@ export function ReelsCarousel({ reels }: { reels: Reel[] }) {
           ref={scrollRef}
           className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-2 pb-1"
         >
-          {reels.map((reel, index) => {
+          {reels.map((reel) => {
             const title = !isNe && reel.title_en ? reel.title_en : reel.title;
             const viewCount = reel.view_count ?? 0;
-            const isTopView = viewCount >= 10_000;
-            const rank = isNe ? toNepaliDigits(index + 1) : index + 1;
+            const embed = getYouTubeEmbedUrl(reel.video_url);
+            const active = playing === reel.id;
+            const stop = () => setPlaying(current => current === reel.id ? null : current);
             return (
-              <Link
-                key={reel.id}
-                href={publicContentPath("/reels", reel.slug)}
-                data-reel-card="true"
-                className="group/reel relative w-40 shrink-0 snap-start transition-all duration-200 sm:w-48"
-              >
-                {/* Card */}
-                <div className="relative h-72 w-40 overflow-hidden rounded-xl border border-border bg-surface shadow-sm transition-all duration-200 group-hover/reel:-translate-y-1 group-hover/reel:border-primary group-hover/reel:shadow-lg sm:h-80 sm:w-48">
-                  {reel.thumbnail ? (
-                    <Image
-                      src={reel.thumbnail}
-                      alt={title}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover/reel:scale-105"
-                      sizes="(max-width: 640px) 160px, 192px"
-                    />
+              <article key={reel.id} data-reel-card={reel.id} className="w-40 shrink-0 snap-start sm:w-48"
+                onPointerEnter={event => {
+                  if (event.pointerType === "mouse" && !matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(reel.id);
+                }}
+                onPointerLeave={event => { if (event.pointerType === "mouse") stop(); }}>
+                <div className="relative aspect-[9/16] overflow-hidden rounded-lg bg-slate-950">
+                  {active && embed ? (
+                    <iframe title={title} src={embed + "?autoplay=1&mute=1&playsinline=1"} allow="autoplay; fullscreen" className="size-full" />
+                  ) : active ? (
+                    <video key={reel.video_url} src={reel.video_url} muted autoPlay playsInline controls
+                      className="size-full object-contain" aria-label={title} onEnded={stop}
+                      onError={() => { setFailed(reel.id); stop(); }} />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-b from-red-500 to-red-800">
-                      <Play className="h-12 w-12 fill-white/80 text-white/80" />
-                    </div>
+                    <button type="button" className="grid size-full place-items-center" onClick={() => { setFailed(null); setPlaying(reel.id); }}
+                      aria-label={(isNe ? "प्ले " : "Play ") + title}>
+                      {reel.thumbnail ? <ImageWithFallback src={reel.thumbnail} alt="" fill sizes="192px" className="object-cover" />
+                        : !embed && <video src={reel.video_url + "#t=0.1"} preload="metadata" playsInline muted className="absolute inset-0 size-full object-cover" />}
+                      <span className="relative rounded-full bg-black/65 p-3 text-white"><Play aria-hidden="true" size={20} /></span>
+                    </button>
                   )}
-
-                  {/* Layered gradient for legibility + focus vignette */}
-                  <div
-                    className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"
-                    aria-hidden="true"
-                  />
-                  <div
-                    className="absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover/reel:opacity-100"
-                    aria-hidden="true"
-                  />
-
-                  {/* Rank badge */}
-                  <span
-                    className="absolute right-2 top-2 inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-black/55 px-1.5 text-[11px] font-bold text-white ring-1 ring-white/25 backdrop-blur-sm tabular-nums"
-                    aria-hidden="true"
-                  >
-                    {rank}
-                  </span>
-
-                  {/* Watch badge — outlined so it stays visible on any thumbnail */}
-                  <span
-                    className="absolute left-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-red-600 shadow-md ring-1 ring-white/40 transition-transform duration-200 group-hover/reel:scale-110"
-                    aria-hidden="true"
-                  >
-                    <Play className="h-3.5 w-3.5 fill-current" />
-                  </span>
-
-                  {/* Top-view highlight bar */}
-                  {isTopView && (
-                    <span
-                      className="absolute inset-x-0 top-0 h-1 bg-accent"
-                      aria-hidden="true"
-                    />
-                  )}
-
-                  {/* Lower content stack */}
-                  <div className="absolute inset-x-0 bottom-0 space-y-1.5 p-3 text-white">
-                    <h3
-                      className="line-clamp-3 text-[13px] font-bold leading-[1.45]"
-                      style={{ fontFamily: "var(--font-nepali-serif)" }}
-                    >
-                      {title}
-                    </h3>
-                    <div className="flex items-center justify-between gap-2 pt-1">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white/85">
-                        <Eye className="h-3 w-3" aria-hidden="true" />
-                        {formatViewCount(viewCount, language)}
-                      </span>
-                      <span className="text-[10px] uppercase tracking-wider text-white/70">
-                        {isNe ? "रेल" : "Reel"}
-                      </span>
-                    </div>
-                  </div>
+                  {active && <button type="button" onClick={stop} aria-label={isNe ? "बन्द गर्नुहोस्" : "Close preview"}
+                    className="absolute right-2 top-2 size-9 rounded-full bg-black/75 text-xl text-white">×</button>}
                 </div>
-
-                {/* Caption underneath card — secondary visual weight */}
-                <div className="mt-2 flex items-start gap-1.5 px-0.5">
-                  <span
-                    className="mt-1 inline-block h-0.5 w-3 shrink-0"
-                    style={{ backgroundColor: "var(--accent)" }}
-                    aria-hidden="true"
-                  />
-                  <p className="line-clamp-2 text-[11px] font-semibold leading-[1.5] text-muted-foreground">
-                    {isNe ? "अडियो र भिडियो" : "Watch the full clip"} — {title}
-                  </p>
-                </div>
-              </Link>
+                <Link href={publicContentPath("/reels", reel.slug)} className="mt-2 block font-bold leading-relaxed hover:underline">
+                  {title}
+                </Link>
+                {failed === reel.id && !active && <p role="status">{isNe ? "भिडियो चल्न सकेन" : "Video unavailable"}</p>}
+                <span className="inline-flex items-center gap-1 text-xs text-muted">
+                  <Eye size={14} aria-hidden="true" />{formatViewCount(viewCount, language)}
+                </span>
+              </article>
             );
           })}
         </div>

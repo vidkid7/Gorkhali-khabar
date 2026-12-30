@@ -1,6 +1,8 @@
 "use client";
 
 import { RichEditor } from "@/components/admin/RichEditor";
+import { Share2 } from "lucide-react";
+import { TopStoryPosition } from "@/components/admin/TopStoryPosition";
 import { HomepageImages } from "@/components/admin/HomepageImages";
 import { MediaPicker } from "@/components/admin/MediaPicker";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
@@ -47,6 +49,8 @@ interface Article {
   ai_summary: string | null;
   status: string;
   is_featured: boolean;
+  homepage_position?: number | null;
+  share_clicks?: number;
   view_count: number;
   comment_count: number;
   published_at: Date | null;
@@ -92,6 +96,7 @@ export function EditArticleForm({ article, categories, tags, canDelete = false }
     ai_summary: article.ai_summary ?? "",
     status: article.status,
     homepage_second_image: article.homepage_second_image ?? null,
+    homepage_position: article.homepage_position ?? null,
     is_featured: article.is_featured,
     category_id: article.category.id,
     tag_ids: article.tags.map((t) => t.tag.id),
@@ -204,8 +209,9 @@ export function EditArticleForm({ article, categories, tags, canDelete = false }
       </div>
 
       {/* Article Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {[
+          { label: "Share clicks", value: String(article.share_clicks ?? 0), icon: <Share2 className="h-5 w-5" /> },
           { label: "भ्युज", value: article.view_count.toLocaleString(), icon: <Eye className="h-5 w-5" /> },
           { label: "टिप्पणी", value: article.comment_count.toString(), icon: <MessageSquare className="h-5 w-5" /> },
           { label: "सिर्जना", value: formatAdminDate(article.created_at), icon: <Calendar className="h-5 w-5" /> },
@@ -424,6 +430,7 @@ export function EditArticleForm({ article, categories, tags, canDelete = false }
                   </div>
                 )}
               </div>
+              <TopStoryPosition value={form.homepage_position} onChange={value => updateField("homepage_position", value)} />
               <HomepageImages first={form.featured_image} second={form.homepage_second_image}
                 onChange={value => updateField("homepage_second_image", value)} />
 
@@ -434,7 +441,7 @@ export function EditArticleForm({ article, categories, tags, canDelete = false }
                   checked={form.is_featured}
                   onChange={(e) => updateField("is_featured", e.target.checked)}
                 />
-                <span className="text-sm font-medium">होमपेजको मुख्य समाचार (Featured)<small className="block text-muted">पछिल्लोपटक छानिएका ३ प्रकाशित लेख माथि देखिन्छन्। सामान्य समाचारका लागि खाली राख्नुहोस्।</small></span>
+                <span className="text-sm font-medium">सम्पादकको छनोट · Editor picks</span>
               </label>
             </div>
 

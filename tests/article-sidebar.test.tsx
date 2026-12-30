@@ -6,6 +6,7 @@ import { ArticleSidebar } from "@/components/articles/ArticleSidebar";
 const { findMany, groupBy, settings } = vi.hoisted(() => ({
   findMany: vi.fn(), groupBy: vi.fn(), settings: { language: "en", features_comments: true },
 }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/lib/prisma", () => ({ prisma: { article: { findMany }, comment: { groupBy } } }));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock("@/contexts/LanguageContext", () => ({

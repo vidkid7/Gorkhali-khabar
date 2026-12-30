@@ -50,6 +50,7 @@ describe("direct homepage data queries", () => {
       title_en: "Sample story",
       excerpt: "Summary",
       excerpt_en: "Summary",
+      homepage_position: 1,
       featured_image: null,
       reading_time: 2,
       published_at: publishedAt,
@@ -89,12 +90,12 @@ describe("direct homepage data queries", () => {
     prismaMocks.articleFindMany.mockImplementation((args: Prisma.ArticleFindManyArgs) => {
       const where = args.where as {
         category?: { slug?: string | { in?: string[] } };
-        is_featured?: boolean;
+        OR?: unknown;
         published_at?: { gte?: Date; lte?: Date; not?: null };
       };
       const slug = where.category?.slug;
       if (typeof slug === "object" && slug.in) return Promise.resolve([provinceStory]);
-      if (slug === "samachar" || where.is_featured || where.published_at?.gte) {
+      if (slug === "samachar" || where.OR || where.published_at?.gte) {
         return Promise.resolve(args.skip ? [] : [story]);
       }
       if (where.published_at?.not === null) return Promise.resolve([story]);

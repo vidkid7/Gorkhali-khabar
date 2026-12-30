@@ -41,7 +41,7 @@ export const PUBLIC_NAV_ITEMS: PublicNavItem[] = [
 
 export const MOBILE_NAV_ITEMS = [
   { key: "home", href: "/" },
-  { key: "latest", href: "/#latest-news" },
+  { key: "latest", href: "/news" },
   { key: "search", href: null },
   { key: "patro", href: "/patro" },
   { key: "profile", href: "/profile" },

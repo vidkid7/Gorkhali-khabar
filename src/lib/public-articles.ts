@@ -113,7 +113,8 @@ export function buildArticleVisibilityUpdateData<T extends ArticleVisibilityUpda
   const data = { ...updateData };
 
   if (data.status === "PUBLISHED" && existingStatus !== "PUBLISHED") {
-    data.published_at = new Date();
+    // PostgreSQL Timestamp(0) otherwise rounds some publications into the next second.
+    data.published_at = new Date(Math.floor(Date.now() / 1000) * 1000);
   }
 
   if (data.status && data.status !== "PUBLISHED") {

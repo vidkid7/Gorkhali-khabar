@@ -1,17 +1,16 @@
 "use client";
 
-import { SectionHeader } from "./SectionHeader";
+import { useSiteConfig } from "@/contexts/SiteConfigContext";
 import { ReelsCarousel } from "./ReelsCarousel";
 import { GalleryCard } from "@/components/gallery/GalleryCard";
 import type { HomeGallery, HomeReel } from "@/lib/home-api";
 
 export function MediaHighlights({ reels, galleries }: { reels: HomeReel[]; galleries: HomeGallery[] }) {
-  const visibleReels = reels.length >= 3 ? reels : [];
+  const visibleReels = useSiteConfig().config.features_reels !== false ? reels : [];
   const visibleGalleries = galleries.length >= 3 ? galleries : [];
   if (!visibleReels.length && !visibleGalleries.length) return null;
   return (
     <section className="space-y-5">
-      <SectionHeader titleKey="sections.mediaHighlights" color="#ad1457" />
       {visibleReels.length ? <ReelsCarousel reels={visibleReels} /> : null}
       {visibleGalleries.length ? (
         <div className="media-gallery">

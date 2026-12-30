@@ -3,7 +3,8 @@
 import { mediaUploadError, uploadMediaFile } from "@/lib/upload-media-client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import Image from "next/image";
+import { ImageWithFallback as Image } from "@/components/ui/ImageWithFallback";
+import { useAdminRole } from "@/components/admin/AdminRoleProvider";
 import {
   Megaphone,
   CheckCircle2,
@@ -55,6 +56,7 @@ const AD_POSITION_TYPES = [
 ];
 
 export default function AdminAdsPage() {
+  const editor = useAdminRole() === "EDITOR";
   const [ads, setAds] = useState<Ad[]>([]);
   const [positions, setPositions] = useState<AdPosition[]>([]);
   const [message, setMessage] = useState("");
@@ -100,12 +102,12 @@ export default function AdminAdsPage() {
     try {
       const res = await fetch("/api/v1/ads/positions");
       const json = await res.json().catch(() => ({}));
-      if (res.ok && json.success) setPositions(json.data || []);
+      if (res.ok && json.success) setPositions((json.data || []).filter((p: AdPosition) => !editor || p.type === "SIDEBAR"));
       else showMessage(json.error || "Unable to load ad positions.", "error");
     } catch {
       showMessage("Network error while loading ad positions.", "error");
     }
-  }, [showMessage]);
+  }, [showMessage, editor]);
 
   useEffect(() => {
     void loadAds();
@@ -135,8 +137,8 @@ export default function AdminAdsPage() {
         method: editingAdId ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title, image_url: imageUrl || undefined, target_url: targetUrl,
-          position_id: positionId, start_date: startDate || undefined, end_date: endDate || undefined,
+          title, image_url: imageUrl || null, target_url: targetUrl,
+          position_id: positionId, start_date: startDate || null, end_date: endDate || null,
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -287,11 +289,11 @@ export default function AdminAdsPage() {
             style={{ background: activeTab === "ads" ? "var(--primary)" : "var(--surface)", color: activeTab === "ads" ? "#fff" : "var(--muted)", border: "1px solid var(--border)" }}>
             Advertisements
           </button>
-          <button onClick={() => setActiveTab("positions")}
+          {!editor && <button onClick={() => setActiveTab("positions")}
             className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === "positions" ? "text-white" : ""}`}
             style={{ background: activeTab === "positions" ? "var(--primary)" : "var(--surface)", color: activeTab === "positions" ? "#fff" : "var(--muted)", border: "1px solid var(--border)" }}>
             Positions
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -323,6 +325,7 @@ export default function AdminAdsPage() {
           {/* Create Ad Form */}
           <div className="p-5 rounded-xl space-y-4" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
             <h2 className="text-lg font-bold" style={{ color: "var(--foreground)" }}>{editingAdId ? "Edit Advertisement" : "Create Advertisement"}</h2>
+            <p className="text-sm text-muted">Sidebar ads stay beside homepage news on desktop and appear inline on mobile. Use a Cloudinary image. If no campaign is active, desktop uses the network ad.</p>
             <form onSubmit={createAd} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <div>
                 <label htmlFor="ad-title" className="text-xs font-medium block mb-1" style={{ color: "var(--muted)" }}>Title *</label>

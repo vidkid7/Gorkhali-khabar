@@ -1,3 +1,4 @@
+import { RefreshNews } from "@/components/ui/RefreshNews";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { buildPublicArticleWhere } from "@/lib/public-articles";
@@ -37,7 +38,7 @@ const rankings = unstable_cache(async () => {
     return story ? [{ ...story, comments: c._count.id }] : [];
   });
   return { read, commented, latest };
-}, ["article-sidebar-v2"], { revalidate: 60, tags: ["public-articles"] });
+}, ["article-sidebar-v2"], { revalidate: 30, tags: ["public-articles"] });
 
 export async function ArticleSidebar({ currentId }: { currentId?: string }) {
   const data = await rankings().catch(() => null);
@@ -46,7 +47,7 @@ export async function ArticleSidebar({ currentId }: { currentId?: string }) {
   const commented = data.commented.filter(s => s.id !== currentId && !read.some(r => r.id === s.id)).slice(0, 5);
   const date = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kathmandu" }).format(new Date());
   const { year, month, day } = adToBS(new Date(date + "T12:00:00"));
-  return <SidebarListClient latest={data.latest} currentId={currentId} read={read} commented={commented} calendar={{
+  return <><RefreshNews /><SidebarListClient latest={data.latest} currentId={currentId} read={read} commented={commented} calendar={{
     year, month, day, first: firstDayOfBSMonth(year, month), days: daysInBSMonth(year, month),
-  }} />;
+  }} /></>;
 }
