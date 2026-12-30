@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Footer } from "@/components/layout/Footer";
 
@@ -42,6 +42,13 @@ describe("Footer theme", () => {
     expect(screen.getByRole("contentinfo")).toHaveClass("bg-footer-bg", "text-footer-text");
     expect(screen.getByRole("region", { name: "News alerts" })).toHaveClass("bg-footer-bg");
     expect(screen.getByRole("link", { name: /^Contact$/ })).toHaveAttribute("href", "/contact");
+    expect(screen.getByRole("link", { name: "Advertising" })).toHaveAttribute("href", "/contact?topic=advertising");
+    expect(screen.getByRole("link", { name: "Share on Facebook" })).toHaveAttribute("href", expect.stringContaining("facebook.com/sharer/"));
+    expect(screen.queryByText("Follow us")).toBeNull();
+    const topics = screen.getByRole("button", { name: "News topics" });
+    expect(topics).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(topics);
+    expect(topics).toHaveAttribute("aria-expanded", "true");
     expect(document.querySelector(".site-footer__main")).toHaveClass("bg-footer-bg");
   });
 });
