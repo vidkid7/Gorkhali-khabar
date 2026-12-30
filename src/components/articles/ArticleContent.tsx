@@ -9,8 +9,6 @@ import { apiClient } from "@/lib/api/client";
 import { formatStableDate } from "@/lib/utils";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { ArticleActions } from "@/components/articles/ArticleActions";
-import { CommentsSection } from "@/components/articles/CommentsSection";
-import { useSiteConfig } from "@/contexts/SiteConfigContext";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { MgidWidget } from "@/components/ads/Mgid";
 import {
@@ -58,7 +56,6 @@ export function ArticleContent({
   canonicalShareUrl,
 }: ArticleContentProps) {
   const { language, t } = useLanguage();
-  const { config } = useSiteConfig();
 
   useEffect(() => {
     void apiClient.post(`/api/v1/articles/${encodeURIComponent(articleId)}/view`, {}).catch(() => {});
@@ -115,20 +112,10 @@ export function ArticleContent({
         >
           {catName}
         </span>
-        {author.name && (
-          <span className="flex items-center gap-1">
-            {author.image && (
-              <Image
-                src={author.image}
-                alt={author.name}
-                width={20}
-                height={20}
-                className="size-5 rounded-full object-cover"
-              />
-            )}
-            {author.name}
-          </span>
-        )}
+        <span className="flex items-center gap-1">
+          <Image src="/icons/gk-48.png" unoptimized alt="" width={24} height={24} className="me-1 rounded-full" />
+          {author.name?.trim() || (language === "ne" ? "गोर्खाली खबर" : "Gorkhali Khabar")}
+        </span>
         {formattedDate && publicationDate && <time dateTime={publicationDate.toISOString()}>{formattedDate}</time>}
         {readingTimeText && <span>{readingTimeText}</span>}
         <span>
@@ -203,7 +190,6 @@ export function ArticleContent({
       )}
 
       {showArticleAd && afterAd && <AdSlot position="IN_ARTICLE" className="my-8" compactLabel />}
-      {config.features_comments && <CommentsSection articleId={articleId} />}
     </article>
   );
 }

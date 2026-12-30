@@ -24,7 +24,7 @@ export function BrandWordmark({ compact = false, priority = false, className = "
         alt={siteName}
         width={2506}
         height={369}
-        sizes={compact ? "(max-width: 767px) 184px, 256px" : "(max-width: 767px) 190px, 420px"}
+        sizes={compact ? "(max-width: 767px) 216px, 308px" : "(max-width: 767px) 300px, 480px"}
         className="h-auto w-full object-contain"
         style={{ width: "100%", height: "auto" }}
         priority={priority}

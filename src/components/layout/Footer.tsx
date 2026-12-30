@@ -443,7 +443,7 @@ export function Footer() {
                   aria-label={siteName}
                   className="inline-flex max-w-full items-center rounded-md border border-footer-border bg-footer-icon-bg px-3 py-2 shadow-sm"
                 >
-                  <BrandWordmark className="h-9 w-auto sm:h-10" />
+                  <BrandWordmark className="!w-[18.35rem] sm:!w-[20.4rem]" />
                 </Link>
                 {tagline && (
                   <p className="max-w-md text-sm leading-6 text-footer-text">

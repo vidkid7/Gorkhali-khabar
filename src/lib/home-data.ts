@@ -1,3 +1,4 @@
+import { sanitizeCommentHtml } from "@/lib/html";
 import { featuredOrder } from "@/lib/public-articles";
 import { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
@@ -54,6 +55,7 @@ type CategoryArticleRow = {
   excerpt: string | null;
   excerpt_en: string | null;
   featured_image: string | null;
+  homepage_second_image: string | null;
   reading_time: number | null;
   published_at: Date;
   view_count: number;
@@ -64,6 +66,7 @@ type CategoryArticleRow = {
   category_color: string;
   author_name: string | null;
   category_rank: number;
+  lead_intro: string | null;
 };
 
 const publicArticleWhere = {
@@ -75,9 +78,19 @@ const publicArticleWhere = {
   ],
 } satisfies Prisma.ArticleWhereInput;
 
+function previewText(excerpt: string | null, intro?: string | null) {
+  if (excerpt?.trim()) return excerpt.trim();
+  if (!intro) return null;
+  const text = sanitizeCommentHtml(intro.slice(0, 1024).replace(/<\/p>/gi, " "))
+    .replace(/&nbsp;/gi, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  return text.length > 240 ? text.slice(0, 240).replace(/\s+\S*$/, "") + "…" : text;
+}
+
 function toHomeArticle(article: IncludedArticle): HomeArticle {
   return {
     ...article,
+    excerpt: previewText(article.excerpt, article.is_featured ? article.content : null),
+    excerpt_en: previewText(article.excerpt_en, article.is_featured ? article.content_en : null),
     published_at: article.published_at?.toISOString() ?? null,
   };
 }
@@ -93,9 +106,10 @@ function toCategoryHomeArticle(article: CategoryArticleRow): HomeArticle {
     title: article.title,
     title_en: article.title_en,
     slug: article.slug,
-    excerpt: article.excerpt,
+    excerpt: previewText(article.excerpt, article.lead_intro),
     excerpt_en: article.excerpt_en,
     featured_image: article.featured_image,
+    homepage_second_image: article.homepage_second_image,
     reading_time: article.reading_time,
     published_at: article.published_at.toISOString(),
     view_count: article.view_count,
@@ -129,6 +143,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
         a."excerpt",
         a."excerpt_en",
         a."featured_image",
+        a."homepage_second_image",
         a."reading_time",
         a."published_at",
         a."view_count",
@@ -151,7 +166,11 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
         AND a."slug" NOT LIKE 'demo-%'
         AND c."slug" IN (${Prisma.join(Object.keys(categoryLimits))})
     )
-    SELECT * FROM ranked_articles
+    SELECT ranked_articles.*,
+      CASE WHEN category_rank = 1 AND NULLIF(trim(excerpt), '') IS NULL THEN
+        (SELECT left(content, 1024) FROM "articles" WHERE id = ranked_articles.id)
+      END AS lead_intro
+    FROM ranked_articles
     WHERE category_rank <= 6
     ORDER BY category_slug, category_rank
   `;
@@ -178,19 +197,19 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
       take: 7,
     }),
     prisma.article.findMany({
-      where: { ...publicArticleWhere, published_at: { gte: recentSince } },
+      where: { ...publicArticleWhere, view_count: { gt: 0 }, published_at: { gte: recentSince, lte: now } },
       include: articleInclude,
       orderBy: { view_count: "desc" },
       take: 5,
     }),
     prisma.article.findMany({
-      where: publicArticleWhere,
+      where: { ...publicArticleWhere, view_count: { gt: 0 }, published_at: { lte: now } },
       include: articleInclude,
       orderBy: [{ view_count: "desc" }, { published_at: "desc" }],
       take: 5,
     }),
     prisma.article.findMany({
-      where: { ...publicArticleWhere, published_at: { gte: recentSince } },
+      where: { ...publicArticleWhere, comment_count: { gt: 0 }, published_at: { gte: recentSince, lte: now } },
       include: articleInclude,
       orderBy: { comment_count: "desc" },
       take: 5,
@@ -202,7 +221,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
       take: 6,
     }),
     prisma.article.findMany({
-      where: publicArticleWhere,
+      where: { ...publicArticleWhere, published_at: { lte: now } },
       include: articleInclude,
       orderBy: [{ published_at: "desc" }, { short_id: "desc" }],
       take: 9,
@@ -305,7 +324,7 @@ async function loadPublicHomePayload(): Promise<HomePayload> {
 
 const getCachedPublicHomePayload = unstable_cache(
   loadPublicHomePayload,
-  ["public-home-payload-v4"],
+  ["public-home-payload-v7"],
   { revalidate: 30, tags: ["public-home"] },
 );
 

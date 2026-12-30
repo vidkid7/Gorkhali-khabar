@@ -68,11 +68,6 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  icons: {
-    icon: "/icons/logo.png",
-    apple: "/icons/logo.png",
-    shortcut: "/icons/logo.png",
-  },
 };
 
 export const viewport: Viewport = {
@@ -86,6 +81,12 @@ export const viewport: Viewport = {
 // FOUC prevention script - runs before React hydration
 const themeScript = `
   (function() {
+    if (!document.referrer || new URL(document.referrer).origin !== location.origin) {
+      document.documentElement.dataset.entering = "";
+      document.addEventListener("DOMContentLoaded", function () {
+        delete document.documentElement.dataset.entering;
+      }, { once: true });
+    }
     try {
       var theme = localStorage.getItem('theme');
       if (theme !== 'light' && theme !== 'dark') theme = 'light';
@@ -108,9 +109,6 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <link rel="icon" href="/icons/logo.png" type="image/png" />
-        <link rel="shortcut icon" href="/icons/logo.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/icons/logo.png" />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#07579B" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -120,7 +118,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col">
         <Providers>
-          <LoadingScreen splash minDisplayMs={0} />
+          <LoadingScreen />
           <RouteTransition />
           {isDemoMode(process.env.DEMO_MODE) && (
             <div className="bg-amber-100 px-4 py-2 text-center text-sm font-semibold text-amber-950" role="note">

@@ -90,6 +90,12 @@ export async function PUT(
 
     const { tag_ids, ...updateData } = parsed.data;
 
+    const second = updateData.homepage_second_image === undefined ? existing.homepage_second_image : updateData.homepage_second_image;
+    const first = updateData.featured_image ?? existing.featured_image;
+    if (second && (!first?.trim() || first.trim() === second)) {
+      return NextResponse.json({ success: false, error: "Choose two different images for the homepage." }, { status: 400 });
+    }
+
     // Sanitize HTML content to prevent XSS
     if (updateData.content) {
       updateData.content = sanitizeArticleHtml(updateData.content);

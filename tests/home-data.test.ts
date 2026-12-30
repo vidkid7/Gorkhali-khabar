@@ -69,7 +69,8 @@ describe("direct homepage data queries", () => {
       title: story.title,
       title_en: story.title_en,
       slug: story.slug,
-      excerpt: story.excerpt,
+      excerpt: null,
+      lead_intro: "<p>Health &amp; wellness</p><p>Second paragraph</p>",
       excerpt_en: story.excerpt_en,
       featured_image: story.featured_image,
       reading_time: story.reading_time,
@@ -106,6 +107,8 @@ describe("direct homepage data queries", () => {
       id: "story-1",
       published_at: publishedAt.toISOString(),
     });
+    expect(payload.categoryGroups.samachar[0].excerpt).toBe("Health & wellness Second paragraph");
+    expect(payload.categoryGroups.samachar[0]).not.toHaveProperty("lead_intro");
     expect(payload.categoryGroups.samachar[0].slug).toBe("sample-story");
     expect(payload.provinceGroups.bagmati[0].slug).toBe("province-story");
     expect(payload.provinceGroups.koshi).toEqual([]);

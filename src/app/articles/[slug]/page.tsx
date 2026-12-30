@@ -1,18 +1,17 @@
 import { ArticleSidebar } from "@/components/articles/ArticleSidebar";
 import { cache, Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { unstable_cache } from "next/cache";
 import type { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
-import { findPublicArticle, publicArticleListSelect } from "@/lib/public-detail-data";
+import { findPublicArticle } from "@/lib/public-detail-data";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { ArticleCard } from "@/components/articles/ArticleCard";
+import { RelatedArticles } from "@/components/articles/RelatedArticles";
+import { CommentsSection } from "@/components/articles/CommentsSection";
 import { ArticleContent } from "@/components/articles/ArticleContent";
 import { ArticleCardSkeleton } from "@/components/ui/SkeletonLoader";
 import { sanitizeArticleHtml } from "@/lib/html";
 import { articleShareUrl, canonicalUrl, defaultOpenGraphImage } from "@/lib/seo";
-import { buildPublicArticleWhere, publicArticlePath } from "@/lib/public-articles";
+import { publicArticlePath } from "@/lib/public-articles";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { MgidScript, MgidSidebar } from "@/components/ads/Mgid";
 
@@ -30,19 +29,6 @@ function loadArticle(params: Awaited<Props["params"]>) {
   if (!/^[1-9]\d{0,9}$/.test(params.code) || Number(params.code) > 2147483647) return null;
   return getArticle(Number(params.code));
 }
-
-const getRelatedArticles = unstable_cache(async (categorySlug: string, excludeId: string) => {
-  try {
-    return await prisma.article.findMany({
-      where: { ...buildPublicArticleWhere({ category: categorySlug }), id: { not: excludeId } },
-      orderBy: { published_at: "desc" },
-      take: 4,
-      select: publicArticleListSelect,
-    });
-  } catch {
-    return [];
-  }
-}, ["public-related-articles-v2"], { revalidate: 30, tags: ["public-articles"] });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const route = await params;
@@ -67,37 +53,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: article.featured_image ? [article.featured_image] : [defaultOpenGraphImage()],
     },
   };
-}
-
-async function RelatedArticles({
-  categorySlug,
-  excludeId,
-}: {
-  categorySlug: string;
-  excludeId: string;
-}) {
-  const related = await getRelatedArticles(categorySlug, excludeId);
-  if (!related.length) return null;
-
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {related.map((a) => (
-        <ArticleCard
-          key={a.id}
-          slug={a.slug}
-          short_id={a.short_id}
-          title={a.title}
-          title_en={a.title_en}
-          featured_image={a.featured_image}
-          category={{ ...a.category, color: a.category.color ?? "#07579B" }}
-          author={a.author ?? {}}
-          reading_time={a.reading_time}
-          published_at={a.published_at}
-          view_count={a.view_count}
-        />
-      ))}
-    </div>
-  );
 }
 
 export default async function ArticlePage({ params }: Props) {
@@ -137,51 +92,52 @@ export default async function ArticlePage({ params }: Props) {
             }),
           }}
         />
-        <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
-          <ArticleContent
-            key={article.id}
-            articleId={article.id}
-            title={article.title}
-            title_en={article.title_en}
-            content={sanitizeArticleHtml(article.content)}
-            content_en={article.content_en ? sanitizeArticleHtml(article.content_en) : null}
-            excerpt={article.excerpt}
-            excerpt_en={article.excerpt_en}
-            featured_image={article.featured_image}
-            ai_summary={article.ai_summary}
-            category={{ ...article.category, color: article.category.color ?? "#07579B" }}
-            author={article.author ?? {}}
-            tags={article.tags}
-            reading_time={article.reading_time}
-            word_count={article.word_count}
-            view_count={article.view_count}
-            published_at={article.published_at}
-            canonicalShareUrl={articleShareUrl(path)}
-          />
-          <aside className="mx-auto w-full min-w-0 max-w-xl space-y-6 lg:max-w-[300px]">
-            <MgidSidebar key={article.id} />
-            <AdSlot position="SIDEBAR" compactLabel />
-            <Suspense fallback={null}><ArticleSidebar currentId={article.id} /></Suspense>
-          </aside>
-        </div>
-
-        {/* Related articles */}
-        <section className="mt-8 sm:mt-12">
-          <Suspense
-            fallback={
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <ArticleCardSkeleton key={i} />
-                ))}
-              </div>
-            }
-          >
-            <RelatedArticles
-              categorySlug={article.category.slug}
-              excludeId={article.id}
+        <div className="article-layout grid min-w-0 grid-cols-1 gap-8">
+          <div className="contents lg:grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+            <ArticleContent
+              key={article.id}
+              articleId={article.id}
+              title={article.title}
+              title_en={article.title_en}
+              content={sanitizeArticleHtml(article.content)}
+              content_en={article.content_en ? sanitizeArticleHtml(article.content_en) : null}
+              excerpt={article.excerpt}
+              excerpt_en={article.excerpt_en}
+              featured_image={article.featured_image}
+              ai_summary={article.ai_summary}
+              category={{ ...article.category, color: article.category.color ?? "#07579B" }}
+              author={article.author ?? {}}
+              tags={article.tags}
+              reading_time={article.reading_time}
+              word_count={article.word_count}
+              view_count={article.view_count}
+              published_at={article.published_at}
+              canonicalShareUrl={articleShareUrl(path)}
             />
-          </Suspense>
-        </section>
+            <aside className="article-rail mx-auto w-full min-w-0 max-w-xl space-y-6 lg:max-w-[300px]">
+              <MgidSidebar key={article.id} />
+              <AdSlot position="SIDEBAR" compactLabel />
+              <Suspense fallback={null}><ArticleSidebar currentId={article.id} /></Suspense>
+            </aside>
+          </div>
+          <div className="col-span-full">
+            <Suspense
+              fallback={
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <ArticleCardSkeleton key={i} />
+                  ))}
+                </div>
+              }
+            >
+              <RelatedArticles
+                categorySlug={article.category.slug}
+                excludeId={article.id}
+              />
+            </Suspense>
+          </div>
+        </div>
+        <div className="max-w-3xl"><CommentsSection articleId={article.id} /></div>
       </main>
       <Footer />
     </>

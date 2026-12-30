@@ -171,7 +171,7 @@ function SidebarContent() {
           <Link href={adminPath()} className="min-w-0 flex-1" style={{ color: "var(--foreground)" }}>
             {config.site_logo ? (
               <span className="inline-flex max-w-full rounded-[4px] bg-white px-2 py-1">
-                <BrandWordmark compact className="w-[150px]" />
+                <BrandWordmark compact className="!w-[180px]" />
               </span>
             ) : (
               <span className="block truncate text-sm font-bold">

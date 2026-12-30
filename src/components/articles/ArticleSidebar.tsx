@@ -5,10 +5,10 @@ import { adToBS, daysInBSMonth, firstDayOfBSMonth } from "@/lib/nepali-date";
 import { SidebarListClient } from "@/components/ui/SidebarListClient";
 
 const select = { id: true, short_id: true, slug: true, title: true, title_en: true, featured_image: true };
-const where = { ...buildPublicArticleWhere({}), published_at: { not: null } };
 
 const rankings = unstable_cache(async () => {
-  const [read, counts] = await Promise.all([
+  const where = { ...buildPublicArticleWhere({}), published_at: { lte: new Date() } };
+  const [read, counts, latest] = await Promise.all([
     prisma.article.findMany({
       where: { ...where, view_count: { gt: 0 } },
       orderBy: [{ view_count: "desc" }, { published_at: "desc" }, { id: "asc" }],
@@ -22,6 +22,11 @@ const rankings = unstable_cache(async () => {
       orderBy: [{ _count: { id: "desc" } }, { article_id: "asc" }],
       take: 11,
     }),
+    prisma.article.findMany({
+      where,
+      orderBy: [{ published_at: "desc" }, { short_id: "desc" }],
+      select, take: 6,
+    }),
   ]);
   const stories = counts.length ? await prisma.article.findMany({
     where: { ...where, id: { in: counts.map(c => c.article_id) } },
@@ -31,8 +36,8 @@ const rankings = unstable_cache(async () => {
     const story = stories.find(s => s.id === c.article_id);
     return story ? [{ ...story, comments: c._count.id }] : [];
   });
-  return { read, commented };
-}, ["article-sidebar-v1"], { revalidate: 60, tags: ["public-articles"] });
+  return { read, commented, latest };
+}, ["article-sidebar-v2"], { revalidate: 60, tags: ["public-articles"] });
 
 export async function ArticleSidebar({ currentId }: { currentId?: string }) {
   const data = await rankings().catch(() => null);
@@ -41,7 +46,7 @@ export async function ArticleSidebar({ currentId }: { currentId?: string }) {
   const commented = data.commented.filter(s => s.id !== currentId && !read.some(r => r.id === s.id)).slice(0, 5);
   const date = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kathmandu" }).format(new Date());
   const { year, month, day } = adToBS(new Date(date + "T12:00:00"));
-  return <SidebarListClient read={read} commented={commented} calendar={{
+  return <SidebarListClient latest={data.latest} currentId={currentId} read={read} commented={commented} calendar={{
     year, month, day, first: firstDayOfBSMonth(year, month), days: daysInBSMonth(year, month),
   }} />;
 }

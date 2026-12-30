@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { LoaderCircle, MessageCircle, Send } from "lucide-react";
+import { useSiteConfig } from "@/contexts/SiteConfigContext";
 import { useAppAuth } from "@/contexts/AuthContext";
 import { formatStableDate } from "@/lib/utils";
 import { useLanguage, toNepaliDigits } from "@/contexts/LanguageContext";
@@ -65,6 +66,11 @@ function CommentCard({
 }
 
 export function CommentsSection({ articleId }: { articleId: string }) {
+  const { config } = useSiteConfig();
+  return config.features_comments ? <ArticleComments key={articleId} articleId={articleId} /> : null;
+}
+
+function ArticleComments({ articleId }: { articleId: string }) {
   const router = useRouter();
   const { language, t } = useLanguage();
   const { data: session, status: authStatus } = useAppAuth();

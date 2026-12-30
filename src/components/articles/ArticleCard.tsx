@@ -5,6 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { toNepaliDigits } from "@/contexts/LanguageContext";
 import { publicArticlePath } from "@/lib/public-articles";
 import { timeAgo as sharedTimeAgo, formatStableDate, getInitials } from "@/lib/utils";
+import { HomeImages } from "@/components/home/HomeImages";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { Clock3, Eye, MessageSquare } from "lucide-react";
 import { getCategoryColorWithFallback } from "@/lib/utils";
@@ -17,6 +18,7 @@ interface ArticleCardProps {
   excerpt?: string | null;
   excerpt_en?: string | null;
   featured_image?: string | null;
+  homepage_second_image?: string | null;
   category: {
     name: string;
     name_en?: string | null;
@@ -55,7 +57,7 @@ function CategoryLabel({ color, name, inverse = false, slug }: { color: string; 
 }
 
 export function ArticleCard({
-  slug, short_id, title, title_en, excerpt, excerpt_en, featured_image,
+  slug, short_id, title, title_en, excerpt, excerpt_en, featured_image, homepage_second_image,
   category, author, reading_time, published_at, view_count = 0,
   comment_count = 0, variant = "default", calendarDate = false,
 }: ArticleCardProps) {
@@ -155,8 +157,7 @@ export function ArticleCard({
   return (
     <Link href={publicArticlePath(slug, short_id)} className="editorial-card group flex h-full flex-col overflow-hidden">
       <div className="relative aspect-[3/2] w-full overflow-hidden bg-surface-alt">
-        <ImageWithFallback src={featured_image || "/images/placeholder-news.svg"} alt={displayTitle} fill
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        <HomeImages story={{ featured_image, homepage_second_image }} alt={displayTitle}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" />
       </div>
       <div className="flex flex-1 flex-col p-4">

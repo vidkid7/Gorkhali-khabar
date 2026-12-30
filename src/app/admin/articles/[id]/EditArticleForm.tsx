@@ -1,6 +1,7 @@
 "use client";
 
 import { RichEditor } from "@/components/admin/RichEditor";
+import { HomepageImages } from "@/components/admin/HomepageImages";
 import { MediaPicker } from "@/components/admin/MediaPicker";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 
@@ -42,6 +43,7 @@ interface Article {
   content: string;
   content_en: string | null;
   featured_image: string | null;
+  homepage_second_image?: string | null;
   ai_summary: string | null;
   status: string;
   is_featured: boolean;
@@ -89,6 +91,7 @@ export function EditArticleForm({ article, categories, tags, canDelete = false }
     featured_image: article.featured_image ?? "",
     ai_summary: article.ai_summary ?? "",
     status: article.status,
+    homepage_second_image: article.homepage_second_image ?? null,
     is_featured: article.is_featured,
     category_id: article.category.id,
     tag_ids: article.tags.map((t) => t.tag.id),
@@ -421,6 +424,8 @@ export function EditArticleForm({ article, categories, tags, canDelete = false }
                   </div>
                 )}
               </div>
+              <HomepageImages first={form.featured_image} second={form.homepage_second_image}
+                onChange={value => updateField("homepage_second_image", value)} />
 
               {/* Featured toggle */}
               <label className="flex items-center gap-2 cursor-pointer">

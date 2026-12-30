@@ -1,3 +1,4 @@
+import { RelatedArticles } from "@/components/articles/RelatedArticles";
 import { ArticleSidebar } from "@/components/articles/ArticleSidebar";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -38,8 +39,9 @@ export default async function SampleStoryPage({ params }: Props) {
             <ArticleShare title={story.title.ne} titleEn={story.title.en} url={canonicalUrl(`/news/examples/${story.slug}`)} />
           </div>
         </div>
-        <aside className="mx-auto w-full max-w-xl"><ArticleSidebar /></aside>
+        <aside className="article-rail mx-auto w-full max-w-xl"><ArticleSidebar /></aside>
       </div>
+      <RelatedArticles />
     </SitePage>
   );
 }

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import NewArticlePage from "@/app/admin/articles/new/page";
 import { EditArticleForm } from "@/app/admin/articles/[id]/EditArticleForm";
@@ -44,6 +44,12 @@ describe("admin article form labels", () => {
     expect(screen.getByLabelText("Category")).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Tags" })).toBeInTheDocument();
     expect(screen.getByLabelText("Featured Image")).toBeInTheDocument();
+    expect(screen.getByLabelText(/Single/)).toBeChecked();
+    fireEvent.click(screen.getByLabelText(/Both/));
+    expect(screen.getByLabelText(/Second image/)).toBeRequired();
+    expect(screen.getByRole("button", { name: "Choose second image" })).toBeVisible();
+    fireEvent.click(screen.getByLabelText(/Single/));
+    expect(screen.queryByLabelText(/Second image/)).toBeNull();
   });
 
   it("associates labels with fields on the edit form", () => {
@@ -58,7 +64,8 @@ describe("admin article form labels", () => {
           excerpt_en: "Summary",
           content: "समाचार सामग्री",
           content_en: "News content",
-          featured_image: null,
+          featured_image: "/first.jpg",
+          homepage_second_image: "/second.jpg",
           ai_summary: null,
           status: "DRAFT",
           is_featured: false,
@@ -76,6 +83,8 @@ describe("admin article form labels", () => {
       />,
     );
 
+    expect(screen.getByLabelText(/Both/)).toBeChecked();
+    expect(screen.getByLabelText(/Second image/)).toHaveValue("/second.jpg");
     expect(screen.getByLabelText("शीर्षक (नेपाली) *")).toBeInTheDocument();
     expect(screen.getByLabelText("Title (English)")).toBeInTheDocument();
     expect(screen.getByLabelText("Slug")).toBeInTheDocument();

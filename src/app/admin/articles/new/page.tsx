@@ -1,6 +1,7 @@
 "use client";
 
 import { RichEditor } from "@/components/admin/RichEditor";
+import { HomepageImages } from "@/components/admin/HomepageImages";
 import { MediaPicker } from "@/components/admin/MediaPicker";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 
@@ -50,6 +51,7 @@ export default function NewArticlePage() {
     featured_image: "",
     ai_summary: "",
     status: "DRAFT" as "DRAFT" | "PUBLISHED" | "ARCHIVED",
+    homepage_second_image: null as string | null,
     is_featured: false,
   });
 
@@ -304,6 +306,8 @@ export default function NewArticlePage() {
                   </div>
                 )}
               </div>
+              <HomepageImages first={form.featured_image} second={form.homepage_second_image}
+                onChange={value => updateField("homepage_second_image", value)} />
               <div>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { sampleStories, sampleTopics } from "@/lib/sample-stories";
@@ -58,6 +59,10 @@ export function SampleStoryContent({ story }: { story: SampleStory }) {
     <article className="mx-auto max-w-3xl space-y-6">
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold text-muted">
         <span className="text-primary">{sampleTopics[story.category][language]}</span>
+        <span className="inline-flex items-center gap-1">
+          <Image src="/icons/gk-48.png" unoptimized alt="" width={24} height={24} className="rounded-full" />
+          {language === "ne" ? "गोर्खाली खबर" : "Gorkhali Khabar"}
+        </span>
         <time dateTime={story.date}>{formatStableDate(new Date(story.date), language)}</time>
       </p>
       <figure className="sample-story__figure overflow-hidden rounded-xl">

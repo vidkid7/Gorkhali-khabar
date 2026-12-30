@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Link2 } from "lucide-react";
+import { Check, Link2, Share2 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const icons = {
@@ -15,6 +15,7 @@ export function ArticleShare({ title, titleEn, url }: { title: string; titleEn?:
   const { language } = useLanguage();
   const ne = language === "ne";
   const [feedback, setFeedback] = useState<"copied" | "failed" | null>(null);
+  const [compose, setCompose] = useState(false);
   const link = encodeURIComponent(url);
   const shareTitle = ne ? title : titleEn || title;
   const text = encodeURIComponent(shareTitle);
@@ -25,6 +26,33 @@ export function ArticleShare({ title, titleEn, url }: { title: string; titleEn?:
     LinkedIn: `https://www.linkedin.com/sharing/share-offsite/?url=${link}`,
   };
 
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setFeedback("copied");
+    } catch {
+      setFeedback("failed");
+    }
+  }
+
+  async function share(messenger = false) {
+    setFeedback(null);
+    setCompose(messenger);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: shareTitle, url });
+        setCompose(false);
+        return;
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") { setCompose(false); return; }
+      }
+    }
+    await copyLink();
+  }
+
+  const shareLabel = ne ? "अन्य माध्यमबाट सेयर गर्नुहोस्" : "More sharing options";
+  const messengerLabel = ne ? "Messenger मा सेयर गर्नुहोस्" : "Share on Messenger";
+
   return (
     <div className="article-share">
       <span className="article-share__label">{ne ? "सेयर गर्नुहोस्" : "Share"}</span>
@@ -33,17 +61,21 @@ export function ArticleShare({ title, titleEn, url }: { title: string; titleEn?:
           <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d={icons[name]} /></svg>
         </a>
       ))}
-      <button type="button" className="article-share__icon" title={ne ? "लिंक कपी गर्नुहोस्" : "Copy link"} aria-label={ne ? "लिंक कपी गर्नुहोस्" : "Copy link"} onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(url);
-          setFeedback("copied");
-        } catch {
-          setFeedback("failed");
-        }
-      }}>
+      <button type="button" className="article-share__icon" data-network="Messenger" onClick={() => share(true)} title={ne ? "सेयर सूचीबाट Messenger छान्नुहोस्" : "Choose Messenger from the share sheet"} aria-label={messengerLabel}>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M12 1C5.7 1 1 5.6 1 11.6c0 3.4 1.5 6.3 4.1 8.2L5.3 23l3.4-1.6c1 .3 2.1.5 3.3.5 6.3 0 11-4.5 11-10.3S18.3 1 12 1Zm-7 14 5.9-6.4 3.3 2.6L19 8.5 13.2 15l-3.4-2.6Z" /></svg>
+      </button>
+      <button type="button" className="article-share__icon" onClick={() => share()} title={shareLabel} aria-label={shareLabel}>
+        <Share2 size={18} aria-hidden="true" />
+      </button>
+      <button type="button" className="article-share__icon" title={ne ? "लिंक कपी गर्नुहोस्" : "Copy link"} aria-label={ne ? "लिंक कपी गर्नुहोस्" : "Copy link"} onClick={copyLink}>
         {feedback === "copied" ? <Check size={18} aria-hidden="true" /> : <Link2 size={18} aria-hidden="true" />}
       </button>
-      <span className="sr-only" role="status">
+      {compose && (
+        <a className="col-span-full basis-full text-sm underline" href="https://www.facebook.com/messages/new/" target="_blank" rel="noopener noreferrer">
+          {ne ? "Messenger खोलेर लिंक टाँस्नुहोस्" : "Open Messenger and paste the link"}
+        </a>
+      )}
+      <span className={feedback ? "col-span-full order-3 basis-full text-sm" : "sr-only"} role="status">
         {feedback === "copied" ? (ne ? "लिंक कपी भयो" : "Link copied")
           : feedback === "failed" ? (ne ? "लिंक कपी गर्न सकिएन" : "Could not copy link") : ""}
       </span>

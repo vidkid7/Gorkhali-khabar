@@ -21,7 +21,7 @@ vi.mock("@/contexts/LanguageContext", () => ({
 vi.mock("@/contexts/AuthContext", () => ({
   useAppAuth: () => ({ status: mocks.authStatus, data: mocks.session }),
 }));
-vi.mock("@/contexts/SiteConfigContext", () => ({ useSiteConfig: () => ({ config: {} }) }));
+vi.mock("@/contexts/SiteConfigContext", () => ({ useSiteConfig: () => ({ config: { features_comments: true } }) }));
 vi.mock("@/components/ads/AdSlot", () => ({ AdSlot: () => null }));
 vi.mock("@/lib/api/client", () => ({
   apiClient: { get: mocks.get, post: mocks.post },
@@ -115,6 +115,25 @@ describe("article interactions", () => {
     } finally {
       if (clipboard) Object.defineProperty(navigator, "clipboard", clipboard);
       else Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
+
+  it("hands the current link to native sharing and offers Messenger paste on desktop", async () => {
+    const url = "https://example.test/p/105";
+    const share = vi.fn().mockResolvedValue(undefined);
+    const original = Object.getOwnPropertyDescriptor(navigator, "share");
+    try {
+      Object.defineProperty(navigator, "share", { configurable: true, value: share });
+      render(<ArticleActions articleId="test" title="News" url={url} />);
+      fireEvent.click(screen.getByRole("button", { name: "More sharing options" }));
+      expect(share).toHaveBeenCalledWith({ title: "News", url });
+      Reflect.deleteProperty(navigator, "share");
+      fireEvent.click(screen.getByRole("button", { name: "Share on Messenger" }));
+      expect(await screen.findByRole("link", { name: /Open Messenger/ })).toHaveAttribute("href", "https://www.facebook.com/messages/new/");
+      expect(await screen.findByLabelText("Article link")).toHaveValue(url);
+    } finally {
+      if (original) Object.defineProperty(navigator, "share", original);
+      else Reflect.deleteProperty(navigator, "share");
     }
   });
 

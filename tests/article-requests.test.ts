@@ -27,6 +27,15 @@ describe("article request handling", () => {
       .toMatchObject({ status: "DRAFT", is_featured: false });
   });
 
+  it("accepts a local or Cloudinary second photo and permits clearing it", () => {
+    for (const homepage_second_image of [null, "/local.jpg", "https://res.cloudinary.com/test/image/upload/a.jpg"]) {
+      expect(articleUpdateSchema.parse({ homepage_second_image })).toEqual({ homepage_second_image });
+    }
+    for (const homepage_second_image of ["", "//other.example", "javascript:alert(1)", "https://other.example/a.png"]) {
+      expect(articleUpdateSchema.safeParse({ homepage_second_image }).success).toBe(false);
+    }
+  });
+
   it("includes English translations when searching published articles", () => {
     expect(buildPublicArticleWhere({ search: "DEVELOPMENT" })).toMatchObject({
       status: "PUBLISHED",

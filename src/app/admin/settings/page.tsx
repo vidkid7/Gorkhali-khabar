@@ -234,9 +234,9 @@ export default function AdminSettingsPage() {
                 <Image
                   src={settings.site_logo as string}
                   alt="Current logo"
-                  width={48}
-                  height={48}
-                  className="w-12 h-12 rounded-lg object-contain border border-border"
+                  width={58}
+                  height={58}
+                  className="w-[58px] h-[58px] rounded-lg object-contain border border-border"
                 />
               ) : (
                 <div className="w-12 h-12 rounded-lg bg-surface-alt flex items-center justify-center text-lg font-bold border border-border">

@@ -9,6 +9,7 @@ export interface HomeArticle {
   excerpt?: string | null;
   excerpt_en?: string | null;
   featured_image?: string | null;
+  homepage_second_image?: string | null;
   reading_time?: number | null;
   published_at?: string | Date | null;
   view_count?: number;

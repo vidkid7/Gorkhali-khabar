@@ -24,14 +24,14 @@ export async function GET(request: NextRequest) {
     const tag = searchParams.get("tag");
     const search = searchParams.get("search");
 
-    const where = buildPublicArticleWhere({ category, tag, search });
+    const where = { ...buildPublicArticleWhere({ category, tag, search }), published_at: { lte: new Date() } };
 
     const [articles, total] = await Promise.all([
       prisma.article.findMany({
         where,
         skip,
         take: pageSize,
-        orderBy: { published_at: "desc" },
+        orderBy: [{ published_at: "desc" }, { short_id: "desc" }],
         select: publicArticleListSelect,
       }),
       prisma.article.count({ where }),
@@ -90,6 +90,12 @@ export async function POST(request: NextRequest) {
     }
 
     const { tag_ids, ...articleData } = parsed.data;
+
+    const second = articleData.homepage_second_image;
+    const first = articleData.featured_image;
+    if (second && (!first?.trim() || first.trim() === second)) {
+      return NextResponse.json({ success: false, error: "Choose two different images for the homepage." }, { status: 400 });
+    }
 
     // Sanitize HTML content to prevent XSS
     if (articleData.content) {

@@ -8,6 +8,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { BreakingNewsTicker } from "@/components/ui/BreakingNewsTicker";
 import { CategorySection } from "@/components/home/CategorySection";
+import { LatestNews } from "@/components/ui/RankedNews";
 import { HeroDeck } from "@/components/home/HeroDeck";
 import { ProvincialNews } from "@/components/home/ProvincialNews";
 import { EditorialFeatureStrip } from "@/components/home/EditorialFeatureStrip";
@@ -143,40 +144,49 @@ export default async function HomePage() {
       <BreakingNewsTicker items={data.breakingNews} />
       <main className="public-home public-page-shell mx-auto w-full max-w-7xl min-w-0 px-3 py-5 sm:px-4 sm:py-8">
         <AdSlot position="HEADER" format="leaderboard" className="mx-auto mb-7 sm:mb-10" />
-        <HeroDeck articles={data.featured.map(normalizeArticle)} latestUpdates={data.latestUpdates.map(normalizeArticle)} />
+        <HeroDeck articles={data.featured.map(normalizeArticle)} />
         {!showHero && <NewsroomLinks lead />}
         <div className="space-y-10 sm:space-y-14">
-          {renderedSections.map((managed, index) => {
-            const slug = managed.category_slug ?? "";
-            const articles = data.categoryGroups[slug] ?? [];
-            const color = articles[0]?.category?.color ?? "#07579B";
-            if (articles.length < 3 || renderedCategorySlugs.has(slug)) return null;
-            renderedCategorySlugs.add(slug);
-            return (
-              <Fragment key={managed.id}>
-                {section(
-                  managed.section_key,
-                  slug,
-                  color,
-                  managed.layout,
-                  articles,
-                  slug === "samachar" ? (displaySectionTitle(managed.title, managed.section_key) || "समाचार") : managed.title || undefined,
-                  managed.title_en,
-                )}
-                {shouldInsertSectionAd(index) && (
-                  <AdSlot
-                    position="BETWEEN_SECTIONS"
-                    className="mx-auto max-w-[970px]"
-                  />
-                )}
-              </Fragment>
-            );
-          })}
-          <PopularStoriesTabs
-            trending={data.trending.map(normalizeArticle)}
-            mostRead={data.mostRead.map(normalizeArticle)}
-            mostCommented={data.mostCommented.map(normalizeArticle)}
-          />
+          <div className="home-columns">
+            <div className="min-w-0 space-y-10">
+              {renderedSections.map((managed, index) => {
+                const slug = managed.category_slug ?? "";
+                const articles = data.categoryGroups[slug] ?? [];
+                const color = articles[0]?.category?.color ?? "#07579B";
+                if (articles.length < 3 || renderedCategorySlugs.has(slug)) return null;
+                renderedCategorySlugs.add(slug);
+                return (
+                  <Fragment key={managed.id}>
+                    {section(
+                      managed.section_key,
+                      slug,
+                      color,
+                      managed.layout,
+                      articles,
+                      slug === "samachar" ? (displaySectionTitle(managed.title, managed.section_key) || "समाचार") : managed.title || undefined,
+                      managed.title_en,
+                    )}
+                    {shouldInsertSectionAd(index) && (
+                      <AdSlot
+                        position="BETWEEN_SECTIONS"
+                        className="mx-auto max-w-[970px]"
+                      />
+                    )}
+                  </Fragment>
+                );
+              })}
+            </div>
+            <aside className="news-rail">
+              <LatestNews initial={data.latestUpdates} exclude={data.featured.map(item => item.id)} />
+              <PopularStoriesTabs
+                trending={data.trending.map(normalizeArticle)}
+                mostRead={data.mostRead.map(normalizeArticle)}
+                mostCommented={data.mostCommented.map(normalizeArticle)}
+              />
+              <AdSlot position="SIDEBAR" format="sidebar" className="hero-sidebar-ad" />
+              <AdSlot position="SIDEBAR" format="sidebar-tall" className="hero-sidebar-ad" />
+            </aside>
+          </div>
           {section("sections.didYouMiss", "samachar", "#607d8b", "grid", data.olderArticles)}
           <ProvincialNews articlesByProvince={provinces} />
           <EditorialFeatureStrip editorPicks={data.editorPicks} opinion={data.opinion} />

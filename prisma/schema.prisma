@@ -160,6 +160,7 @@ model Article {
   content        String        @db.Text
   content_en     String?       @db.Text
   featured_image String? @db.VarChar(255)
+  homepage_second_image String? @db.Text
   ai_summary     String?       @db.Text
   status         String        @default("DRAFT") @db.VarChar(255)
   is_featured    Boolean       @default(false)

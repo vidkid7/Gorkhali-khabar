@@ -74,7 +74,7 @@ export default function RegisterPage() {
           {config.site_logo && (
             <div className="flex justify-center mb-4">
               <div className="account-logo relative rounded-lg bg-white ring-1 ring-border">
-                <Image src={config.site_logo} alt={siteName} fill sizes="176px" className="object-contain p-1.5" />
+                <Image src={config.site_logo} alt={siteName} fill sizes="212px" className="object-contain p-1.5" />
               </div>
             </div>
           )}

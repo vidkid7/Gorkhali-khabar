@@ -32,3 +32,7 @@ export function editorialImageDimension(value: unknown): number | null {
   const dimension = Number(value);
   return dimension >= 1 && dimension <= 8192 ? dimension : null;
 }
+
+export function isHomepageImage(src: string) {
+  return isEditorialUrl(src) && (src.startsWith("/") || src.startsWith("https://res.cloudinary.com/"));
+}

@@ -6,7 +6,7 @@ import { ArrowRight, Clock3 } from "lucide-react";
 import { useLanguage, toNepaliDigits } from "@/contexts/LanguageContext";
 import { publicArticlePath } from "@/lib/public-articles";
 import { timeAgo } from "@/lib/utils";
-import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
+import { HomeImages } from "./HomeImages";
 
 interface Province {
   key: string;
@@ -33,6 +33,7 @@ interface Article {
   title: string;
   title_en?: string | null;
   featured_image?: string | null;
+  homepage_second_image?: string | null;
   published_at?: string | Date | null;
   category: { name: string; name_en?: string | null; slug: string; color: string };
 }
@@ -78,13 +79,7 @@ export function ProvincialNews({ articlesByProvince }: { articlesByProvince: Rec
       <div key={active.key} id="province-news-panel" role="tabpanel" className="province-news__layout tab-panel-enter">
         <Link href={publicArticlePath(lead.slug, lead.short_id)} className="province-news__lead">
           <span className="province-news__image">
-            <ImageWithFallback
-              src={lead.featured_image || "/images/placeholder-news.svg"}
-              alt={articleTitle(lead)}
-              fill
-              sizes="(max-width: 1023px) 100vw, 40vw"
-              className="object-cover"
-            />
+            <HomeImages story={lead} alt={articleTitle(lead)} sizes="(max-width: 1023px) 100vw, 40vw" />
           </span>
           <span className="province-news__lead-title">{articleTitle(lead)}</span>
         </Link>
