@@ -45,6 +45,13 @@ describe("Footer theme", () => {
     expect(screen.getByRole("link", { name: "Advertising" })).toHaveAttribute("href", "/contact?topic=advertising");
     expect(screen.getByRole("link", { name: "Share on Facebook" })).toHaveAttribute("href", expect.stringContaining("facebook.com/sharer/"));
     expect(screen.queryByText("Follow us")).toBeNull();
+    expect(screen.getByText("गोर्खाली मिडिया एन.पी. प्रा. लि द्वारा सञ्चालित")).toBeVisible();
+    expect(screen.getByText("सूचना तथा प्रसारण विभागा दर्ता नं. : १९१६/०७६-७७")).toBeVisible();
+    expect(screen.getByText("प्रेस काउन्सिल सूचिकृत : १२७५/०७६-०७७")).toBeVisible();
+    expect(screen.getByText("कम्पनी रजिष्टार दर्ता नं.: १४१७१४/०७२-०७३")).toBeVisible();
+    expect(screen.getByText("Koteshwor, Kathmandu")).toBeVisible();
+    expect(screen.getByText("01-4102603")).toHaveAttribute("href", "tel:014102603");
+    expect(screen.getByText("gorkhalimedianp@gmail.com")).toHaveAttribute("href", "mailto:gorkhalimedianp@gmail.com");
     const topics = screen.getByRole("button", { name: "News topics" });
     expect(topics).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(topics);

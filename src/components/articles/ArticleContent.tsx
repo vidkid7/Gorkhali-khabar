@@ -82,6 +82,8 @@ export function ArticleContent({
 
   return (
     <article className="article-detail mx-auto w-full min-w-0 max-w-4xl">
+      <MgidWidget id="2191730" />
+
       {/* Breadcrumbs */}
       <nav className="mb-5 flex flex-wrap items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
         <Link href="/" className="hover:text-accent">
@@ -96,8 +98,6 @@ export function ArticleContent({
           {catName}
         </Link>
       </nav>
-
-      <MgidWidget id="2191730" />
 
       {/* Title */}
       <h1 className="article-headline mb-5 max-w-4xl font-extrabold text-foreground">
