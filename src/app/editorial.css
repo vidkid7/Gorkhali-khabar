@@ -148,7 +148,7 @@ html[lang="ne"] body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
-  padding-block: 1.125rem;
+  padding-block: .875rem;
 }
 .site-footer__main h2 {
   color: white;
@@ -201,7 +201,9 @@ html[lang="ne"] body {
   .footer-topics { grid-column: span 2; }
 }
 @media (min-width: 70rem) {
-  .site-footer__main { grid-template-columns: 1.3fr 1.8fr .8fr .95fr 1.35fr; gap: clamp(1rem, 2vw, 2.5rem); }
+  .site-footer__main { grid-template-columns: 1.95fr 1.55fr .8fr .95fr 1.4fr; gap: clamp(1rem, 1.6vw, 2rem); }
+  .site-footer__main a { min-height: 1.625rem; }
+  .footer-info address a { min-height: 1.5rem; }
   .footer-topics { grid-column: auto; }
 }
 @media (max-width: 47.99rem) {

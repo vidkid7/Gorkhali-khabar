@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, ReactNode, useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ChevronDown, Rss, Send } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -179,10 +178,19 @@ export function Footer() {
       </div>
       <footer className="site-footer mt-2 bg-footer-bg text-footer-text">
         <div className="site-container">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-footer-border py-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-b border-footer-border py-3">
             <Link href="/" aria-label={siteName} className="inline-flex max-w-full rounded-md bg-white px-3 py-2">
-              <BrandWordmark className="!w-[18.35rem] sm:!w-[20.4rem]" />
+              <BrandWordmark className="!w-56 max-w-full" />
             </Link>
+            <div className="min-w-0 grow">
+              <h2 className="text-lg font-bold text-white">{siteName}</h2>
+              {tagline && <p>{tagline}</p>}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 [&_a]:inline-flex [&_a]:items-center [&_a]:gap-1">
+              <Link href="/about">{t("footer.about")}</Link>
+              <Link href="/contact">{sectionTitle("सम्पर्क", "Contact")}</Link>
+              <Link href="/contact?topic=advertising" className="font-bold">{sectionTitle("विज्ञापन", "Advertising")} <ArrowUpRight size={15} aria-hidden="true" /></Link>
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="me-1 font-medium">{profiles.length ? sectionTitle("हामीसँग जोडिनुहोस्", "Follow us") : sectionTitle("साइट सेयर गर्नुहोस्", "Share this site")}</span>
               {socials.map(({ href, label, icon }) => (
@@ -194,8 +202,15 @@ export function Footer() {
 
           <div className="site-footer__main bg-footer-bg">
             <section className="footer-info">
-              <h2>{siteName}</h2>
-              {tagline && <p>{tagline}</p>}
+              <h2 lang="ne">गोर्खाली मिडिया एन.पी. प्रा. लि द्वारा सञ्चालित</h2>
+              <p lang="ne">सूचना तथा प्रसारण विभागा दर्ता नं. : १९१६/०७६-७७</p>
+              <p lang="ne">प्रेस काउन्सिल सूचिकृत : १२७५/०७६-०७७</p>
+              <p lang="ne">कम्पनी रजिष्टार दर्ता नं.: १४१७१४/०७२-०७३</p>
+              <address lang="en" className="mt-1 flex flex-wrap items-center gap-x-3 not-italic">
+                <p>Koteshwor, Kathmandu</p>
+                <a href="tel:014102603">01-4102603</a>
+                <a href="mailto:gorkhalimedianp@gmail.com">gorkhalimedianp@gmail.com</a>
+              </address>
               {config.registration_number && <p>{sectionTitle("दर्ता नं.", "Registration no.")} {config.registration_number}</p>}
               {config.editor_name && <p>{sectionTitle("सम्पादक", "Editor")} — {config.editor_name}</p>}
               <address className="not-italic">
@@ -203,11 +218,6 @@ export function Footer() {
                 {config.contact_phone && <a href={`tel:${config.contact_phone.replace(/[^+\d]/g, "")}`}>{config.contact_phone}</a>}
                 {config.contact_email && <a href={`mailto:${config.contact_email}`}>{config.contact_email}</a>}
               </address>
-              <div className="flex flex-wrap gap-x-4 min-[44rem]:block">
-                <Link href="/about">{t("footer.about")}</Link>
-                <Link href="/contact">{sectionTitle("सम्पर्क", "Contact")}</Link>
-                <Link href="/contact?topic=advertising" className="font-bold">{sectionTitle("विज्ञापन", "Advertising")} <ArrowUpRight size={15} aria-hidden="true" /></Link>
-              </div>
             </section>
 
             <nav className="footer-topics" aria-label={sectionTitle("समाचारका विषय", "News topics")}>
@@ -253,29 +263,12 @@ export function Footer() {
             </section>
           </div>
           <ManagedContent placement="footer" />
-          <div className="site-footer__legal grid items-center gap-5 border-t border-footer-border py-5 text-[0.875rem] md:grid-cols-[minmax(0,1fr)_auto]">
-            <div lang="ne" className="text-base leading-relaxed text-white">
-              <p className="mb-1 text-xl font-bold leading-relaxed">गोर्खाली मिडिया एन.पी. प्रा. लि द्वारा सञ्चालित</p>
-              <p>सूचना तथा प्रसारण विभागा दर्ता नं. : १९१६/०७६-७७</p>
-              <p>प्रेस काउन्सिल सूचिकृत : १२७५/०७६-०७७</p>
-              <p>कम्पनी रजिष्टार दर्ता नं.: १४१७१४/०७२-०७३</p>
-              <address lang="en" className="mt-1 not-italic">
-                <p>Koteshwor, Kathmandu</p>
-                <a href="tel:014102603">01-4102603</a>
-                <a href="mailto:gorkhalimedianp@gmail.com">gorkhalimedianp@gmail.com</a>
-              </address>
-            </div>
-            <div className="grid gap-3 md:justify-items-end">
-              <p>{copyright}</p>
-              <div className="flex flex-wrap gap-x-5 gap-y-1">
-                <Link href="/privacy-policy">{t("footer.privacyPolicy")}</Link>
-                <Link href="/terms-of-service">{t("footer.termsOfService")}</Link>
-                <Link href="/cookie-policy">{t("footer.cookiePolicy")}</Link>
-              </div>
-              <a href="https://aashatech.com/" className="inline-flex items-center gap-2" lang="en" target="_blank" rel="noopener noreferrer">
-                Developed by AashaTech
-                <Image src="/icons/aashatech-logo.png" alt="" width={106} height={52} className="h-auto w-20 rounded bg-white px-1" />
-              </a>
+          <div className="site-footer__legal flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-t border-footer-border py-2 text-sm">
+            <p>{copyright}{!/all rights reserved/i.test(copyright) && <span lang="en"> All Rights Reserved</span>}</p>
+            <div className="flex flex-wrap gap-x-5 gap-y-1">
+              <Link href="/privacy-policy">{t("footer.privacyPolicy")}</Link>
+              <Link href="/terms-of-service">{t("footer.termsOfService")}</Link>
+              <Link href="/cookie-policy">{t("footer.cookiePolicy")}</Link>
             </div>
           </div>
         </div>
