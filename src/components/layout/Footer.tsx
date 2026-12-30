@@ -179,13 +179,10 @@ export function Footer() {
       <footer className="site-footer mt-2 bg-footer-bg text-footer-text">
         <div className="site-container">
           <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-b border-footer-border py-3">
-            <Link href="/" aria-label={siteName} className="inline-flex max-w-full rounded-md bg-white px-3 py-2">
-              <BrandWordmark className="!w-56 max-w-full" />
+            <Link href="/" aria-label={siteName} className="site-footer__brand inline-flex max-w-full">
+              <BrandWordmark />
             </Link>
-            <div className="min-w-0 grow">
-              <h2 className="text-lg font-bold text-white">{siteName}</h2>
-              {tagline && <p>{tagline}</p>}
-            </div>
+            {tagline && <p className="min-w-0 grow">{tagline}</p>}
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 [&_a]:inline-flex [&_a]:items-center [&_a]:gap-1">
               <Link href="/about">{t("footer.about")}</Link>
               <Link href="/contact">{sectionTitle("सम्पर्क", "Contact")}</Link>
