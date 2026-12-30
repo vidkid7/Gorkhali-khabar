@@ -104,6 +104,33 @@ export function ArticleContent({
         {displayTitle}
       </h1>
 
+      {/* Meta */}
+      <div className="article-detail__meta mb-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-muted">
+        <span
+          className="category-badge"
+          style={{ "--category-color": category.color } as React.CSSProperties}
+        >
+          {catName}
+        </span>
+        <span className="flex min-w-0 items-center gap-1 font-semibold text-foreground">
+          <Image src="/icons/gk-48.png" unoptimized alt="" width={24} height={24} className="me-1 shrink-0 rounded-full" />
+          {author.name?.trim() || (language === "ne" ? "गोर्खाली खबर" : "Gorkhali Khabar")}
+        </span>
+        {formattedDate && publicationDate && <time dateTime={publicationDate.toISOString()}>{formattedDate}</time>}
+        <div className="flex flex-wrap items-center justify-center gap-x-3 text-sm">
+          {readingTimeText && <span>{readingTimeText}</span>}
+          <span>
+            {views} {t("article.views")}
+          </span>
+          {word_count && (
+            <span>
+              {language === "ne" ? toNepaliDigits(word_count) : word_count}{" "}
+              {t("article.wordCount")}
+            </span>
+          )}
+        </div>
+      </div>
+
       <div className="article-toolbar mb-4">
         <ArticleActions shareClicks={shareClicks} articleId={articleId} title={displayTitle} url={canonicalShareUrl} />
       </div>
@@ -123,31 +150,6 @@ export function ArticleContent({
       )}
 
       {standfirst && <p className="article-standfirst mb-4">{standfirst}</p>}
-
-      {/* Meta */}
-      <div className="article-detail__meta mb-5 flex flex-wrap items-center gap-2.5 text-muted sm:gap-4">
-        <span
-          className="category-badge"
-          style={{ "--category-color": category.color } as React.CSSProperties}
-        >
-          {catName}
-        </span>
-        <span className="flex items-center gap-1">
-          <Image src="/icons/gk-48.png" unoptimized alt="" width={24} height={24} className="me-1 rounded-full" />
-          {author.name?.trim() || (language === "ne" ? "गोर्खाली खबर" : "Gorkhali Khabar")}
-        </span>
-        {formattedDate && publicationDate && <time dateTime={publicationDate.toISOString()}>{formattedDate}</time>}
-        {readingTimeText && <span>{readingTimeText}</span>}
-        <span>
-          {views} {t("article.views")}
-        </span>
-        {word_count && (
-          <span>
-            {language === "ne" ? toNepaliDigits(word_count) : word_count}{" "}
-            {t("article.wordCount")}
-          </span>
-        )}
-      </div>
 
       {/* AI Summary */}
       {ai_summary && (
