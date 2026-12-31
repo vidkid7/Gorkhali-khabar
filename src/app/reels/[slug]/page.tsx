@@ -14,7 +14,7 @@ type Props = {
 
 const getReel = cache(findPublicReel);
 
-import { getYouTubeEmbedUrl } from "@/lib/reel-video";
+import { getYouTubeEmbedUrl, isFacebookReel } from "@/lib/reel-video";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -50,7 +50,9 @@ export default async function ReelPage({ params }: Props) {
           <span>{(reel.view_count ?? 0).toLocaleString("ne-NP")} हेराइ</span>
         </div>
         <div className={`media-stage ${youtubeEmbedUrl ? "" : "media-stage--file"} mt-5 border border-border`}>
-          {youtubeEmbedUrl ? (
+          {isFacebookReel(reel.video_url) ? (
+            <a className="btn-primary" href={reel.video_url} target="_blank" rel="noopener noreferrer">Facebook मा हेर्नुहोस् ↗</a>
+          ) : youtubeEmbedUrl ? (
             <iframe
               src={youtubeEmbedUrl}
               title={reel.title}

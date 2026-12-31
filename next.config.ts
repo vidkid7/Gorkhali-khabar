@@ -62,12 +62,10 @@ const nextConfig: NextConfig = {
       throw new Error("RENDER_API_ORIGIN must be an HTTPS origin (HTTP is allowed only for localhost).");
     }
 
-    return [
-      {
-        source: "/api/:path*",
-        destination: `${backendOrigin}/api/:path*`,
-      },
-    ];
+    // Resolve local dynamic routes before sending unmatched requests to Render.
+    return {
+      fallback: [{ source: "/api/:path*", destination: `${backendOrigin}/api/:path*` }],
+    };
   },
 };
 

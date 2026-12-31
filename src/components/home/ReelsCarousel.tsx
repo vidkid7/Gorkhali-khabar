@@ -1,7 +1,7 @@
 "use client";
 
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
-import { getYouTubeEmbedUrl } from "@/lib/reel-video";
+import { getYouTubeEmbedUrl, isFacebookReel } from "@/lib/reel-video";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Eye, Play } from "lucide-react";
@@ -136,17 +136,26 @@ export function ReelsCarousel({ reels }: { reels: Reel[] }) {
           {reels.map((reel) => {
             const title = !isNe && reel.title_en ? reel.title_en : reel.title;
             const viewCount = reel.view_count ?? 0;
+            const facebook = isFacebookReel(reel.video_url);
             const embed = getYouTubeEmbedUrl(reel.video_url);
             const active = playing === reel.id;
             const stop = () => setPlaying(current => current === reel.id ? null : current);
             return (
               <article key={reel.id} data-reel-card={reel.id} className="w-36 shrink-0 snap-start sm:w-40 xl:w-44"
                 onPointerEnter={event => {
-                  if (event.pointerType === "mouse" && !matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(reel.id);
+                  if (!facebook && event.pointerType === "mouse" && !matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(reel.id);
                 }}
                 onPointerLeave={event => { if (event.pointerType === "mouse") stop(); }}>
                 <div className="relative aspect-[9/16] overflow-hidden rounded-lg bg-slate-950">
-                  {active && embed ? (
+                  {facebook ? (
+                    <a href={reel.video_url} target="_blank" rel="noopener noreferrer"
+                      className="relative flex size-full flex-col items-center justify-center gap-3 bg-blue-900 text-white"
+                      aria-label={title + " · Facebook"}>
+                      {reel.thumbnail && <ImageWithFallback src={reel.thumbnail} alt="" fill sizes="176px" className="object-cover" />}
+                      <span className="relative rounded-full bg-black/65 p-3"><Play aria-hidden="true" size={20} /></span>
+                      <span className="relative rounded bg-black/75 px-2 py-1 text-sm">Facebook ↗</span>
+                    </a>
+                  ) : active && embed ? (
                     <iframe title={title} src={embed + "?autoplay=1&mute=1&playsinline=1"} allow="autoplay; fullscreen" className="size-full" />
                   ) : active ? (
                     <video key={reel.video_url} src={reel.video_url} muted autoPlay playsInline controls

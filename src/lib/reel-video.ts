@@ -10,3 +10,12 @@ export function getYouTubeEmbedUrl(url: string) {
     return null;
   }
 }
+
+export function isFacebookReel(url: string) {
+  try {
+    const { protocol, hostname } = new URL(url);
+    return protocol === "https:" && /^(?:(?:www|m)\.)?facebook\.com$|^fb\.watch$/.test(hostname);
+  } catch {
+    return false;
+  }
+}

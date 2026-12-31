@@ -197,7 +197,7 @@ export default function AdminReelsPage() {
           <input type="text" aria-label="Description (optional)" placeholder="Description (optional)" value={description} onChange={(e) => setDescription(e.target.value)}
             className="px-3 py-2 rounded-md text-sm col-span-full" style={inputStyle} />
           <p className="text-xs col-span-full" style={{ color: "var(--muted)" }}>
-            The six newest active reels appear on the homepage. Paste a YouTube/video URL, or upload an MP4/WebM file (max 100MB) — it will be stored on Cloudinary.
+            The six newest active reels appear on the homepage. Facebook links open externally. For inline playback, paste a YouTube or direct video URL, or upload an MP4/WebM file to Cloudinary (max 100MB).
           </p>
           <label className="col-span-full flex items-center gap-2">
             <input type="checkbox" checked={active} onChange={event => setActive(event.target.checked)} />

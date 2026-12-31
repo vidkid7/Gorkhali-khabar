@@ -1,9 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import nextConfig from "../next.config";
 
-const getRewrites = nextConfig.rewrites as () => Promise<
-  Array<{ source: string; destination: string }>
->;
+const getRewrites = nextConfig.rewrites!;
 
 describe("Vercel to Render API routing", () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -15,16 +13,16 @@ describe("Vercel to Render API routing", () => {
     await expect(getRewrites()).resolves.toEqual([]);
   });
 
-  it("proxies API requests to the configured Render service", async () => {
+  it("uses Render only as a fallback after local dynamic API routes", async () => {
     vi.stubEnv("API_ONLY", "false");
     vi.stubEnv("RENDER_API_ORIGIN", "https://gorkhali-khabar-api.onrender.com/");
 
-    await expect(getRewrites()).resolves.toEqual([
-      {
+    await expect(getRewrites()).resolves.toEqual({
+      fallback: [{
         source: "/api/:path*",
         destination: "https://gorkhali-khabar-api.onrender.com/api/:path*",
-      },
-    ]);
+      }],
+    });
   });
 
   it("does not configure a proxy on the Render API service itself", async () => {

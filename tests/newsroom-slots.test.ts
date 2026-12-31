@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { articleUpdateSchema } from "@/lib/validations";
-import { getYouTubeEmbedUrl } from "@/lib/reel-video";
+import { getYouTubeEmbedUrl, isFacebookReel } from "@/lib/reel-video";
 import { normalizeHomepagePlacement, saveWithSlot } from "@/lib/top-stories";
 import { POST } from "@/app/api/v1/articles/[id]/share-click/route";
 
@@ -53,4 +53,10 @@ it("counts one share click atomically only for public articles", async () => {
 it("supports YouTube Shorts and leaves direct video files to the native player", () => {
   expect(getYouTubeEmbedUrl("https://youtube.com/shorts/abcdefghijk")).toBe("https://www.youtube.com/embed/abcdefghijk");
   expect(getYouTubeEmbedUrl("https://example.test/clip.mp4")).toBeNull();
+});
+
+it("opens Facebook share pages separately from playable video files", () => {
+  expect(isFacebookReel("https://www.facebook.com/share/v/example/")).toBe(true);
+  expect(isFacebookReel("https://facebook.com.example.org/reel/1")).toBe(false);
+  expect(isFacebookReel("https://res.cloudinary.com/demo/video/upload/clip.mp4")).toBe(false);
 });
