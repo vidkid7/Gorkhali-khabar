@@ -11,7 +11,7 @@ function ArticleGrid({ titleKey, color, articles }: { titleKey: string; color: s
       <SectionHeader titleKey={titleKey} color={color} />
       <div className="grid gap-4 sm:grid-cols-2">
         {articles.slice(0, 4).map((article) => (
-          <ArticleCard key={article.id} {...article} category={article.category ?? { name: "समाचार", slug: "samachar", color }} author={article.author ?? {}} />
+          <ArticleCard variant="archive" calendarDate key={article.id} {...article} category={article.category ?? { name: "समाचार", slug: "samachar", color }} author={article.author ?? {}} />
         ))}
       </div>
     </section>

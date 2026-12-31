@@ -50,11 +50,12 @@ it.each(["grid", "featured", "list"] as const)("keeps category links in order fo
     <CategorySection sectionKey="health" title="Health" slug="swasthya" color="#123456"
       layout={layout} articles={articles.slice(0, count)} />
   );
-  const { rerender } = render(section(2));
+  const { rerender } = render(section(0));
   expect(screen.queryByRole("link")).toBeNull();
-  for (const count of [3, 4, 5, 6]) {
+  for (const count of [1, 2, 3, 4, 5, 6]) {
     rerender(section(count));
-    expect(screen.getByText("Lead summary")).toBeVisible();
+    expect(screen.getAllByText("Lead summary")[0]).toBeVisible();
+    expect(screen.queryByRole("img")).toBeNull();
     expect(screen.getAllByRole("link").map(link => link.getAttribute("href"))).toEqual([
       "/categories/swasthya", ...articles.slice(0, count).map(article => `/p/${article.short_id}`),
     ]);

@@ -21,6 +21,10 @@ const publicDemoArticleExclusions = {
   ],
 } satisfies Prisma.ArticleWhereInput;
 
+export function hasStoryPhoto(src?: string | null) {
+  return Boolean(src && src !== "/images/placeholder-news.svg" && !src.includes("picsum.photos"));
+}
+
 export function publicArticlePath(slug: string, shortId?: number) {
   if (shortId) return `/p/${shortId}`;
   return publicContentPath("/articles", slug);

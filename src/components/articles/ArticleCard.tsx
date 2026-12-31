@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toNepaliDigits } from "@/contexts/LanguageContext";
-import { publicArticlePath } from "@/lib/public-articles";
+import { hasStoryPhoto, publicArticlePath } from "@/lib/public-articles";
 import { timeAgo as sharedTimeAgo, formatStableDate, getInitials } from "@/lib/utils";
 import { HomeImages } from "@/components/home/HomeImages";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
@@ -31,7 +31,7 @@ interface ArticleCardProps {
   published_at?: string | Date | null;
   view_count?: number;
   comment_count?: number;
-  variant?: "default" | "hero" | "horizontal";
+  variant?: "default" | "hero" | "horizontal" | "archive";
 }
 
 function AuthorAvatar({ name }: { name: string }) {
@@ -72,6 +72,23 @@ export function ArticleCard({
       ? formatStableDate(date, language)
       : sharedTimeAgo(date, language)
     : null;
+
+  if (variant === "archive") {
+    const photo = hasStoryPhoto(featured_image);
+    return (
+      <Link href={publicArticlePath(slug, short_id)} className="group block min-w-0 [overflow-wrap:anywhere]">
+        {photo ? (
+          <div className="relative mb-3 aspect-[4/3] overflow-hidden bg-surface-alt">
+            <HomeImages story={{ featured_image, homepage_second_image }} alt="" sizes="(min-width: 1024px) 22vw, (min-width: 640px) 44vw, 100vw" />
+          </div>
+        ) : <span aria-hidden className="mb-3 block h-0.5 w-10 bg-primary" />}
+        {date && timeStr && <time className="text-sm text-muted" dateTime={date.toISOString()}>{timeStr}</time>}
+        <h2 className="mt-1 text-xl font-bold leading-snug transition-colors group-hover:text-primary">{displayTitle}</h2>
+        {author.name && <p className="mt-2 text-sm font-medium">{author.name}</p>}
+        {!photo && displayExcerpt && <p className="mt-2 line-clamp-3 leading-relaxed text-muted">{displayExcerpt}</p>}
+      </Link>
+    );
+  }
 
   if (variant === "horizontal") {
     return (

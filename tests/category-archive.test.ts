@@ -10,7 +10,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: { article: { findMany: prismaMocks.articles, count: prismaMocks.count }, category: { findMany: prismaMocks.findCategories } },
 }));
 
-import { getCategoryArticles, getPublicCategories } from "@/lib/category-archive";
+import { getArchiveSuggestions, getCategoryArticles, getPublicCategories } from "@/lib/category-archive";
 
 describe("public category index query", () => {
   beforeEach(() => vi.clearAllMocks());
@@ -47,6 +47,20 @@ it("shows newly published Health stories immediately and removes unpublished one
   expect((await load()).articles).toEqual([]);
   expect(prismaMocks.articles).toHaveBeenCalledWith(expect.objectContaining({
     where: expect.objectContaining({ category: { slug: "swasthya" }, status: "PUBLISHED", NOT: expect.any(Array) }),
+    orderBy: [{ published_at: { sort: "desc", nulls: "last" } }, { short_id: "desc" }],
+  }));
+});
+
+it("ranks read stories within a category and keeps cross-category recommendations separate", async () => {
+  prismaMocks.articles.mockResolvedValue([]);
+  await getArchiveSuggestions("health", false);
+  expect(prismaMocks.articles).toHaveBeenLastCalledWith(expect.objectContaining({
+    where: expect.objectContaining({ category: { slug: "health" }, view_count: { gt: 0 }, status: "PUBLISHED" }),
+    orderBy: [{ view_count: "desc" }, expect.anything(), expect.anything()],
+  }));
+  await getArchiveSuggestions("empty", true);
+  expect(prismaMocks.articles).toHaveBeenLastCalledWith(expect.objectContaining({
+    where: expect.objectContaining({ category: { is_active: true }, status: "PUBLISHED", NOT: expect.any(Array) }),
     orderBy: [{ published_at: { sort: "desc", nulls: "last" } }, { short_id: "desc" }],
   }));
 });

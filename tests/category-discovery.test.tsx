@@ -29,7 +29,7 @@ const articles: HomeArticle[] = [
 
 describe("CategoryDiscovery", () => {
   it("shows a topic strip and a three-story most-read rail", () => {
-    render(<CategoryDiscovery articles={articles} activeSlug="samachar" accentColor="#07579B" />);
+    render(<CategoryDiscovery articles={articles} topics={[{name:"राजनीति", slug:"rajniti"}]} activeSlug="samachar" accentColor="#07579B" />);
 
     expect(screen.getByTestId("category-topic-strip")).toBeVisible();
     expect(screen.getByText("धेरै पढिएको")).toBeVisible();

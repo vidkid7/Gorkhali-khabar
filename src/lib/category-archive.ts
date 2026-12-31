@@ -51,3 +51,17 @@ export async function getCategoryArticles(category: string, page: number, pageSi
     totalPages: Math.ceil(total / pageSize),
   };
 }
+
+export async function getArchiveSuggestions(slug: string, empty: boolean) {
+  return prisma.article.findMany({
+    where: empty
+      ? { ...buildPublicArticleWhere({}), category: { is_active: true } }
+      : { ...buildPublicArticleWhere({ category: slug }), view_count: { gt: 0 } },
+    select: publicArticleListSelect,
+    orderBy: [
+      ...(!empty ? [{ view_count: "desc" as const }] : []),
+      { published_at: { sort: "desc", nulls: "last" } }, { short_id: "desc" },
+    ],
+    take: empty ? 4 : 3,
+  });
+}

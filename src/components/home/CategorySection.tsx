@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Clock3 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { timeAgo } from "@/lib/utils";
-import { publicArticlePath } from "@/lib/public-articles";
+import { hasStoryPhoto, publicArticlePath } from "@/lib/public-articles";
 import { HomeImages } from "./HomeImages";
 import { ArticleCard } from "@/components/articles/ArticleCard";
 import { SectionHeader } from "./SectionHeader";
@@ -47,7 +47,7 @@ export function CategorySection({
   layout = "featured",
 }: CategorySectionProps) {
   const { language } = useLanguage();
-  if (articles.length < 3) return null;
+  if (!articles.length) return null;
 
   const [lead, ...headlines] = articles;
   const pair = layout !== "list" && headlines.length >= 3;
@@ -57,7 +57,7 @@ export function CategorySection({
     return (
       <li key={article.id}>
         <Link href={publicArticlePath(article.slug, article.short_id)}>
-          {image && image !== "/images/placeholder-news.svg" && (
+          {hasStoryPhoto(image) && (
             <span className="category-section__thumb">
               <HomeImages story={article}
                 sizes={pair && headlines.length === 3 && article === headlines[2] ? "(min-width: 1024px) 320px, 80px" : "112px"}
@@ -83,9 +83,13 @@ export function CategorySection({
   return (
     <section className={`category-section category-section--${layout}`}>
       <SectionHeader titleKey={sectionKey} title={title} titleEn={titleEn} color={color} href={`/categories/${slug}`} />
-      <div className="category-section__layout">
+      {layout === "grid" || articles.length < 3 ? (
+        <div className="grid gap-6 sm:grid-cols-2">
+          {articles.map(article => <ArticleCard key={article.id} {...article} variant="archive" calendarDate />)}
+        </div>
+      ) : <div className="category-section__layout">
         <div className="category-section__lead">
-          <ArticleCard {...lead} />
+          <ArticleCard {...lead} variant={hasStoryPhoto(lead.featured_image) ? "default" : "archive"} calendarDate />
           {pair && (
             <ul className="category-section__pair">{headlines.slice(0, 2).map(story)}</ul>
           )}
@@ -93,7 +97,7 @@ export function CategorySection({
         <ul className="category-section__headlines">
           {headlines.slice(pair ? 2 : 0, 5).map(story)}
         </ul>
-      </div>
+      </div>}
     </section>
   );
 }

@@ -70,7 +70,6 @@ function section(
   title?: string,
   titleEn?: string | null,
 ) {
-  if (articles.length < 3) return null;
   return (
     <CategorySection
       sectionKey={titleKey}
@@ -155,7 +154,7 @@ export default async function HomePage() {
                 const slug = managed.category_slug ?? "";
                 const articles = data.categoryGroups[slug] ?? [];
                 const color = articles[0]?.category?.color ?? "#07579B";
-                if (articles.length < 3 || renderedCategorySlugs.has(slug)) return null;
+                if (!articles.length || renderedCategorySlugs.has(slug)) return null;
                 renderedCategorySlugs.add(slug);
                 return (
                   <Fragment key={managed.id}>

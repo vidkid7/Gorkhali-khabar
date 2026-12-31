@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatStableDate } from "@/lib/utils";
-import { publicArticlePath } from "@/lib/public-articles";
+import { hasStoryPhoto, publicArticlePath } from "@/lib/public-articles";
 import { HomeImages } from "./HomeImages";
 import type { HomeArticle } from "@/lib/home-api";
 
@@ -28,9 +28,9 @@ export function HeroDeck({ articles }: { articles: HomeArticle[] }) {
               <span>{story.author.name || (en ? "Gorkhali Khabar" : "गोर्खाली खबर")}</span>
               {story.published_at && <time dateTime={new Date(story.published_at).toISOString()}>{formatStableDate(new Date(story.published_at), language)}</time>}
             </div>
-            <Link href={href} className="hero-lead__image block">
+            {hasStoryPhoto(story.featured_image) && <Link href={href} className="hero-lead__image block">
               <HomeImages story={story} alt={title} priority={!index} sizes="(max-width: 1023px) 100vw, min(85vw, 80rem)" />
-            </Link>
+            </Link>}
             {excerpt && <p className="hero-lead__excerpt">{excerpt}</p>}
           </article>
         );

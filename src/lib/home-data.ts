@@ -1,5 +1,5 @@
 import { sanitizeCommentHtml } from "@/lib/html";
-import { Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { publicGalleryCover, publicGalleryImageWhere, publicGalleryWhere, publicReelWhere } from "@/lib/public-media";
@@ -169,7 +169,7 @@ async function loadPublicHomePayload(mode: "page" | "api"): Promise<HomePayload>
         AND a."published_at" <= ${now}
         AND a."title" NOT LIKE '%नमुना समाचार%'
         AND a."slug" NOT LIKE 'demo-%'
-        AND c."slug" IN (${Prisma.join(Object.keys(categoryLimits))})
+        AND c."is_active"
     )
     SELECT ranked_articles.*,
       CASE WHEN category_rank = 1 AND NULLIF(trim(excerpt), '') IS NULL THEN
@@ -281,17 +281,16 @@ async function loadPublicHomePayload(mode: "page" | "api"): Promise<HomePayload>
     }),
   ]);
 
-  const groupedCategoryArticles: Record<string, HomeArticle[]> = Object.fromEntries(
-    Object.keys(categoryLimits).map((slug) => [slug, []]),
-  );
+  const groupedCategoryArticles: Record<string, HomeArticle[]> = Object.create(null);
+  for (const slug of Object.keys(categoryLimits)) groupedCategoryArticles[slug] = [];
   for (const article of categoryRows) {
     if (isDemoHomepageArticle(article)) continue;
-    groupedCategoryArticles[article.category_slug]?.push(toCategoryHomeArticle(article));
+    const slug = article.category_slug;
+    (groupedCategoryArticles[slug] ??= []).push(toCategoryHomeArticle(article));
   }
   const categoryGroups = Object.fromEntries(
-    Object.entries(categoryLimits).map(([slug, limit]) => [
-      slug,
-      groupedCategoryArticles[slug].slice(0, limit),
+    Object.entries(groupedCategoryArticles).map(([slug, stories]) => [
+      slug, stories.slice(0, Object.hasOwn(categoryLimits, slug) ? categoryLimits[slug] : 4),
     ]),
   );
 
@@ -317,7 +316,7 @@ async function loadPublicHomePayload(mode: "page" | "api"): Promise<HomePayload>
     editorPicks: featured.filter(article => !article.homepage_position && !isDemoHomepageArticle(article)).slice(0, 4).map(toHomeArticle),
     provinceGroups,
     latestUpdates: latestUpdates.filter((article) => !isDemoHomepageArticle(article)).map(toHomeArticle),
-    opinion: groupedCategoryArticles.bichar.slice(0, 6),
+    opinion: groupedCategoryArticles.bichar,
     mediaHighlights: {
       reels: reels.slice(0, 6),
       galleries: galleries.map(({ images, ...gallery }) => ({

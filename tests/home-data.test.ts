@@ -110,7 +110,7 @@ describe("direct homepage data queries", () => {
       author_name: "Reporter",
       category_rank: 1,
     };
-    prismaMocks.queryRaw.mockResolvedValue([categoryStory]);
+    prismaMocks.queryRaw.mockResolvedValue([categoryStory, { ...categoryStory, category_slug: "new-topic" }]);
 
     prismaMocks.articleFindMany.mockImplementation((args: Prisma.ArticleFindManyArgs) => {
       const where = args.where as {
@@ -133,6 +133,7 @@ describe("direct homepage data queries", () => {
       id: "story-1",
       published_at: publishedAt.toISOString(),
     });
+    expect(payload.categoryGroups["new-topic"][0].slug).toBe("sample-story");
     expect(payload.categoryGroups.samachar[0].excerpt).toBe("Health & wellness Second paragraph");
     expect(payload.categoryGroups.samachar[0]).not.toHaveProperty("lead_intro");
     expect(payload.categoryGroups.samachar[0].slug).toBe("sample-story");

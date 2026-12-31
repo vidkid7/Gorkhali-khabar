@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Clock3 } from "lucide-react";
 import { useLanguage, toNepaliDigits } from "@/contexts/LanguageContext";
-import { publicArticlePath } from "@/lib/public-articles";
+import { hasStoryPhoto, publicArticlePath } from "@/lib/public-articles";
 import { timeAgo } from "@/lib/utils";
 import { HomeImages } from "./HomeImages";
 
@@ -78,9 +78,9 @@ export function ProvincialNews({ articlesByProvince }: { articlesByProvince: Rec
 
       <div key={active.key} id="province-news-panel" role="tabpanel" className="province-news__layout tab-panel-enter">
         <Link href={publicArticlePath(lead.slug, lead.short_id)} className="province-news__lead">
-          <span className="province-news__image">
+          {hasStoryPhoto(lead.featured_image) && <span className="province-news__image">
             <HomeImages story={lead} alt={articleTitle(lead)} sizes="(max-width: 1023px) 100vw, 40vw" />
-          </span>
+          </span>}
           <span className="province-news__lead-title">{articleTitle(lead)}</span>
         </Link>
         <ul className="province-news__headlines">

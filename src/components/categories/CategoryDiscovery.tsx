@@ -2,21 +2,14 @@ import { publicArticlePath } from "@/lib/public-articles";
 import Link from "next/link";
 import type { HomeArticle } from "@/lib/home-api";
 
-const CORE_TOPICS = [
-  { slug: "samachar", label: "समाचार" },
-  { slug: "rajniti", label: "राजनीति" },
-  { slug: "arthatantra", label: "अर्थतन्त्र" },
-  { slug: "khelkud", label: "खेलकुद" },
-  { slug: "bichar", label: "विचार" },
-];
-
 type CategoryDiscoveryProps = {
-  articles: HomeArticle[];
+  articles: Pick<HomeArticle, "id" | "title" | "slug" | "short_id">[];
+  topics: { name: string; slug: string }[];
   activeSlug: string;
   accentColor: string;
 };
 
-export function CategoryDiscovery({ articles, activeSlug, accentColor }: CategoryDiscoveryProps) {
+export function CategoryDiscovery({ articles, topics, activeSlug, accentColor }: CategoryDiscoveryProps) {
   return (
     <aside className="rounded-xl border border-border bg-card p-4 shadow-sm">
       <div className="flex items-center gap-2">
@@ -25,7 +18,7 @@ export function CategoryDiscovery({ articles, activeSlug, accentColor }: Categor
       </div>
 
       <nav aria-label="Category topics" className="mt-3 flex flex-wrap gap-2" data-testid="category-topic-strip">
-        {CORE_TOPICS.map((topic) => (
+        {topics.map((topic) => (
           <Link
             key={topic.slug}
             href={`/categories/${topic.slug}`}
@@ -35,12 +28,12 @@ export function CategoryDiscovery({ articles, activeSlug, accentColor }: Categor
               : "rounded-full border border-border px-3 py-1.5 text-sm font-semibold text-foreground transition hover:border-primary hover:text-primary"}
             style={topic.slug === activeSlug ? { backgroundColor: accentColor } : undefined}
           >
-            {topic.label}
+            {topic.name}
           </Link>
         ))}
       </nav>
 
-      <div className="mt-6 border-t border-border pt-4">
+      {articles.length > 0 && <div className="mt-6 border-t border-border pt-4">
         <h2 className="font-serif text-xl font-bold text-foreground">धेरै पढिएको</h2>
         <ol className="mt-3 divide-y divide-border">
           {articles.slice(0, 3).map((article, index) => (
@@ -56,7 +49,7 @@ export function CategoryDiscovery({ articles, activeSlug, accentColor }: Categor
             </li>
           ))}
         </ol>
-      </div>
+      </div>}
     </aside>
   );
 }

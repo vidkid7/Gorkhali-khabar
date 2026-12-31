@@ -460,7 +460,7 @@ a.editorial-card:focus-visible {
 }
 
 @media (min-width: 64rem) {
-  .public-home.public-page-shell, .public-page-shell:has(.article-layout) {
+  .public-home.public-page-shell, .category-archive.public-page-shell, .public-page-shell:has(.article-layout) {
     width: min(85%, 80rem);
     padding-inline: 0;
   }

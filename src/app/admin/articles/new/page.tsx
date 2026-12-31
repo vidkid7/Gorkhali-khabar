@@ -67,7 +67,14 @@ export default function NewArticlePage() {
       try {
         const res = await fetch("/api/v1/categories");
         const data = await res.json().catch(() => ({}));
-        if (res.ok && data.success) setCategories(data.data || []);
+        if (res.ok && data.success) {
+          const options: Category[] = data.data || [];
+          setCategories(options);
+          const id = new URLSearchParams(window.location.search).get("category");
+          if (id && options.some(cat => cat.id === id)) {
+            setForm(prev => prev.category_id ? prev : { ...prev, category_id: id });
+          }
+        }
         else errors.push(data.error || "Unable to load categories.");
       } catch {
         errors.push("Network error while loading categories.");

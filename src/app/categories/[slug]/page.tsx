@@ -1,12 +1,11 @@
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import type { Metadata } from "next";
-import { getCategoryArticles, getPublicCategories } from "@/lib/category-archive";
+import { getArchiveSuggestions, getCategoryArticles, getPublicCategories } from "@/lib/category-archive";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ArticleCard } from "@/components/articles/ArticleCard";
-import { PublicPageHeader } from "@/components/ui/PublicPageHeader";
-import { EditorialEmptyState } from "@/components/ui/EditorialEmptyState";
+import { decodePublicSlugParam } from "@/lib/public-articles";
 import { CategoryDiscovery } from "@/components/categories/CategoryDiscovery";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
@@ -28,7 +27,7 @@ const getCategory = cache(async (slug: string) => {
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
+  const slug = decodePublicSlugParam((await params).slug);
   const category = await getCategory(slug);
   if (!category) return { title: "Not Found" };
 
@@ -63,7 +62,7 @@ export default async function CategoryArchivePage({
   params,
   searchParams,
 }: Props) {
-  const { slug } = await params;
+  const slug = decodePublicSlugParam((await params).slug);
   const { page: pageParam } = await searchParams;
   const { page } = readPagination(new URLSearchParams({ page: pageParam ?? "1" }), PAGE_SIZE);
 
@@ -71,42 +70,38 @@ export default async function CategoryArchivePage({
   if (!category) notFound();
   const { articles, total, totalPages } = await getCategoryArticles(category.slug, page, PAGE_SIZE);
 
+  if (page > Math.max(1, totalPages)) notFound();
+  const [suggestions, topics] = await Promise.all([getArchiveSuggestions(slug, !total), getPublicCategories()]);
+  const cards = total ? articles : suggestions;
+
   return (
     <>
       <Header />
-      <main className="public-page-shell mx-auto w-full max-w-7xl px-4 py-8 pb-safe">
-        <PublicPageHeader
-          title={category.name}
-          eyebrow={category.name_en || undefined}
-          description={category.description}
-          countLabel={`${total} ${total === 1 ? "article" : "articles"}`}
-          accentColor={category.color ?? "#07579B"}
-          breadcrumbs={[{ label: "गृहपृष्ठ", href: "/" }, { label: category.name }]}
-        />
+      <main className="category-archive public-page-shell mx-auto w-full max-w-7xl px-4 py-6 pb-safe">
+        <header className="border-b border-border pb-3">
+          <nav className="mb-2 flex gap-2 text-sm text-muted" aria-label="Breadcrumb">
+            <Link href="/">गृहपृष्ठ</Link> / <Link href="/categories">सबै वर्गहरू</Link>
+          </nav>
+          <div className="flex flex-wrap items-baseline gap-x-3 border-l-4 pl-3" style={{ borderColor: category.color ?? "#07579B" }}>
+            <h1 className="text-2xl font-bold sm:text-3xl">{category.name}</h1>
+            {category.name_en && <span className="text-sm text-muted">{category.name_en}</span>}
+            <span className="ml-auto text-sm text-muted">{total} समाचार</span>
+          </div>
+          {category.description && <p className="mt-2 text-muted">{category.description}</p>}
+        </header>
 
-        <div className="mt-8">
-          {articles.length > 0 ? (
-            articles.length >= 3 ? (
-              <div className="space-y-8">
-                <div className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(17rem,0.78fr)_minmax(15rem,0.62fr)]">
-                  <ArticleCard {...articles[0]} variant="hero" />
-                  <div className="grid gap-3">{articles.slice(1, 3).map((article) => <ArticleCard key={article.id} {...article} variant="horizontal" />)}</div>
-                  <CategoryDiscovery articles={articles} activeSlug={slug} accentColor={category.color ?? "#07579B"} />
-                </div>
-                {articles.length > 3 && <div className="grid gap-5 sm:grid-cols-2">{articles.slice(3).map((article) => <ArticleCard key={article.id} {...article} variant="default" />)}</div>}
-              </div>
-            ) : (
-              <div className="space-y-6">
-                <CategoryDiscovery articles={articles} activeSlug={slug} accentColor={category.color ?? "#07579B"} />
-                <div className="divide-y divide-border">{articles.map((article) => <div key={article.id} className="py-3 first:pt-0 last:pb-0"><ArticleCard {...article} variant="horizontal" /></div>)}</div>
-              </div>
-            )
-          ) : (
-            <div className="space-y-6">
-              <CategoryDiscovery articles={articles} activeSlug={slug} accentColor={category.color ?? "#07579B"} />
-              <EditorialEmptyState title="कुनै समाचार भेटिएन" description="अर्को विषय वा पछिल्लो समाचार हेर्नुहोस्।" action={{ label: "समाचार पढ्नुहोस्", href: "/news" }} />
-            </div>
-          )}
+        {!total && (
+          <div className="mt-5">
+            <p className="text-muted">यस वर्गमा हाल प्रकाशित समाचार छैन।</p>
+            {cards.length > 0 && <h2 className="rail-title mt-6">अन्य वर्गका ताजा समाचार</h2>}
+            <Link href="/news" className="text-primary hover:underline">सबै समाचार</Link>
+          </div>
+        )}
+        <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {cards.map(article => (
+            <ArticleCard key={article.id} {...article} author={article.author ?? {}}
+              category={{ ...article.category, color: article.category.color ?? "#07579B" }} variant="archive" calendarDate />
+          ))}
         </div>
 
         {/* Pagination */}
@@ -133,6 +128,9 @@ export default async function CategoryArchivePage({
             )}
           </div>
         )}
+        <div className="mt-10">
+          <CategoryDiscovery articles={total ? suggestions : []} topics={topics} activeSlug={slug} accentColor={category.color ?? "#07579B"} />
+        </div>
       </main>
       <Footer />
     </>

@@ -31,7 +31,11 @@ describe("admin article form labels", () => {
       data: [{ id: "category-1", name: "समाचार" }],
     }), { status: 200, headers: { "Content-Type": "application/json" } })));
 
+    window.history.replaceState(null, "", "/admin/articles/new?category=category-1");
     render(<NewArticlePage />);
+    await screen.findByRole("option", { name: "समाचार" });
+    expect(screen.getByLabelText("Category")).toHaveValue("category-1");
+    window.history.replaceState(null, "", "/");
 
     expect(await screen.findByLabelText("Title (Nepali)")).toBeInTheDocument();
     expect(screen.getByLabelText("Title (English)")).toBeInTheDocument();

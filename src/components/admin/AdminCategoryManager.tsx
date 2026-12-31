@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { adminPath } from "@/lib/admin-path";
 import { useRouter } from "next/navigation";
 import { useAdminRole } from "@/components/admin/AdminRoleProvider";
 
@@ -13,6 +15,7 @@ interface Category {
   color: string;
   sort_order: number;
   is_active: boolean;
+  published: number;
   _count: { articles: number };
 }
 
@@ -208,7 +211,7 @@ export function AdminCategoryManager({ categories }: AdminCategoryManagerProps) 
               <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Slug</th>
               <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Color</th>
               <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Sort Order</th>
-              <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Articles</th>
+              <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Published / Total</th>
               <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Status</th>
               <th className="text-left p-3 font-medium" style={{ color: "var(--muted)" }}>Actions</th>
             </tr>
@@ -225,14 +228,20 @@ export function AdminCategoryManager({ categories }: AdminCategoryManagerProps) 
                   </div>
                 </td>
                 <td className="p-3" style={{ color: "var(--muted)" }}>{cat.sort_order}</td>
-                <td className="p-3" style={{ color: "var(--muted)" }}>{cat._count.articles}</td>
+                <td className="p-3" style={{ color: "var(--muted)" }}>
+                  <Link className="underline" href={adminPath("/articles?category=" + encodeURIComponent(cat.id))}>{cat.published} / {cat._count.articles}</Link>
+                </td>
                 <td className="p-3">
                   <span className="inline-block px-2 py-0.5 text-xs font-semibold rounded-full" style={{ background: cat.is_active ? "#16a34a" : "#6b7280", color: "#fff" }}>
                     {cat.is_active ? "Active" : "Inactive"}
                   </span>
                 </td>
                 <td className="p-3">
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 whitespace-nowrap">
+                    {cat.is_active && <>
+                      <Link href={"/categories/" + encodeURIComponent(cat.slug)} target="_blank" rel="noopener" className="btn-secondary btn-sm">View</Link>
+                      <Link href={adminPath("/articles/new?category=" + encodeURIComponent(cat.id))} className="btn-secondary btn-sm">Add article</Link>
+                    </>}
                     <button type="button" onClick={() => startEdit(cat)} className="btn-secondary btn-sm">
                       Edit
                     </button>
