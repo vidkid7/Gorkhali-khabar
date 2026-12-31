@@ -333,6 +333,7 @@ async function main() {
         featured_image: img,
         category_id: cats[a.cat]?.id ?? cats["samachar"].id,
         author_id: auth.id,
+        show_on_homepage: true,
         status: "PUBLISHED",
         is_featured: a.featured,
         reading_time: Math.max(1, Math.ceil(wc / 200)),

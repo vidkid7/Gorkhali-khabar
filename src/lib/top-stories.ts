@@ -3,6 +3,12 @@ import type { Prisma } from "@prisma/client";
 
 type Placement = { id?: string; status: string; homepage_position?: number | null };
 
+// Older clients select a slot without sending the visibility checkbox.
+export function normalizeHomepagePlacement(data: { show_on_homepage?: boolean; homepage_position?: number | null }) {
+  if (data.show_on_homepage === false) data.homepage_position = null;
+  else if (data.homepage_position) data.show_on_homepage = true;
+}
+
 export async function saveWithSlot<T>(next: Placement, save: (tx: Prisma.TransactionClient) => Promise<T>, existing?: Placement) {
   if (!next.homepage_position || next.status !== "PUBLISHED") return save(prisma);
   return prisma.$transaction(async tx => {

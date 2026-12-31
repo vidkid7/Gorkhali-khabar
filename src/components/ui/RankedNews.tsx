@@ -25,8 +25,8 @@ export function RankedNews({ stories }: { stories: Story[] }) {
 
 export function LatestNews({ initial, exclude }: { initial: Story[]; exclude: string[] }) {
   const ne = useLanguage().language === "ne";
-  const latest = initial.filter(item => !exclude.includes(item.id)).slice(0, 5);
-  if (latest.length < 3) return null;
+  const latest = initial.filter(item => !exclude.includes(item.id)).slice(0, 6);
+  if (!latest.length) return null;
   return (
     <section id="latest-news" className="news-rail__latest scroll-mt-36" aria-label={ne ? "भर्खरै" : "Latest news"}>
       <h2 className="rail-title">

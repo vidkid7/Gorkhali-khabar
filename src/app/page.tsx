@@ -9,6 +9,7 @@ import { Footer } from "@/components/layout/Footer";
 import { BreakingNewsTicker } from "@/components/ui/BreakingNewsTicker";
 import { CategorySection } from "@/components/home/CategorySection";
 import { RefreshNews } from "@/components/ui/RefreshNews";
+import { LatestNews } from "@/components/ui/RankedNews";
 import { HeroDeck } from "@/components/home/HeroDeck";
 import { ProvincialNews } from "@/components/home/ProvincialNews";
 import { EditorialFeatureStrip } from "@/components/home/EditorialFeatureStrip";
@@ -145,8 +146,9 @@ export default async function HomePage() {
       <main className="public-home public-page-shell mx-auto w-full max-w-7xl min-w-0 px-3 py-5 sm:px-4 sm:py-8">
         <AdSlot position="HEADER" format="leaderboard" className="mx-auto mb-7 sm:mb-10" />
         <HeroDeck articles={data.featured.map(normalizeArticle)} />
-        {!showHero && <NewsroomLinks lead />}
+        {!showHero && !data.latestUpdates.length && <NewsroomLinks lead />}
         <div className="space-y-10 sm:space-y-14">
+          <LatestNews initial={data.latestUpdates} exclude={data.featured.map(story => story.id)} />
           <div className="home-columns">
             <div className="min-w-0 space-y-10">
               {renderedSections.map((managed, index) => {
@@ -183,7 +185,7 @@ export default async function HomePage() {
           <EditorialFeatureStrip editorPicks={data.editorPicks} opinion={data.opinion} />
           <RashifalStrip />
           <MediaHighlights reels={data.mediaHighlights.reels} galleries={data.mediaHighlights.galleries} />
-          {showHero && <NewsroomLinks />}
+          {(showHero || data.latestUpdates.length > 0) && <NewsroomLinks />}
           <SampleReaderFeedback />
         </div>
       </main>

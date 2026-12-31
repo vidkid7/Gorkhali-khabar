@@ -1,4 +1,4 @@
-import { saveWithSlot } from "@/lib/top-stories";
+import { normalizeHomepagePlacement, saveWithSlot } from "@/lib/top-stories";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { readPagination } from "@/lib/pagination";
@@ -115,7 +115,8 @@ export async function POST(request: NextRequest) {
       .filter(Boolean).length;
     const readingTime = Math.ceil(wordCount / 200);
 
-    if (articleData.homepage_position && session!.user.role === "AUTHOR") return forbiddenResponse();
+    if (session!.user.role === "AUTHOR" && (articleData.homepage_position || articleData.show_on_homepage)) return forbiddenResponse();
+    normalizeHomepagePlacement(articleData);
     const article = await saveWithSlot(articleData, tx => tx.article.create({
       data: {
         ...articleData,
@@ -140,7 +141,7 @@ export async function POST(request: NextRequest) {
       action: "CREATE",
       entity: "Article",
       entityId: article.id,
-      newValue: { homepage_position: article.homepage_position, title: article.title, slug: article.slug, status: article.status },
+      newValue: { show_on_homepage: article.show_on_homepage, homepage_position: article.homepage_position, title: article.title, slug: article.slug, status: article.status },
     });
 
     await cacheDel("home:featured");

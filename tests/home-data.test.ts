@@ -45,7 +45,17 @@ describe("direct homepage data queries", () => {
     const story = { title: "Story", slug: "story", homepage_position: 1, content: "<p>Intro</p>", content_en: "English" };
     prismaMocks.articleFindMany.mockResolvedValueOnce([story]);
     const page = await getPublicHomePayload("page");
-    expect(prismaMocks.articleFindMany).toHaveBeenCalledTimes(3);
+    expect(prismaMocks.articleFindMany).toHaveBeenCalledTimes(4);
+    for (const [query] of prismaMocks.articleFindMany.mock.calls) {
+      expect(query.where).toMatchObject({ show_on_homepage: true, status: "PUBLISHED" });
+    }
+    expect(prismaMocks.articleFindMany).toHaveBeenCalledWith(expect.objectContaining({
+      orderBy: [{ published_at: "desc" }, { short_id: "desc" }],
+      omit: { content: true, content_en: true },
+    }));
+    expect(prismaMocks.queryRaw.mock.calls[0][0].join("")).toContain('a."show_on_homepage"');
+    expect(prismaMocks.breakingNewsFindMany.mock.calls[0][0].where.AND[0].OR[1].article)
+      .toMatchObject({ show_on_homepage: true, status: "PUBLISHED" });
     expect(prismaMocks.matchFindMany).not.toHaveBeenCalled();
     expect(page.featured[0].excerpt).toBe("Intro");
     expect(page.featured[0]).not.toHaveProperty("content");

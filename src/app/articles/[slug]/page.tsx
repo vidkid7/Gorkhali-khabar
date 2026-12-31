@@ -93,34 +93,33 @@ export default async function ArticlePage({ params }: Props) {
           }}
         />
         <div className="article-layout grid min-w-0 grid-cols-1 gap-8">
-          <div className="article-columns contents lg:grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
-            <ArticleContent
-              key={article.id}
-              articleId={article.id}
-              title={article.title}
-              title_en={article.title_en}
-              content={sanitizeArticleHtml(article.content)}
-              content_en={article.content_en ? sanitizeArticleHtml(article.content_en) : null}
-              excerpt={article.excerpt}
-              excerpt_en={article.excerpt_en}
-              featured_image={article.featured_image}
-              ai_summary={article.ai_summary}
-              category={{ ...article.category, color: article.category.color ?? "#07579B" }}
-              author={article.author ?? {}}
-              tags={article.tags}
-              reading_time={article.reading_time}
-              word_count={article.word_count}
-              shareClicks={article.share_clicks}
-              view_count={article.view_count}
-              published_at={article.published_at}
-              canonicalShareUrl={articleShareUrl(path)}
-            />
+          <ArticleContent
+            key={article.id}
+            articleId={article.id}
+            title={article.title}
+            title_en={article.title_en}
+            content={sanitizeArticleHtml(article.content)}
+            content_en={article.content_en ? sanitizeArticleHtml(article.content_en) : null}
+            excerpt={article.excerpt}
+            excerpt_en={article.excerpt_en}
+            featured_image={article.featured_image}
+            ai_summary={article.ai_summary}
+            category={{ ...article.category, color: article.category.color ?? "#07579B" }}
+            author={article.author ?? {}}
+            tags={article.tags}
+            reading_time={article.reading_time}
+            word_count={article.word_count}
+            shareClicks={article.share_clicks}
+            view_count={article.view_count}
+            published_at={article.published_at}
+            canonicalShareUrl={articleShareUrl(path)}
+          >
             <aside className="article-rail mx-auto w-full min-w-0 max-w-xl space-y-6 lg:max-w-[300px]">
               <MgidSidebar key={article.id} />
               <AdSlot position="SIDEBAR" compactLabel />
               <Suspense fallback={null}><ArticleSidebar currentId={article.id} /></Suspense>
             </aside>
-          </div>
+          </ArticleContent>
           <div className="col-span-full">
             <Suspense
               fallback={

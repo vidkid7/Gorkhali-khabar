@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { articleUpdateSchema } from "@/lib/validations";
 import { getYouTubeEmbedUrl } from "@/lib/reel-video";
-import { saveWithSlot } from "@/lib/top-stories";
+import { normalizeHomepagePlacement, saveWithSlot } from "@/lib/top-stories";
 import { POST } from "@/app/api/v1/articles/[id]/share-click/route";
 
 const article = vi.hoisted(() => ({
@@ -14,6 +14,19 @@ vi.mock("@/lib/prisma", () => ({
 it("limits the homepage to two positions and ignores client-supplied counts", () => {
   expect(articleUpdateSchema.safeParse({ homepage_position: 3 }).success).toBe(false);
   expect(articleUpdateSchema.parse({ homepage_position: null, share_clicks: 999 })).toEqual({ homepage_position: null });
+});
+
+it("clears hidden pins, accepts legacy placements and preserves unrelated edits", () => {
+  expect(articleUpdateSchema.safeParse({ show_on_homepage: "false" }).success).toBe(false);
+  const hide = { show_on_homepage: false, homepage_position: 2 };
+  normalizeHomepagePlacement(hide);
+  expect(hide.homepage_position).toBeNull();
+  const pin = { homepage_position: 1 };
+  normalizeHomepagePlacement(pin);
+  expect(pin).toMatchObject({ show_on_homepage: true });
+  const edit = articleUpdateSchema.parse({ title: "Revised" });
+  normalizeHomepagePlacement(edit);
+  expect(edit).toEqual({ title: "Revised" });
 });
 
 it("drafts leave the active slot alone and published picks can swap", async () => {

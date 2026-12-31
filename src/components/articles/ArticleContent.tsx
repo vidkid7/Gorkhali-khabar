@@ -17,6 +17,7 @@ import {
 } from "@/components/ads/ad-placement";
 
 interface ArticleContentProps {
+  children?: React.ReactNode;
   articleId: string;
   title: string;
   title_en?: string | null;
@@ -38,6 +39,7 @@ interface ArticleContentProps {
 }
 
 export function ArticleContent({
+  children,
   articleId,
   title,
   title_en,
@@ -144,56 +146,61 @@ export function ArticleContent({
             fill
             className="object-cover"
             priority
-            sizes="(max-width: 1023px) 100vw, calc(100vw - 340px)"
+            sizes="(max-width: 1023px) 100vw, min(85vw, 80rem)"
           />
         </div>
       )}
 
-      {standfirst && <p className="article-standfirst mb-4">{standfirst}</p>}
+      <div className="article-columns grid min-w-0 grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="mx-auto w-full min-w-0 max-w-[var(--reading-width)]">
+          {standfirst && <p className="article-standfirst mb-4">{standfirst}</p>}
 
-      {/* AI Summary */}
-      {ai_summary && (
-        <div className="card p-4 mb-6 border-l-4 border-accent">
-          <h2 className="text-sm font-bold text-accent mb-2" style={{ fontFamily: "var(--font-nepali-serif)" }}>
-            {t("article.aiSummary")}
-          </h2>
-          <p className="text-sm text-muted leading-relaxed">{ai_summary}</p>
+          {/* AI Summary */}
+          {ai_summary && (
+            <div className="card p-4 mb-6 border-l-4 border-accent">
+              <h2 className="text-sm font-bold text-accent mb-2" style={{ fontFamily: "var(--font-nepali-serif)" }}>
+                {t("article.aiSummary")}
+              </h2>
+              <p className="text-sm text-muted leading-relaxed">{ai_summary}</p>
+            </div>
+          )}
+
+          {/* Content */}
+          <div className="reading-copy mb-10">
+            <div
+              className="prose-news"
+              dangerouslySetInnerHTML={{ __html: beforeAd }}
+            />
+            {afterAd && <MgidWidget id="2191764" />}
+            {afterAd && (
+              <div
+                className="prose-news"
+                dangerouslySetInnerHTML={{ __html: afterAd }}
+              />
+            )}
+          </div>
+
+          <MgidWidget id="2191757" />
+
+          {/* Tags */}
+          {tags.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-8">
+              {tags.map((tag) => (
+                <Link
+                  key={tag.slug}
+                  href={`/tag/${tag.slug}`}
+                  className="text-xs px-3 py-1 rounded-full border border-border hover:bg-surface transition-colors"
+                >
+                  #{language === "en" && tag.name_en ? tag.name_en : tag.name}
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {showArticleAd && afterAd && <AdSlot position="IN_ARTICLE" className="my-8" compactLabel />}
         </div>
-      )}
-
-      {/* Content */}
-      <div className="reading-copy mb-10">
-        <div
-          className="prose-news"
-          dangerouslySetInnerHTML={{ __html: beforeAd }}
-        />
-        {afterAd && <MgidWidget id="2191764" />}
-        {afterAd && (
-          <div
-            className="prose-news"
-            dangerouslySetInnerHTML={{ __html: afterAd }}
-          />
-        )}
+        {children}
       </div>
-
-      <MgidWidget id="2191757" />
-
-      {/* Tags */}
-      {tags.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-8">
-          {tags.map((tag) => (
-            <Link
-              key={tag.slug}
-              href={`/tag/${tag.slug}`}
-              className="text-xs px-3 py-1 rounded-full border border-border hover:bg-surface transition-colors"
-            >
-              #{language === "en" && tag.name_en ? tag.name_en : tag.name}
-            </Link>
-          ))}
-        </div>
-      )}
-
-      {showArticleAd && afterAd && <AdSlot position="IN_ARTICLE" className="my-8" compactLabel />}
     </article>
   );
 }

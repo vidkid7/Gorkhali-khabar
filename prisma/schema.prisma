@@ -160,6 +160,7 @@ model Article {
   content        String        @db.Text
   content_en     String?       @db.Text
   featured_image String? @db.VarChar(255)
+  show_on_homepage Boolean @default(false)
   homepage_position Int? @db.SmallInt
   share_clicks   Int @default(0)
   homepage_second_image String? @db.Text

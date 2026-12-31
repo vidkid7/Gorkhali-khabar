@@ -140,7 +140,7 @@ export function ReelsCarousel({ reels }: { reels: Reel[] }) {
             const active = playing === reel.id;
             const stop = () => setPlaying(current => current === reel.id ? null : current);
             return (
-              <article key={reel.id} data-reel-card={reel.id} className="w-40 shrink-0 snap-start sm:w-48"
+              <article key={reel.id} data-reel-card={reel.id} className="w-36 shrink-0 snap-start sm:w-40 xl:w-44"
                 onPointerEnter={event => {
                   if (event.pointerType === "mouse" && !matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(reel.id);
                 }}
@@ -155,7 +155,7 @@ export function ReelsCarousel({ reels }: { reels: Reel[] }) {
                   ) : (
                     <button type="button" className="grid size-full place-items-center" onClick={() => { setFailed(null); setPlaying(reel.id); }}
                       aria-label={(isNe ? "प्ले " : "Play ") + title}>
-                      {reel.thumbnail ? <ImageWithFallback src={reel.thumbnail} alt="" fill sizes="192px" className="object-cover" />
+                      {reel.thumbnail ? <ImageWithFallback src={reel.thumbnail} alt="" fill sizes="176px" className="object-cover" />
                         : !embed && <video src={reel.video_url + "#t=0.1"} preload="metadata" playsInline muted className="absolute inset-0 size-full object-cover" />}
                       <span className="relative rounded-full bg-black/65 p-3 text-white"><Play aria-hidden="true" size={20} /></span>
                     </button>
@@ -163,7 +163,7 @@ export function ReelsCarousel({ reels }: { reels: Reel[] }) {
                   {active && <button type="button" onClick={stop} aria-label={isNe ? "बन्द गर्नुहोस्" : "Close preview"}
                     className="absolute right-2 top-2 size-9 rounded-full bg-black/75 text-xl text-white">×</button>}
                 </div>
-                <Link href={publicContentPath("/reels", reel.slug)} className="mt-2 block font-bold leading-relaxed hover:underline">
+                <Link href={publicContentPath("/reels", reel.slug)} className="mt-2 line-clamp-2 font-bold leading-snug [overflow-wrap:anywhere] hover:underline">
                   {title}
                 </Link>
                 {failed === reel.id && !active && <p role="status">{isNe ? "भिडियो चल्न सकेन" : "Video unavailable"}</p>}

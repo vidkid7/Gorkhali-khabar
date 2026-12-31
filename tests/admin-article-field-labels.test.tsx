@@ -44,6 +44,14 @@ describe("admin article form labels", () => {
     expect(screen.getByLabelText("Category")).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Tags" })).toBeInTheDocument();
     expect(screen.getByLabelText("Featured Image")).toBeInTheDocument();
+    const homepage = screen.getByLabelText("Show in homepage");
+    expect(homepage).not.toBeChecked();
+    expect(screen.getByLabelText("First")).toBeDisabled();
+    fireEvent.click(homepage);
+    fireEvent.click(screen.getByLabelText("First"));
+    expect(screen.getByLabelText("First")).toBeChecked();
+    fireEvent.click(homepage);
+    expect(screen.getByLabelText("No pin")).toBeChecked();
     expect(screen.getByLabelText(/Single/)).toBeChecked();
     fireEvent.click(screen.getByLabelText(/Both/));
     expect(screen.getByLabelText(/Second image/)).toBeRequired();
@@ -64,6 +72,7 @@ describe("admin article form labels", () => {
           excerpt_en: "Summary",
           content: "समाचार सामग्री",
           content_en: "News content",
+          show_on_homepage: true,
           featured_image: "/first.jpg",
           homepage_second_image: "/second.jpg",
           ai_summary: null,
@@ -83,6 +92,7 @@ describe("admin article form labels", () => {
       />,
     );
 
+    expect(screen.getByLabelText("Show in homepage")).toBeChecked();
     expect(screen.getByLabelText(/Both/)).toBeChecked();
     expect(screen.getByLabelText(/Second image/)).toHaveValue("/second.jpg");
     expect(screen.getByLabelText("शीर्षक (नेपाली) *")).toBeInTheDocument();

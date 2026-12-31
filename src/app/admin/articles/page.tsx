@@ -45,7 +45,7 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
     }),
     prisma.article.count({ where }),
     prisma.article.findMany({
-      where: { ...buildPublicArticleWhere({}), homepage_position: { not: null }, published_at: { lte: new Date() } },
+      where: { ...buildPublicArticleWhere({}), show_on_homepage: true, homepage_position: { not: null }, published_at: { lte: new Date() } },
       orderBy: { homepage_position: "asc" }, take: 2, select: { homepage_position: true, id: true, title: true, short_id: true },
     }),
   ]);
@@ -131,6 +131,7 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
                 <td className="p-3" style={{ color: "var(--muted)" }}>{article.category.name}</td>
                 <td className="p-3">
                   <StatusBadge status={article.status} />
+                  {article.show_on_homepage && <span className="block text-xs text-muted">Homepage selected</span>}
                 </td>
                 <td className="p-3" style={{ color: "var(--muted)" }}>{article.author.name}</td>
                 <td className="p-3" style={{ color: "var(--muted)" }}>{article.view_count.toLocaleString()} / {article.share_clicks}</td>

@@ -1,5 +1,4 @@
 import { sanitizeCommentHtml } from "@/lib/html";
-import { featuredOrder } from "@/lib/public-articles";
 import { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
@@ -44,7 +43,8 @@ const articleInclude = {
   author: { select: { name: true } },
 } as const;
 
-type IncludedArticle = Prisma.ArticleGetPayload<{ include: typeof articleInclude }>;
+type IncludedArticle = Prisma.ArticleGetPayload<{ include: typeof articleInclude; omit: { content: true; content_en: true } }>
+  & { content?: string; content_en?: string | null };
 
 type CategoryArticleRow = {
   short_id: number;
@@ -69,7 +69,10 @@ type CategoryArticleRow = {
   lead_intro: string | null;
 };
 
+const newest = [{ published_at: "desc" }, { short_id: "desc" }] satisfies Prisma.ArticleOrderByWithRelationInput[];
+
 const publicArticleWhere = {
+  show_on_homepage: true,
   status: "PUBLISHED",
   published_at: { not: null },
   NOT: [
@@ -162,7 +165,7 @@ async function loadPublicHomePayload(mode: "page" | "api"): Promise<HomePayload>
       FROM "articles" a
       INNER JOIN "categories" c ON c."id" = a."category_id"
       INNER JOIN "users" u ON u."id" = a."author_id"
-      WHERE a."status" = 'PUBLISHED'
+      WHERE a."status" = 'PUBLISHED' AND a."show_on_homepage"
         AND a."published_at" <= ${now}
         AND a."title" NOT LIKE '%नमुना समाचार%'
         AND a."slug" NOT LIKE 'demo-%'
@@ -195,7 +198,7 @@ async function loadPublicHomePayload(mode: "page" | "api"): Promise<HomePayload>
     prisma.article.findMany({
       where: { ...publicArticleWhere, published_at: { lte: now }, OR: [{ homepage_position: { not: null } }, { is_featured: true }] },
       include: articleInclude,
-      orderBy: [{ homepage_position: { sort: "asc", nulls: "last" } }, ...featuredOrder],
+      orderBy: [{ homepage_position: { sort: "asc", nulls: "last" } }, ...newest],
       take: 7,
     }),
     api ? prisma.article.findMany({
@@ -219,15 +222,16 @@ async function loadPublicHomePayload(mode: "page" | "api"): Promise<HomePayload>
     prisma.article.findMany({
       where: { ...publicArticleWhere, published_at: { lte: olderThan } },
       include: articleInclude,
-      orderBy: { view_count: "desc" },
+      orderBy: newest,
       take: 6,
     }),
-    api ? prisma.article.findMany({
+    prisma.article.findMany({
       where: { ...publicArticleWhere, published_at: { lte: now } },
       include: articleInclude,
-      orderBy: [{ published_at: "desc" }, { short_id: "desc" }],
-      take: 9,
-    }) : [],
+      omit: api ? undefined : { content: true, content_en: true },
+      orderBy: newest,
+      take: api ? 9 : 8,
+    }),
     prisma.article.findMany({
       where: {
         ...publicArticleWhere,
@@ -235,14 +239,14 @@ async function loadPublicHomePayload(mode: "page" | "api"): Promise<HomePayload>
         category: { slug: { in: Object.keys(provinceSlugs) } },
       },
       include: articleInclude,
-      orderBy: { published_at: "desc" },
+      orderBy: newest,
       take: 35,
     }),
     prisma.breakingNews.findMany({
       where: {
         is_active: true,
         OR: [{ expires_at: null }, { expires_at: { gt: now } }],
-        AND: [{ OR: [{ article_id: null }, { article: { status: "PUBLISHED" } }] }],
+        AND: [{ OR: [{ article_id: null }, { article: { ...publicArticleWhere, published_at: { lte: now } } }] }],
       },
       include: { article: { select: { slug: true, short_id: true } } },
       orderBy: { created_at: "desc" },
@@ -327,7 +331,7 @@ async function loadPublicHomePayload(mode: "page" | "api"): Promise<HomePayload>
 
 const getCachedPublicHomePayload = unstable_cache(
   loadPublicHomePayload,
-  ["public-home-payload-v9"],
+  ["public-home-payload-v10"],
   { revalidate: 30, tags: ["public-home"] },
 );
 

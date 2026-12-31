@@ -53,6 +53,7 @@ export default function NewArticlePage() {
     ai_summary: "",
     status: "DRAFT" as "DRAFT" | "PUBLISHED" | "ARCHIVED",
     homepage_second_image: null as string | null,
+    show_on_homepage: false,
     homepage_position: null as number | null,
     is_featured: false,
   });
@@ -308,7 +309,14 @@ export default function NewArticlePage() {
                   </div>
                 )}
               </div>
-              <TopStoryPosition value={form.homepage_position} onChange={value => updateField("homepage_position", value)} />
+              <TopStoryPosition
+                visible={form.show_on_homepage}
+                onVisible={visible => setForm(prev => ({
+                  ...prev, show_on_homepage: visible, homepage_position: visible ? prev.homepage_position : null,
+                }))}
+                value={form.homepage_position}
+                onChange={value => updateField("homepage_position", value)}
+              />
               <HomepageImages first={form.featured_image} second={form.homepage_second_image}
                 onChange={value => updateField("homepage_second_image", value)} />
               <div>

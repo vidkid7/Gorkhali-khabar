@@ -29,7 +29,7 @@ export function HeroDeck({ articles }: { articles: HomeArticle[] }) {
               {story.published_at && <time dateTime={new Date(story.published_at).toISOString()}>{formatStableDate(new Date(story.published_at), language)}</time>}
             </div>
             <Link href={href} className="hero-lead__image block">
-              <HomeImages story={story} alt={title} priority={!index} sizes="(max-width: 1055px) 100vw, 1056px" />
+              <HomeImages story={story} alt={title} priority={!index} sizes="(max-width: 1023px) 100vw, min(85vw, 80rem)" />
             </Link>
             {excerpt && <p className="hero-lead__excerpt">{excerpt}</p>}
           </article>

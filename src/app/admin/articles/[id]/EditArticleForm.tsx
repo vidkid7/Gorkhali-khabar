@@ -49,6 +49,7 @@ interface Article {
   ai_summary: string | null;
   status: string;
   is_featured: boolean;
+  show_on_homepage?: boolean;
   homepage_position?: number | null;
   share_clicks?: number;
   view_count: number;
@@ -96,6 +97,7 @@ export function EditArticleForm({ article, categories, tags, canDelete = false }
     ai_summary: article.ai_summary ?? "",
     status: article.status,
     homepage_second_image: article.homepage_second_image ?? null,
+    show_on_homepage: article.show_on_homepage ?? false,
     homepage_position: article.homepage_position ?? null,
     is_featured: article.is_featured,
     category_id: article.category.id,
@@ -430,7 +432,14 @@ export function EditArticleForm({ article, categories, tags, canDelete = false }
                   </div>
                 )}
               </div>
-              <TopStoryPosition value={form.homepage_position} onChange={value => updateField("homepage_position", value)} />
+              <TopStoryPosition
+                visible={form.show_on_homepage}
+                onVisible={visible => setForm(prev => ({
+                  ...prev, show_on_homepage: visible, homepage_position: visible ? prev.homepage_position : null,
+                }))}
+                value={form.homepage_position}
+                onChange={value => updateField("homepage_position", value)}
+              />
               <HomepageImages first={form.featured_image} second={form.homepage_second_image}
                 onChange={value => updateField("homepage_second_image", value)} />
 
